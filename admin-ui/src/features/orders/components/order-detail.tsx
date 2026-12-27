@@ -1,0 +1,305 @@
+import { format } from 'date-fns'
+import { Link } from '@tanstack/react-router'
+import { id as localeId } from 'date-fns/locale'
+import { toast } from 'sonner'
+import { getApiErrorMessage } from '@/lib/api'
+import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Skeleton } from '@/components/ui/skeleton'
+import { FileChip } from '@/features/documents/components/file-chip'
+import { useOrderDocuments } from '@/features/documents/data/documents-api'
+import { InvoiceStatusBadge } from '@/features/invoices/components/invoice-status-badge'
+import { GoogleMeetLogo } from '@/features/schedules/components/google-meet'
+import {
+  STATUS_LABELS as SCHEDULE_STATUS_LABELS,
+  isUrl,
+  timeRange,
+} from '@/features/schedules/data/format'
+import { useOrderSchedules } from '@/features/schedules/data/schedules-api'
+import {
+  CATEGORY_LABELS,
+  ORDER_STATUSES,
+  STATUS_LABELS,
+  formatRupiah,
+} from '../data/labels'
+import {
+  type OrderStatus,
+  useOrder,
+  useUpdateOrderStatus,
+} from '../data/orders-api'
+import { OrderChat } from './order-chat'
+import { StatusBadge } from './status-badge'
+
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0]?.toUpperCase())
+    .join('')
+}
+
+/** Nilai kosong untuk baris info. */
+function EmptyValue({ children }: { children: React.ReactNode }) {
+  return <span className='text-muted-foreground'>{children}</span>
+}
+
+function InfoRow({
+  label,
+  children,
+}: {
+  label: string
+  children: React.ReactNode
+}) {
+  return (
+    <div className='grid gap-1 px-5 py-3'>
+      <dt className='text-xs text-muted-foreground'>{label}</dt>
+      <dd className='text-sm'>{children}</dd>
+    </div>
+  )
+}
+
+/** Sesi terjadwal pesanan ini, terlihat oleh user dan admin. */
+function OrderSchedules({ orderId }: { orderId: string }) {
+  const { data: schedules, isLoading } = useOrderSchedules(orderId)
+  if (isLoading) return <Skeleton className='h-12 w-full' />
+  if (!schedules?.length) {
+    return <EmptyValue>Belum ada jadwal</EmptyValue>
+  }
+  return (
+    <ul className='grid gap-2'>
+      {schedules.map((schedule) => {
+        const closed = schedule.status !== 'scheduled'
+        return (
+          <li
+            key={schedule.id}
+            className={cn(
+              'rounded-sm border px-3 py-2',
+              closed && 'bg-muted/40 text-muted-foreground'
+            )}
+          >
+            <div className='flex items-start justify-between gap-2'>
+              <p className={cn('font-medium', closed && 'line-through')}>
+                {schedule.title}
+              </p>
+              {closed && (
+                <span className='shrink-0 text-xs'>
+                  {SCHEDULE_STATUS_LABELS[schedule.status]}
+                </span>
+              )}
+            </div>
+            <p className='text-xs text-muted-foreground'>
+              {format(new Date(schedule.startsAt), 'EEE, d MMM yyyy', {
+                locale: localeId,
+              })}{' '}
+              · {timeRange(schedule)}
+            </p>
+            {!closed && (
+              <div className='mt-2 flex items-center gap-2'>
+                <GoogleMeetLogo />
+                {isUrl(schedule.location) ? (
+                  <a
+                    href={schedule.location!}
+                    target='_blank'
+                    rel='noreferrer'
+                    className='text-xs font-medium underline-offset-4 hover:underline'
+                  >
+                    Gabung Google Meet
+                  </a>
+                ) : (
+                  <span className='text-xs text-muted-foreground'>
+                    Link Google Meet menyusul
+                  </span>
+                )}
+              </div>
+            )}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+/** Semua file pesanan ini (lampiran saat memesan dan file di diskusi). */
+function OrderFiles({ orderId }: { orderId: string }) {
+  const { data: files, isLoading } = useOrderDocuments(orderId)
+  if (isLoading) return <Skeleton className='h-12 w-full' />
+  if (!files?.length) {
+    return <EmptyValue>Belum ada file</EmptyValue>
+  }
+  return (
+    <div className='grid gap-2'>
+      {files.map((file) => (
+        <FileChip key={file.id} file={file} className='max-w-none' />
+      ))}
+    </div>
+  )
+}
+
+type Props = { orderId: string; mode: 'user' | 'admin' }
+
+export function OrderDetail({ orderId, mode }: Props) {
+  const { data: order, isLoading, isError } = useOrder(orderId)
+  const updateStatus = useUpdateOrderStatus(orderId)
+  const backTo = mode === 'admin' ? '/orders' : '/my-services'
+
+  async function changeStatus(status: OrderStatus) {
+    try {
+      await updateStatus.mutateAsync(status)
+      toast.success(`Status diubah menjadi ${STATUS_LABELS[status]}.`)
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, 'Gagal mengubah status.'))
+    }
+  }
+
+  if (isLoading) {
+    return (
+      <div className='grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]'>
+        <Skeleton className='h-[28rem]' />
+        <Skeleton className='h-80' />
+      </div>
+    )
+  }
+
+  if (isError || !order) {
+    return (
+      <div className='flex flex-col items-center gap-2 rounded-sm border bg-card px-4 py-16 text-center'>
+        <p className='font-medium'>Pesanan tidak ditemukan</p>
+        <p className='text-sm text-muted-foreground'>
+          Pesanan ini tidak ada atau bukan milik akun Anda.
+        </p>
+        <Button variant='outline' size='sm' className='mt-1' asChild>
+          <Link to={backTo}>Kembali</Link>
+        </Button>
+      </div>
+    )
+  }
+
+  const date = (value: string) =>
+    format(new Date(value), 'd MMM yyyy, HH:mm', { locale: localeId })
+
+  return (
+    <div className='grid min-h-0 flex-1 gap-6 overflow-y-auto lg:grid-cols-[minmax(0,1fr)_340px] lg:overflow-hidden'>
+      <OrderChat
+        orderId={order.id}
+        closed={order.status === 'cancelled'}
+        contact={
+          mode === 'admin'
+            ? {
+                name: order.customer.name,
+                subtitle: order.customer.email,
+                code: order.code,
+                initials: initials(order.customer.name),
+              }
+            : {
+                name: 'Mentor Mamvir',
+                subtitle: order.service.name,
+                code: order.code,
+                initials: 'MM',
+              }
+        }
+      />
+
+      <aside className='rounded-sm border bg-card lg:min-h-0 lg:[scrollbar-width:none] lg:overflow-y-auto lg:[&::-webkit-scrollbar]:hidden'>
+        <div className='flex items-start justify-between gap-3 border-b px-5 py-4'>
+          <div className='min-w-0'>
+            <p className='text-xs text-muted-foreground'>{order.code}</p>
+            <h2 className='mt-0.5 font-semibold'>{order.service.name}</h2>
+            <p className='text-sm text-muted-foreground'>
+              {CATEGORY_LABELS[order.service.category]}
+            </p>
+          </div>
+          <StatusBadge status={order.status} />
+        </div>
+
+        <dl className='divide-y'>
+          {mode === 'admin' && (
+            <InfoRow label='Status'>
+              <Select
+                value={order.status}
+                onValueChange={(value) => changeStatus(value as OrderStatus)}
+                disabled={updateStatus.isPending}
+              >
+                <SelectTrigger className='h-9 w-full'>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {ORDER_STATUSES.map((value) => (
+                    <SelectItem key={value} value={value}>
+                      {STATUS_LABELS[value]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </InfoRow>
+          )}
+          {mode === 'admin' && (
+            <InfoRow label='User'>
+              <p className='font-medium'>{order.customer.name}</p>
+              <p className='text-muted-foreground'>{order.customer.email}</p>
+            </InfoRow>
+          )}
+          <InfoRow label='Pembayaran'>
+            {order.invoice ? (
+              <div className='flex items-center justify-between gap-2'>
+                <div>
+                  <p className='font-medium tabular-nums'>
+                    {formatRupiah(order.invoice.amount)}
+                  </p>
+                  <p className='text-xs text-muted-foreground'>
+                    {order.invoice.code}
+                    {order.invoice.paidAt &&
+                      ` · Lunas ${date(order.invoice.paidAt)}`}
+                  </p>
+                </div>
+                <InvoiceStatusBadge status={order.invoice.status} />
+              </div>
+            ) : (
+              <EmptyValue>Belum ada tagihan</EmptyValue>
+            )}
+            {mode === 'admin' && order.invoice && (
+              <Link
+                to='/invoices'
+                search={{ search: order.invoice.code }}
+                className='mt-1 inline-block text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline'
+              >
+                Kelola di Tagihan
+              </Link>
+            )}
+          </InfoRow>
+          <InfoRow label='Harga mulai'>
+            {formatRupiah(order.service.price)}{' '}
+            <span className='text-muted-foreground'>
+              per {order.service.unit}
+            </span>
+          </InfoRow>
+          <InfoRow label='Dipesan'>{date(order.createdAt)}</InfoRow>
+          <InfoRow label='Terakhir diperbarui'>{date(order.updatedAt)}</InfoRow>
+          {/* hanya Tutoring & Asistensi yang punya sesi dengan mentor */}
+          {order.service.category === 'tutoring' && (
+            <InfoRow label='Jadwal'>
+              <OrderSchedules orderId={order.id} />
+            </InfoRow>
+          )}
+          <InfoRow label='Lampiran'>
+            <OrderFiles orderId={order.id} />
+          </InfoRow>
+          <InfoRow label='Catatan'>
+            {order.notes ? (
+              <p className='whitespace-pre-wrap'>{order.notes}</p>
+            ) : (
+              <EmptyValue>Tidak ada catatan</EmptyValue>
+            )}
+          </InfoRow>
+        </dl>
+      </aside>
+    </div>
+  )
+}

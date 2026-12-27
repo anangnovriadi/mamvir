@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <title>Mamvir - Pendampingan Skripsi & Riset Psikologi</title>
+    <script>
+      // pasang tema sebelum halaman tampil agar tidak berkedip: pilihan tersimpan, default terang
+      ;(function () {
+        var t
+        try {
+          t = localStorage.getItem('theme')
+        } catch (e) {}
+        if (t !== 'dark') t = 'light'
+        document.documentElement.dataset.theme = t
+        if (t === 'dark') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#000000')
+      })()
+    </script>
+    <style>
+      /* loader awal, tampil sebelum JS selesai dimuat */
+      #loader {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: grid;
+        place-items: center;
+        background: #fff;
+        transition: opacity 0.4s ease, visibility 0.4s ease;
+      }
+      [data-theme='dark'] #loader {
+        background: #000;
+      }
+      [data-theme='dark'] .loader-spinner::before {
+        border-color: #241a33;
+        border-top-color: #9147ff;
+      }
+      #loader.hide {
+        opacity: 0;
+        visibility: hidden;
+      }
+      .loader-spinner {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 68px;
+        height: 68px;
+      }
+      .loader-spinner::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border: 3px solid #f3ecff;
+        border-top-color: #9147ff;
+        border-radius: 50%;
+        animation: loader-spin 0.8s linear infinite;
+      }
+      .loader-spinner img {
+        width: 36px;
+        height: 36px;
+      }
+      @keyframes loader-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .loader-spinner::before {
+          animation-duration: 2s;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="loader" role="status" aria-label="Memuat halaman">
+      <div class="loader-spinner"><img src="/favicon.png" alt="" /></div>
+    </div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

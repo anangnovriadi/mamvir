@@ -1,0 +1,91 @@
+:root {
+  --bg: #ffffff;
+  --bg-2: #faf7ff;
+  --surface: #ffffff;
+  --border: #e2e8f0;
+  --border-strong: #ddc9ff;
+  --fg: #0f172a;
+  --fg-subtle: #475569;
+  --fg-muted: #64748b;
+  --brand: #9147ff;
+  --brand-hover: #7d3aed;
+  --brand-soft: #f3ecff;
+  --cyan: #a78bfa;
+  --yellow: #facc15;
+  --gradient: linear-gradient(90deg, #6b33b3, #9147ff 55%, #b67dff);
+  --radius: 0.5rem;
+  --content: 1320px;
+
+  font-family: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--fg);
+  background: var(--bg);
+  color-scheme: light;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* warna dasar mode gelap */
+:root[data-theme='dark'] {
+  --bg: #000000;
+  --bg-2: #0b0a0f;
+  --surface: #111014;
+  --border: #26232d;
+  --border-strong: #3b3149;
+  --fg: #fafafa;
+  --fg-subtle: #b4b2bd;
+  --fg-muted: #8d8a98;
+  --brand-hover: #a46bff;
+  --brand-soft: rgba(145, 71, 255, 0.16);
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  overflow-x: hidden;
+  background: #fff;
+}
+
+/* warna di luar halaman (area tarik/bounce & area home indicator di HP) disamakan dengan footer */
+html {
+  background: #faf8fe;
+  scroll-behavior: smooth;
+  scroll-padding-top: 80px;
+}
+
+html[data-theme='dark'] {
+  background: #08070b;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 500;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}

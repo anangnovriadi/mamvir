@@ -1,0 +1,175 @@
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
+import { type UserRole } from '@/stores/auth-store'
+import { api } from '@/lib/api'
+
+export type ServiceCategory = 'expert_judgement' | 'tutoring' | 'editorial'
+export type OrderStatus = 'pending' | 'in_progress' | 'completed' | 'cancelled'
+
+export type ServiceItem = {
+  id: number
+  category: ServiceCategory
+  name: string
+  description: string | null
+  price: number
+  unit: string
+}
+
+export type Order = {
+  id: string
+  code: string
+  status: OrderStatus
+  notes: string | null
+  service: ServiceItem
+  customer: { id: string; name: string; email: string }
+  invoice: {
+    id: string
+    code: string
+    amount: number
+    status: 'unpaid' | 'paid' | 'void'
+    paidAt: string | null
+  } | null
+  createdAt: string
+  updatedAt: string
+}
+
+export type OrdersPage = {
+  data: Order[]
+  meta: { page: number; limit: number; total: number; totalPages: number }
+}
+
+export type OrderMessage = {
+  id: string
+  body: string
+  sender: { id: string; name: string; role: UserRole }
+  /** File yang dikirim lewat diskusi. */
+  attachments: { id: string; name: string; mimeType: string; size: number }[]
+  createdAt: string
+}
+
+export type OrderSortField =
+  'service' | 'customer' | 'createdAt' | 'amount' | 'status'
+
+export type OrdersQuery = {
+  page: number
+  limit: number
+  status?: OrderStatus
+  search?: string
+  sortBy?: OrderSortField
+  order?: 'asc' | 'desc'
+}
+
+export function useServices() {
+  return useQuery({
+    queryKey: ['services'],
+    queryFn: async () => (await api.get<ServiceItem[]>('/services')).data,
+    staleTime: 5 * 60 * 1000,
+  })
+}
+
+/** GET /orders: mahasiswa menerima pesanannya sendiri, admin semua pesanan. */
+export function useOrders(query: OrdersQuery) {
+  return useQuery({
+    queryKey: ['orders', 'list', query],
+    queryFn: async () =>
+      (
+        await api.get<OrdersPage>('/orders', {
+          params: { ...query, search: query.search || undefined },
+        })
+      ).data,
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function useOrder(id: string) {
+  return useQuery({
+    queryKey: ['orders', 'detail', id],
+    queryFn: async () => (await api.get<Order>(`/orders/${id}`)).data,
+    retry: false,
+    // status yang diubah admin ikut terlihat oleh mahasiswa
+    refetchInterval: 15000,
+  })
+}
+
+/** Pesan diskusi; diperbarui berkala agar balasan muncul tanpa refresh. */
+export function useOrderMessages(orderId: string) {
+  return useQuery({
+    queryKey: ['orders', 'messages', orderId],
+    queryFn: async () =>
+      (await api.get<OrderMessage[]>(`/orders/${orderId}/messages`)).data,
+    refetchInterval: 5000,
+  })
+}
+
+export function useCreateOrder() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (body: { serviceId: number; notes?: string }) =>
+      (await api.post<Order>('/orders', body)).data,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['orders'] }),
+    onError: () => {},
+  })
+}
+
+export function useUpdateOrderStatus(orderId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (status: OrderStatus) =>
+      (await api.patch<Order>(`/orders/${orderId}/status`, { status })).data,
+    onSuccess: (order) => {
+      queryClient.setQueryData(['orders', 'detail', orderId], order)
+      // daftar dan badge jumlah di sidebar ikut diperbarui
+      void queryClient.invalidateQueries({ queryKey: ['orders', 'count'] })
+      // membatalkan pesanan ikut membatalkan tagihannya
+      void queryClient.invalidateQueries({ queryKey: ['invoices'] })
+      return queryClient.invalidateQueries({ queryKey: ['orders', 'list'] })
+    },
+    onError: () => {},
+  })
+}
+
+export function useSendMessage(orderId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (body: string) =>
+      (await api.post<OrderMessage>(`/orders/${orderId}/messages`, { body }))
+        .data,
+    onSuccess: (message) =>
+      queryClient.setQueryData<OrderMessage[]>(
+        ['orders', 'messages', orderId],
+        (prev) => [...(prev ?? []), message]
+      ),
+    onError: () => {},
+  })
+}
+
+/** Kirim file di diskusi; tampil sebagai pesan dengan lampiran. */
+export function useSendFile(orderId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ file, body }: { file: File; body?: string }) => {
+      const form = new FormData()
+      form.append('source', 'discussion')
+      if (body) form.append('body', body)
+      form.append('file', file)
+      return (
+        await api.post<{ message: OrderMessage }>(
+          `/orders/${orderId}/documents`,
+          form
+        )
+      ).data.message
+    },
+    onSuccess: (message) => {
+      queryClient.setQueryData<OrderMessage[]>(
+        ['orders', 'messages', orderId],
+        (prev) => [...(prev ?? []), message]
+      )
+      void queryClient.invalidateQueries({ queryKey: ['documents'] })
+    },
+    onError: () => {},
+  })
+}

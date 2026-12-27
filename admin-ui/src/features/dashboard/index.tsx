@@ -1,0 +1,238 @@
+import { Link } from '@tanstack/react-router'
+import {
+  ArrowRight01Icon,
+  CheckmarkCircle02Icon,
+  Clock01Icon,
+  DollarCircleIcon,
+  Invoice01Icon,
+  PackageIcon,
+  UserMultipleIcon,
+} from '@hugeicons/core-free-icons'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { useAuthStore } from '@/stores/auth-store'
+import { Button } from '@/components/ui/button'
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Header } from '@/components/layout/header'
+import { Main } from '@/components/layout/main'
+import { formatRupiah } from '@/features/orders/data/labels'
+import { RecentOrders } from './components/recent-orders'
+import { RevenueChart } from './components/revenue-chart'
+import { StatCard } from './components/stat-card'
+import {
+  type AdminDashboard,
+  type StudentDashboard,
+  useDashboard,
+} from './data/dashboard-api'
+
+function DashboardSkeleton() {
+  return (
+    <div className='space-y-4'>
+      <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
+        {Array.from({ length: 4 }).map((_, i) => (
+          <Skeleton key={i} className='h-32' />
+        ))}
+      </div>
+      <div className='grid gap-4 lg:grid-cols-7'>
+        <Skeleton className='h-96 lg:col-span-4' />
+        <Skeleton className='h-96 lg:col-span-3' />
+      </div>
+    </div>
+  )
+}
+
+function AdminView({ data }: { data: AdminDashboard }) {
+  const { stats } = data
+  const thisMonth = data.monthlyRevenue[data.monthlyRevenue.length - 1]
+  return (
+    <div className='space-y-4'>
+      <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
+        <StatCard
+          title='Total Pendapatan'
+          value={formatRupiah(stats.revenue)}
+          icon={DollarCircleIcon}
+          tone='emerald'
+          caption={`dari ${stats.paidCount} tagihan lunas`}
+        />
+        <StatCard
+          title='Pesanan Aktif'
+          value={String(stats.activeOrders)}
+          icon={PackageIcon}
+          tone='blue'
+          caption={`${stats.pendingOrders} menunggu konfirmasi`}
+        />
+        <StatCard
+          title='Belum Dibayar'
+          value={formatRupiah(stats.unpaidAmount)}
+          icon={Invoice01Icon}
+          tone='amber'
+          caption={`${stats.unpaidCount} tagihan belum lunas`}
+        />
+        <StatCard
+          title='User'
+          value={String(stats.students)}
+          icon={UserMultipleIcon}
+          tone='violet'
+          caption='akun terdaftar'
+        />
+      </div>
+      <div className='grid grid-cols-1 gap-4 lg:grid-cols-7'>
+        <Card className='col-span-1 lg:col-span-4'>
+          <CardHeader>
+            <CardTitle>Pendapatan</CardTitle>
+            <CardDescription>
+              Tagihan lunas per bulan, 12 bulan terakhir. Bulan ini{' '}
+              {formatRupiah(thisMonth?.amount ?? 0)}.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className='ps-2'>
+            <RevenueChart data={data.monthlyRevenue} />
+          </CardContent>
+        </Card>
+        <Card className='col-span-1 lg:col-span-3'>
+          <CardHeader>
+            <CardTitle>Pesanan Terbaru</CardTitle>
+            <CardDescription>Empat pesanan terakhir dari user.</CardDescription>
+            <CardAction>
+              <Button
+                variant='ghost'
+                size='sm'
+                className='-me-2 text-muted-foreground'
+                asChild
+              >
+                <Link to='/orders'>
+                  Lihat semua
+                  <HugeiconsIcon icon={ArrowRight01Icon} className='size-4' />
+                </Link>
+              </Button>
+            </CardAction>
+          </CardHeader>
+          <CardContent>
+            <RecentOrders orders={data.recentOrders} mode='admin' />
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  )
+}
+
+function StudentView({ data }: { data: StudentDashboard }) {
+  const { stats } = data
+  const name = useAuthStore((state) => state.auth.user?.name)
+  return (
+    <div className='space-y-4'>
+      <Card className='gap-0 p-0'>
+        <div className='flex flex-wrap items-center justify-between gap-4 p-6'>
+          <div>
+            <h2 className='text-lg font-semibold'>
+              Halo, {name?.split(' ')[0] ?? 'Mahasiswa'}
+            </h2>
+            <p className='text-sm text-muted-foreground'>
+              Pantau layanan skripsi Anda dan diskusikan dengan mentor di sini.
+            </p>
+          </div>
+          <Button asChild>
+            <Link to='/my-services'>Buka Layanan Saya</Link>
+          </Button>
+        </div>
+      </Card>
+      <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
+        <StatCard
+          title='Sedang Berjalan'
+          value={String(stats.inProgress)}
+          icon={PackageIcon}
+          tone='blue'
+          caption='dikerjakan bersama mentor'
+        />
+        <StatCard
+          title='Menunggu Konfirmasi'
+          value={String(stats.pending)}
+          icon={Clock01Icon}
+          tone='violet'
+          caption='segera diproses admin'
+        />
+        <StatCard
+          title='Selesai'
+          value={String(stats.completed)}
+          icon={CheckmarkCircle02Icon}
+          tone='emerald'
+          caption='layanan tuntas'
+        />
+        <StatCard
+          title='Belum Dibayar'
+          value={formatRupiah(stats.unpaidAmount)}
+          icon={Invoice01Icon}
+          tone='amber'
+          caption={`${stats.unpaidCount} tagihan`}
+        />
+      </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>Layanan Terbaru</CardTitle>
+          <CardDescription>Empat pesanan terakhir Anda.</CardDescription>
+          <CardAction>
+            <Button
+              variant='ghost'
+              size='sm'
+              className='-me-2 text-muted-foreground'
+              asChild
+            >
+              <Link to='/my-services'>
+                Lihat semua
+                <HugeiconsIcon icon={ArrowRight01Icon} className='size-4' />
+              </Link>
+            </Button>
+          </CardAction>
+        </CardHeader>
+        <CardContent>
+          <RecentOrders orders={data.recentOrders} mode='user' />
+        </CardContent>
+      </Card>
+    </div>
+  )
+}
+
+export function Dashboard() {
+  const { data, isLoading, isError, refetch } = useDashboard()
+
+  return (
+    <>
+      {/* ===== Top Heading ===== */}
+      <Header />
+
+      {/* ===== Main ===== */}
+      <Main>
+        <h1 className='sr-only'>Dashboard</h1>
+        {isLoading ? (
+          <DashboardSkeleton />
+        ) : isError || !data ? (
+          <div className='flex flex-col items-center gap-2 rounded-sm border bg-card px-4 py-16 text-center'>
+            <p className='font-medium'>Gagal memuat dashboard</p>
+            <p className='text-sm text-muted-foreground'>
+              Periksa koneksi ke server, lalu coba lagi.
+            </p>
+            <Button
+              variant='outline'
+              size='sm'
+              className='mt-1'
+              onClick={() => refetch()}
+            >
+              Coba Lagi
+            </Button>
+          </div>
+        ) : data.role === 'admin' ? (
+          <AdminView data={data} />
+        ) : (
+          <StudentView data={data} />
+        )}
+      </Main>
+    </>
+  )
+}

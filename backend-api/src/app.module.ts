@@ -1,0 +1,54 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule, type ConfigType } from '@nestjs/config';
+import { AuthenticationModule } from '@nestjs/authentication';
+import { AuthorizationModule } from '@nestjs/authorization';
+import { AuthModule } from './auth/auth.module.js';
+import { appConfig } from './config/app.config.js';
+import { authConfig } from './config/auth.config.js';
+import { databaseConfig } from './config/database.config.js';
+import { storageConfig } from './config/storage.config.js';
+import { validateEnv } from './config/env.validation.js';
+import { DashboardModule } from './dashboard/dashboard.module.js';
+import { DocumentsModule } from './documents/documents.module.js';
+import { DatabaseModule } from './database/database.module.js';
+import { FinanceModule } from './finance/finance.module.js';
+import { InvoicesModule } from './invoices/invoices.module.js';
+import { NotificationsModule } from './notifications/notifications.module.js';
+import { OrdersModule } from './orders/orders.module.js';
+import { SchedulesModule } from './schedules/schedules.module.js';
+import { ServiceItemsModule } from './service-items/service-items.module.js';
+import { TasksModule } from './tasks/tasks.module.js';
+import { UsersModule } from './users/users.module.js';
+import './auth/authentication.types.js';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      load: [appConfig, databaseConfig, authConfig, storageConfig],
+      validate: validateEnv,
+    }),
+    DatabaseModule,
+    // urutan penting: authentication dulu (mengisi user), baru authorization
+    AuthenticationModule.forRootAsync({
+      inject: [authConfig.KEY],
+      useFactory: (auth: ConfigType<typeof authConfig>) => ({
+        accessToken: { key: auth.jwtSecret, ttl: auth.jwtTtl },
+        refreshToken: false,
+      }),
+    }),
+    AuthorizationModule.forRoot(),
+    UsersModule,
+    AuthModule,
+    ServiceItemsModule,
+    OrdersModule,
+    InvoicesModule,
+    DashboardModule,
+    TasksModule,
+    DocumentsModule,
+    SchedulesModule,
+    NotificationsModule,
+    FinanceModule,
+  ],
+})
+export class AppModule {}

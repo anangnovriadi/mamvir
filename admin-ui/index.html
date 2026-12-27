@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/images/favicon_mamvir.png" />
+    <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Primary Meta Tags -->
+    <title>Mamvir Dashboard</title>
+    <meta name="title" content="Mamvir Dashboard" />
+    <meta name="description" content="Mamvir Admin Dashboard." />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://shadcn-admin.netlify.app" />
+    <meta property="og:title" content="Mamvir Dashboard" />
+    <meta property="og:description" content="Mamvir Admin Dashboard." />
+    <meta
+      property="og:image"
+      content="https://shadcn-admin.netlify.app/images/shadcn-admin.png"
+    />
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://shadcn-admin.netlify.app" />
+    <meta property="twitter:title" content="Mamvir Dashboard" />
+    <meta property="twitter:description" content="Mamvir Admin Dashboard." />
+    <meta
+      property="twitter:image"
+      content="https://shadcn-admin.netlify.app/images/shadcn-admin.png"
+    />
+
+    <!-- font family -->
+    <link rel="preconnect" href="https://api.fontshare.com" />
+    <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
+    <link
+      href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Manrope:wght@200..800&display=swap"
+      rel="stylesheet"
+    />
+
+    <meta name="theme-color" content="#ffffff" />
+    <style>
+      /* loader awal, sama persis dengan frontend (tampil sebelum JS selesai dimuat) */
+      #loader {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: grid;
+        place-items: center;
+        background: #fff;
+        transition:
+          opacity 0.4s ease,
+          visibility 0.4s ease;
+      }
+      html.dark #loader {
+        background: #000;
+      }
+      #loader.hide {
+        opacity: 0;
+        visibility: hidden;
+      }
+      /* cincin 68px dengan logo; juga dipakai komponen PageLoader */
+      .page-spinner {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 68px;
+        height: 68px;
+      }
+      .page-spinner::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border: 3px solid #f3ecff;
+        border-top-color: #9147ff;
+        border-radius: 50%;
+        animation: loader-spin 0.8s linear infinite;
+      }
+      html.dark .page-spinner::before {
+        border-color: #241a33;
+        border-top-color: #9147ff;
+      }
+      .page-spinner img {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+      }
+      .page-spinner-sm {
+        width: 36px;
+        height: 36px;
+      }
+      .page-spinner-sm::before {
+        border-width: 2px;
+      }
+      .page-spinner-sm img {
+        width: 18px;
+        height: 18px;
+        border-radius: 4px;
+      }
+      @keyframes loader-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .page-spinner::before {
+          animation-duration: 2s;
+        }
+      }
+    </style>
+    <script>
+      // pakai tema tersimpan sejak awal agar loader tidak berkedip putih di mode gelap
+      if (document.cookie.includes('vite-ui-theme=dark'))
+        document.documentElement.classList.add('dark')
+    </script>
+  </head>
+
+  <body>
+    <div id="loader" role="status" aria-label="Memuat halaman">
+      <div class="page-spinner">
+        <img src="/images/favicon_mamvir.png" alt="" />
+      </div>
+    </div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
