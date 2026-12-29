@@ -291,7 +291,8 @@ export function OrderDetail({ orderId, mode }: Props) {
         }
       />
 
-      {/* kepala panel tetap di tempat; hanya isi di bawahnya yang digulir */}
+      {/* kepala panel tetap di tempat; hanya isi di bawahnya yang digulir.
+          Batang gulir bawaan sistem (di Mac muncul saat digulir) agar garis tetap penuh */}
       <aside className='flex flex-col rounded-sm border bg-card lg:min-h-0 lg:overflow-hidden'>
         {/* gaya sama dengan kepala diskusi di sebelahnya */}
         <div className='flex shrink-0 items-center justify-between gap-3 rounded-t-sm border-b bg-muted/50 px-4 py-3'>
@@ -311,7 +312,7 @@ export function OrderDetail({ orderId, mode }: Props) {
           <StatusBadge status={order.status} />
         </div>
 
-        <dl className='relative divide-y lg:min-h-0 lg:flex-1 lg:overflow-y-auto'>
+        <dl className='relative divide-y lg:min-h-0 lg:flex-1 lg:[scrollbar-width:auto] lg:[scrollbar-color:auto] lg:overflow-y-auto'>
           {mode === 'admin' && (
             <InfoRow label='Status'>
               <Select
