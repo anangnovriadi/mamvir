@@ -24,8 +24,9 @@ export class RegisterDto {
   @MaxLength(255)
   email: string;
 
+  /** Aturan kekuatan lengkap dicek di AuthService lewat passwordProblem(). */
   @IsString()
   @MinLength(8, { message: 'Kata sandi minimal 8 karakter' })
-  @MaxLength(128)
+  @MaxLength(128, { message: 'Kata sandi maksimal 128 karakter' })
   password: string;
 }

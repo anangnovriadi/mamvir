@@ -1,12 +1,7 @@
 import { useState } from 'react'
 import { format, isToday } from 'date-fns'
 import { Link } from '@tanstack/react-router'
-import {
-  Calendar03Icon,
-  Copy01Icon,
-  MoreHorizontalIcon,
-  Tick02Icon,
-} from '@hugeicons/core-free-icons'
+import { Calendar03Icon, MoreHorizontalIcon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { id as localeId } from 'date-fns/locale'
 import { toast } from 'sonner'
@@ -21,11 +16,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@/components/ui/tooltip'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { chipStyle, STATUS_LABELS, isPast, isUrl } from '../data/format'
 import {
@@ -34,7 +24,9 @@ import {
   useDeleteSchedule,
   useUpdateSchedule,
 } from '../data/schedules-api'
+import { CopyLinkButton } from './copy-link-button'
 import { GoogleMeetLogo } from './google-meet'
+import { RescheduleReview } from './reschedule-review'
 
 type Props = {
   day: Date
@@ -54,42 +46,6 @@ function initials(name: string) {
 function statusText(schedule: Schedule) {
   if (isPast(schedule)) return 'Sudah lewat'
   return STATUS_LABELS[schedule.status]
-}
-
-/** Salin link Meet, juga untuk sesi yang sudah lewat. */
-function CopyLinkButton({ link }: { link: string }) {
-  const [copied, setCopied] = useState(false)
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(link)
-      setCopied(true)
-      toast.success('Link Meet disalin.')
-      setTimeout(() => setCopied(false), 1500)
-    } catch {
-      toast.error('Gagal menyalin link.')
-    }
-  }
-
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          variant='outline'
-          size='icon'
-          className='size-7 bg-background text-muted-foreground hover:text-foreground'
-          onClick={copy}
-        >
-          <HugeiconsIcon
-            icon={copied ? Tick02Icon : Copy01Icon}
-            className='size-3.5'
-          />
-          <span className='sr-only'>Salin link</span>
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent>Salin link</TooltipContent>
-    </Tooltip>
-  )
 }
 
 /** Agenda tanggal terpilih, di samping kalender; isinya bisa digulir sendiri. */
@@ -300,6 +256,8 @@ export function ScheduleAgenda({ day, schedules, onEdit }: Props) {
                         {schedule.notes}
                       </p>
                     )}
+
+                    <RescheduleReview schedule={schedule} />
 
                     {/* Google Meet: latar berbeda agar terpisah dari info sesi */}
                     <div className='-mx-3 mt-3 -mb-3 flex items-center gap-2 rounded-b-sm border-t bg-muted/50 px-3 py-2'>

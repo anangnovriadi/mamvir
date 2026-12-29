@@ -15,7 +15,7 @@ describe('FinanceService', () => {
     entryTotals: vi.fn(),
     monthlyRevenue: vi.fn(),
     monthlyEntries: vi.fn(),
-    paidInvoices: vi.fn(),
+    payments: vi.fn(),
     entriesInMonth: vi.fn(),
     createEntry: vi.fn(),
     findEntry: vi.fn(),
@@ -142,18 +142,36 @@ describe('FinanceService', () => {
   });
 
   it('daftar transaksi menggabungkan pesanan dan catatan manual, terbaru dulu', async () => {
-    repo.paidInvoices.mockResolvedValue([
+    repo.payments.mockResolvedValue([
       {
-        id: 'i-1',
-        amount: 100000,
-        gatewayFee: 5000,
-        paidAt: new Date('2026-12-10T03:00:00Z'),
-        order: {
-          id: 'o-1',
-          code: 'MV-ABC234',
-          service: { name: 'Bimbingan' },
-          user: { name: 'Rina' },
+        invoice: {
+          id: 'i-1',
+          order: {
+            id: 'o-1',
+            code: 'MV-ABC234',
+            service: { name: 'Bimbingan' },
+            user: { name: 'Rina' },
+          },
         },
+        stage: 'full',
+        amount: 100000,
+        fee: 5000,
+        at: new Date('2026-12-10T03:00:00Z'),
+      },
+      {
+        invoice: {
+          id: 'i-2',
+          order: {
+            id: 'o-2',
+            code: 'MV-XYZ789',
+            service: { name: 'Proofreading' },
+            user: { name: 'Alex' },
+          },
+        },
+        stage: 'initial',
+        amount: 50000,
+        fee: 0,
+        at: new Date('2026-12-05T03:00:00Z'),
       },
     ]);
     repo.entriesInMonth.mockResolvedValue([
@@ -173,10 +191,19 @@ describe('FinanceService', () => {
       page: 1,
       limit: 10,
     });
-    expect(result.data.map((row) => row.id)).toEqual(['e-1', 'i-1']);
+    expect(result.data.map((row) => row.id)).toEqual([
+      'e-1',
+      'i-1',
+      'i-2-initial',
+    ]);
     expect(result.data[1]).toMatchObject({
       source: 'order',
       date: '2026-12-10',
+    });
+    // pembayaran dua tahap tercatat per tahap
+    expect(result.data[2]).toMatchObject({
+      description: 'Proofreading (Pembayaran Awal)',
+      amount: 50000,
     });
   });
 });

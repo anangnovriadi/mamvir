@@ -1,10 +1,20 @@
 import { Transform } from 'class-transformer';
-import { IsEnum, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
 import { DocumentSource } from '../document-source.enum.js';
 
 export class UploadDocumentDto {
-  @IsEnum(DocumentSource, { message: 'Sumber file tidak valid' })
-  source: DocumentSource;
+  @IsIn(
+    [
+      DocumentSource.OrderAttachment,
+      DocumentSource.Discussion,
+      DocumentSource.Deliverable,
+    ],
+    { message: 'Sumber file tidak valid' },
+  )
+  source:
+    | DocumentSource.OrderAttachment
+    | DocumentSource.Discussion
+    | DocumentSource.Deliverable;
 
   /** Pesan yang dikirim bersama file di diskusi (opsional). */
   @IsOptional()

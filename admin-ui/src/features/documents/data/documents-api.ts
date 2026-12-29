@@ -1,8 +1,10 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { type UserRole } from '@/stores/auth-store'
 import { api } from '@/lib/api'
+import { fetchDocumentBlob } from '@/lib/files'
 
-export type DocumentSource = 'order_attachment' | 'discussion'
+export type DocumentSource =
+  'order_attachment' | 'discussion' | 'deliverable' | 'payment_proof'
 
 /** Ringkas: lampiran di diskusi dan detail pesanan. */
 export type DocumentFile = {
@@ -10,6 +12,8 @@ export type DocumentFile = {
   name: string
   mimeType: string
   size: number
+  /** File hasil yang terkunci sampai Pembayaran Akhir diterima. */
+  locked?: boolean
 }
 
 export type OrderDocument = DocumentFile & {
@@ -54,9 +58,10 @@ export function useDocuments(query: DocumentsQuery) {
   })
 }
 
-export function useDocumentsSummary() {
+export function useDocumentsSummary(enabled = true) {
   return useQuery({
     queryKey: ['documents', 'summary'],
+    enabled,
     queryFn: async () =>
       (
         await api.get<{ count: number; totalSize: number }>(
@@ -84,4 +89,16 @@ export async function uploadDocument(
   form.append('source', source)
   form.append('file', file)
   return (await api.post(`/orders/${orderId}/documents`, form)).data
+}
+
+/** Isi file sebagai blob, disimpan di cache agar thumbnail dan pratinjau tidak mengunduh dua kali. */
+export function useDocumentBlob(id: string, enabled = true) {
+  return useQuery({
+    queryKey: ['document-blob', id],
+    queryFn: () => fetchDocumentBlob(id),
+    enabled,
+    staleTime: Infinity,
+    gcTime: 5 * 60_000,
+    retry: false,
+  })
 }

@@ -53,7 +53,7 @@ export class TasksService {
   async create({ orderId, title, dueDate }: CreateTaskDto) {
     if (!(await this.tasks.isPaidOrder(orderId))) {
       throw new BadRequestException(
-        'Tugas hanya untuk pesanan yang sudah lunas',
+        'Tugas hanya untuk pesanan yang sudah dibayar',
       );
     }
     return TaskResponseDto.from(

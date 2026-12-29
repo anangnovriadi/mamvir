@@ -12,9 +12,9 @@ export const FINANCE_CATEGORIES = {
     'marketing',
     'mentor_fee',
     'operational',
-    // Duitku: BI-Fast Rp 2.500 per penarikan ke rekening bank
+    // biaya penarikan dana dari payment gateway ke rekening bank
     'withdrawal_fee',
-    // Duitku belum menyediakan refund, jadi pengembalian dana dicatat manual
+    // refund belum lewat payment gateway, jadi pengembalian dana dicatat manual
     'refund',
     'other_expense',
   ],

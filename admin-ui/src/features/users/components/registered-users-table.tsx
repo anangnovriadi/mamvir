@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { format, formatDistanceToNow } from 'date-fns'
+import { format, formatDistanceToNowStrict } from 'date-fns'
 import {
   type ColumnDef,
   type PaginationState,
@@ -95,7 +95,7 @@ const columns: ColumnDef<RegisteredUser>[] = [
     enableSorting: false,
     cell: ({ row }) => (
       <span className='text-muted-foreground'>
-        {formatDistanceToNow(new Date(row.original.createdAt), {
+        {formatDistanceToNowStrict(new Date(row.original.createdAt), {
           addSuffix: true,
           locale: localeId,
         })}

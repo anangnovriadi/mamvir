@@ -1,4 +1,5 @@
 import { getRouteApi } from '@tanstack/react-router'
+import { PaymentReturn } from '@/features/payments/components/payment-return'
 import { OrderDetailPage } from './order-detail-page'
 import { OrdersPage } from './orders-page'
 
@@ -20,7 +21,12 @@ export function MyServices() {
 
 export function MyServiceDetail() {
   const { orderId } = myServiceRoute.useParams()
-  return <OrderDetailPage orderId={orderId} mode='user' />
+  return (
+    <>
+      <PaymentReturn orderId={orderId} />
+      <OrderDetailPage orderId={orderId} mode='user' />
+    </>
+  )
 }
 
 /** Menu Pesanan (admin, sekaligus mentor). */

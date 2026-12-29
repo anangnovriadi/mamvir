@@ -32,9 +32,13 @@ const notifications = {
 
 describe('DocumentsService', () => {
   let service: DocumentsService;
-  const orders = { findOneBy: vi.fn() };
+  const orders = { findOne: vi.fn() };
   const storage = { save: vi.fn(), remove: vi.fn(), read: vi.fn() };
-  const documents = { findOne: vi.fn() };
+  const documents = {
+    findOne: vi.fn(),
+    findPage: vi.fn(),
+    summary: vi.fn(),
+  };
 
   beforeEach(async () => {
     vi.clearAllMocks();
@@ -72,15 +76,17 @@ describe('DocumentsService', () => {
   });
 
   it('user hanya bisa mengunggah ke pesanannya sendiri', async () => {
-    orders.findOneBy.mockResolvedValue(null);
+    orders.findOne.mockResolvedValue(null);
     await expect(
       service.upload(student, 'o-1', DocumentSource.Discussion, file('a.pdf')),
     ).rejects.toBeInstanceOf(NotFoundException);
-    expect(orders.findOneBy).toHaveBeenCalledWith({ id: 'o-1', userId: 'u-1' });
+    expect(orders.findOne).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: 'o-1', userId: 'u-1' } }),
+    );
   });
 
   it('lampiran pesanan hanya dari user pemesan, bukan admin', async () => {
-    orders.findOneBy.mockResolvedValue({
+    orders.findOne.mockResolvedValue({
       id: 'o-1',
       userId: 'u-1',
       status: 'pending',
@@ -110,5 +116,66 @@ describe('DocumentsService', () => {
       NotFoundException,
     );
     expect(storage.read).not.toHaveBeenCalled();
+  });
+
+  it('user hanya melihat dokumen di pesanannya, admin melihat semua', async () => {
+    documents.findPage.mockResolvedValue([[], 0]);
+    await service.list(student, { page: 1, limit: 10, order: 'desc' });
+    expect(documents.findPage).toHaveBeenLastCalledWith(
+      expect.objectContaining({ userId: 'u-1' }),
+    );
+    await service.list(admin, { page: 1, limit: 10, order: 'desc' });
+    expect(documents.findPage).toHaveBeenLastCalledWith(
+      expect.objectContaining({ userId: undefined }),
+    );
+
+    await service.summary(student);
+    expect(documents.summary).toHaveBeenLastCalledWith('u-1');
+  });
+
+  it('file diskusi ditolak selama tagihan belum lunas', async () => {
+    orders.findOne.mockResolvedValue({
+      id: 'o-1',
+      userId: 'u-1',
+      status: 'pending',
+      invoice: { status: 'unpaid' },
+    });
+    await expect(
+      service.upload(student, 'o-1', DocumentSource.Discussion, file('a.pdf')),
+    ).rejects.toThrow('setelah tagihan');
+    expect(storage.save).not.toHaveBeenCalled();
+  });
+
+  it('file hasil terkunci bagi user sampai Pembayaran Akhir, admin tetap bisa', async () => {
+    const deliverable = (status: string) => ({
+      source: DocumentSource.Deliverable,
+      storedName: 'hasil.pdf',
+      order: { userId: 'u-1', invoice: { status } },
+    });
+    documents.findOne.mockResolvedValue(deliverable('partial'));
+    await expect(service.download(student, 'd-1')).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
+    expect(storage.read).not.toHaveBeenCalled();
+
+    await service.download(admin, 'd-1');
+    expect(storage.read).toHaveBeenCalledTimes(1);
+
+    documents.findOne.mockResolvedValue(deliverable('paid'));
+    await service.download(student, 'd-1');
+    expect(storage.read).toHaveBeenCalledTimes(2);
+  });
+
+  it('hanya admin yang mengirim file hasil', async () => {
+    orders.findOne.mockResolvedValue({
+      id: 'o-1',
+      userId: 'u-1',
+      status: 'in_progress',
+      invoice: { status: 'partial', installment: true },
+    });
+    await expect(
+      service.upload(student, 'o-1', DocumentSource.Deliverable, file('a.pdf')),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+    expect(storage.save).not.toHaveBeenCalled();
   });
 });

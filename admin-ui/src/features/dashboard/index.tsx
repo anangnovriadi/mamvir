@@ -1,8 +1,8 @@
-import { Link } from '@tanstack/react-router'
+import { useEffect, useState } from 'react'
+import { getRouteApi, Link } from '@tanstack/react-router'
 import {
+  Add01Icon,
   ArrowRight01Icon,
-  CheckmarkCircle02Icon,
-  Clock01Icon,
   DollarCircleIcon,
   Invoice01Icon,
   PackageIcon,
@@ -22,15 +22,21 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
+import { CreateOrderDialog } from '@/features/orders/components/create-order-dialog'
 import { formatRupiah } from '@/features/orders/data/labels'
+import { PendingReviews } from '@/features/reviews/components/pending-reviews'
+import { PendingPayments } from './components/pending-payments'
 import { RecentOrders } from './components/recent-orders'
 import { RevenueChart } from './components/revenue-chart'
+import { ServiceCatalog } from './components/service-catalog'
 import { StatCard } from './components/stat-card'
 import {
   type AdminDashboard,
   type StudentDashboard,
   useDashboard,
 } from './data/dashboard-api'
+
+const route = getRouteApi('/_authenticated/')
 
 function DashboardSkeleton() {
   return (
@@ -96,7 +102,7 @@ function AdminView({ data }: { data: AdminDashboard }) {
             <RevenueChart data={data.monthlyRevenue} />
           </CardContent>
         </Card>
-        <Card className='col-span-1 lg:col-span-3'>
+        <Card className='col-span-1 gap-4 pb-0 lg:col-span-3'>
           <CardHeader>
             <CardTitle>Pesanan Terbaru</CardTitle>
             <CardDescription>Empat pesanan terakhir dari user.</CardDescription>
@@ -114,7 +120,7 @@ function AdminView({ data }: { data: AdminDashboard }) {
               </Button>
             </CardAction>
           </CardHeader>
-          <CardContent>
+          <CardContent className='px-0'>
             <RecentOrders orders={data.recentOrders} mode='admin' />
           </CardContent>
         </Card>
@@ -124,59 +130,53 @@ function AdminView({ data }: { data: AdminDashboard }) {
 }
 
 function StudentView({ data }: { data: StudentDashboard }) {
-  const { stats } = data
   const name = useAuthStore((state) => state.auth.user?.name)
+  const search = route.useSearch()
+  const navigate = route.useNavigate()
+  // null: pilih layanan di form, angka: layanan dari katalog, undefined: tertutup
+  // datang dari landing page (?pesan=...): form langsung terbuka di kategori itu
+  const [ordering, setOrdering] = useState<number | null | undefined>(
+    search.pesan ? null : undefined
+  )
+  const [fromLanding] = useState(search.pesan)
+
+  // hapus ?pesan dari URL agar form tidak terbuka lagi saat halaman dimuat ulang
+  useEffect(() => {
+    if (search.pesan) navigate({ search: {}, replace: true })
+  }, [search.pesan, navigate])
   return (
     <div className='space-y-4'>
       <Card className='gap-0 p-0'>
         <div className='flex flex-wrap items-center justify-between gap-4 p-6'>
           <div>
             <h2 className='text-lg font-semibold'>
-              Halo, {name?.split(' ')[0] ?? 'Mahasiswa'}
+              Halo, {name?.split(' ')[0] ?? 'User'}
             </h2>
             <p className='text-sm text-muted-foreground'>
-              Pantau layanan skripsi Anda dan diskusikan dengan mentor di sini.
+              Pesan layanan skripsi psikologi, lalu diskusikan langsung dengan
+              mentor.
             </p>
           </div>
-          <Button asChild>
-            <Link to='/my-services'>Buka Layanan Saya</Link>
-          </Button>
+          <div className='flex flex-wrap gap-2'>
+            <Button variant='outline' asChild>
+              <Link to='/my-services'>Layanan Saya</Link>
+            </Button>
+            <Button onClick={() => setOrdering(null)}>
+              <HugeiconsIcon icon={Add01Icon} className='size-4' />
+              Pesan Layanan
+            </Button>
+          </div>
         </div>
       </Card>
-      <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
-        <StatCard
-          title='Sedang Berjalan'
-          value={String(stats.inProgress)}
-          icon={PackageIcon}
-          tone='blue'
-          caption='dikerjakan bersama mentor'
-        />
-        <StatCard
-          title='Menunggu Konfirmasi'
-          value={String(stats.pending)}
-          icon={Clock01Icon}
-          tone='violet'
-          caption='segera diproses admin'
-        />
-        <StatCard
-          title='Selesai'
-          value={String(stats.completed)}
-          icon={CheckmarkCircle02Icon}
-          tone='emerald'
-          caption='layanan tuntas'
-        />
-        <StatCard
-          title='Belum Dibayar'
-          value={formatRupiah(stats.unpaidAmount)}
-          icon={Invoice01Icon}
-          tone='amber'
-          caption={`${stats.unpaidCount} tagihan`}
-        />
-      </div>
-      <Card>
+      <PendingPayments invoices={data.unpaidInvoices} />
+      <PendingReviews orders={data.pendingReviews} />
+      <ServiceCatalog onOrder={(service) => setOrdering(service.id)} />
+      <Card className='gap-4 pb-0'>
         <CardHeader>
-          <CardTitle>Layanan Terbaru</CardTitle>
-          <CardDescription>Empat pesanan terakhir Anda.</CardDescription>
+          <CardTitle>Pesanan Saya</CardTitle>
+          <CardDescription>
+            Status layanan yang sudah Anda pesan.
+          </CardDescription>
           <CardAction>
             <Button
               variant='ghost'
@@ -191,10 +191,19 @@ function StudentView({ data }: { data: StudentDashboard }) {
             </Button>
           </CardAction>
         </CardHeader>
-        <CardContent>
+        <CardContent className='px-0'>
           <RecentOrders orders={data.recentOrders} mode='user' />
         </CardContent>
       </Card>
+      {ordering !== undefined && (
+        <CreateOrderDialog
+          key={ordering ?? 'new'}
+          open
+          defaultServiceId={ordering ?? undefined}
+          defaultCategory={fromLanding}
+          onOpenChange={(open) => !open && setOrdering(undefined)}
+        />
+      )}
     </div>
   )
 }

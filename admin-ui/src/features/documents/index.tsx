@@ -2,6 +2,7 @@ import { useCallback } from 'react'
 import { getRouteApi } from '@tanstack/react-router'
 import { File01Icon, HardDriveIcon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
+import { useAuthStore } from '@/stores/auth-store'
 import { formatBytes } from '@/lib/files'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Header } from '@/components/layout/header'
@@ -19,7 +20,8 @@ const route = getRouteApi('/_authenticated/documents/')
 export function Documents() {
   const search = route.useSearch()
   const navigate = route.useNavigate()
-  const { data: summary } = useDocumentsSummary()
+  const isAdmin = useAuthStore((state) => state.auth.user?.role) === 'admin'
+  const { data: summary } = useDocumentsSummary(isAdmin)
 
   const state: DocumentsListState = {
     page: search.page ?? 1,
@@ -71,28 +73,31 @@ export function Documents() {
       <Header />
       <PageHeader title='Dokumen' />
       <Main className='flex flex-col gap-6'>
-        <div className='grid gap-4 sm:grid-cols-2'>
-          {cards.map((card) => (
-            <div
-              key={card.label}
-              className='flex items-center gap-4 rounded-sm border bg-card px-5 py-4'
-            >
-              <span className='flex size-10 items-center justify-center rounded-sm bg-muted text-muted-foreground'>
-                <HugeiconsIcon icon={card.icon} className='size-5' />
-              </span>
-              <div>
-                <p className='text-sm text-muted-foreground'>{card.label}</p>
-                {card.value === null ? (
-                  <Skeleton className='mt-1 h-6 w-20' />
-                ) : (
-                  <p className='text-xl font-semibold tabular-nums'>
-                    {card.value}
-                  </p>
-                )}
+        {/* ringkasan total hanya untuk admin */}
+        {isAdmin && (
+          <div className='grid gap-4 sm:grid-cols-2'>
+            {cards.map((card) => (
+              <div
+                key={card.label}
+                className='flex items-center gap-4 rounded-sm border bg-card px-5 py-4'
+              >
+                <span className='flex size-10 items-center justify-center rounded-sm bg-muted text-muted-foreground'>
+                  <HugeiconsIcon icon={card.icon} className='size-5' />
+                </span>
+                <div>
+                  <p className='text-sm text-muted-foreground'>{card.label}</p>
+                  {card.value === null ? (
+                    <Skeleton className='mt-1 h-6 w-20' />
+                  ) : (
+                    <p className='text-xl font-semibold tabular-nums'>
+                      {card.value}
+                    </p>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
         <DocumentsList {...state} onChange={onChange} />
       </Main>
     </>

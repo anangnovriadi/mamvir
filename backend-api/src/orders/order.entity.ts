@@ -54,6 +54,15 @@ export class Order extends TimestampedEntity {
   @Column({ type: 'text', nullable: true })
   notes: string | null;
 
+  /** Pertama kali admin mengirim file hasil pengerjaan. */
+  @Column({
+    name: 'delivered_at',
+    type: 'datetime',
+    precision: 6,
+    nullable: true,
+  })
+  deliveredAt: Date | null;
+
   @OneToOne(() => Invoice, (invoice) => invoice.order)
   invoice: Relation<Invoice> | null;
 }

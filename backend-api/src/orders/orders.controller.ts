@@ -38,6 +38,13 @@ export class OrdersController {
     return this.ordersService.list(user, query);
   }
 
+  /** Layanan dengan pesanan yang belum dibayar milik user yang login. */
+  @Get('unpaid-services')
+  @Can.Anyone()
+  unpaidServices(@CurrentUser() user: User) {
+    return this.ordersService.unpaidServices(user);
+  }
+
   @Get(':id')
   @Can.Anyone()
   get(@CurrentUser() user: User, @Param('id', ParseUUIDPipe) id: string) {
@@ -51,6 +58,13 @@ export class OrdersController {
     @Body() body: UpdateOrderStatusDto,
   ) {
     return this.ordersService.updateStatus(id, body.status);
+  }
+
+  /** Progres pengerjaan pesanan (langkah kerja dari menu Tugas). */
+  @Get(':id/progress')
+  @Can.Anyone()
+  progress(@CurrentUser() user: User, @Param('id', ParseUUIDPipe) id: string) {
+    return this.ordersService.progress(user, id);
   }
 
   @Get(':id/messages')

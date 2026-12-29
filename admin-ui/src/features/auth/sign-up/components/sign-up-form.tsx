@@ -6,6 +6,8 @@ import { useNavigate } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import { type AuthSession, useAuthStore } from '@/stores/auth-store'
 import { api, getApiErrorMessage } from '@/lib/api'
+import { passwordProblem } from '@/lib/password-rules'
+import { redirectTarget } from '@/lib/redirect'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -20,6 +22,7 @@ import { Input } from '@/components/ui/input'
 import { Spinner } from '@/components/ui/spinner'
 import { PasswordInput } from '@/components/password-input'
 import { GoogleAuth } from '../../google-auth'
+import { PasswordChecklist } from './password-checklist'
 
 const formSchema = z
   .object({
@@ -32,11 +35,17 @@ const formSchema = z
       error: (iss) =>
         iss.input === '' ? 'Silakan masukkan email Anda.' : undefined,
     }),
-    password: z
-      .string()
-      .min(1, 'Silakan masukkan kata sandi Anda.')
-      .min(8, 'Kata sandi minimal 8 karakter.'),
+    password: z.string().min(1, 'Silakan masukkan kata sandi Anda.'),
     confirmPassword: z.string().min(1, 'Silakan konfirmasi kata sandi Anda.'),
+  })
+  // kata sandi harus kuat, aturannya sama dengan API
+  .superRefine((data, ctx) => {
+    const problem = passwordProblem(data.password, {
+      name: data.name,
+      email: data.email,
+    })
+    if (problem)
+      ctx.addIssue({ code: 'custom', message: problem, path: ['password'] })
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: 'Kata sandi tidak cocok.',
@@ -45,8 +54,9 @@ const formSchema = z
 
 export function SignUpForm({
   className,
+  redirectTo,
   ...props
-}: React.HTMLAttributes<HTMLFormElement>) {
+}: React.HTMLAttributes<HTMLFormElement> & { redirectTo?: string }) {
   const [isLoading, setIsLoading] = useState(false)
   const navigate = useNavigate()
   const { auth } = useAuthStore()
@@ -80,7 +90,7 @@ export function SignUpForm({
       // akun baru langsung masuk
       auth.setSession(session)
       toast.success('Akun berhasil dibuat.')
-      navigate({ to: '/', replace: true })
+      navigate(redirectTarget(redirectTo))
     } catch (error) {
       toast.error(
         getApiErrorMessage(error, 'Gagal membuat akun. Silakan coba lagi.')
@@ -141,10 +151,12 @@ export function SignUpForm({
               <FormControl>
                 <PasswordInput
                   className='[&_input]:h-10'
-                  placeholder='Masukkan kata sandi'
+                  placeholder='Buat kata sandi yang kuat'
+                  autoComplete='new-password'
                   {...field}
                 />
               </FormControl>
+              <PasswordChecklist value={field.value} />
               <FormMessage />
             </FormItem>
           )}

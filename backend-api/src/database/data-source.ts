@@ -1,5 +1,10 @@
 import { DataSource } from 'typeorm';
 import { Document } from '../documents/document.entity.js';
+import { RescheduleRequest } from '../schedules/reschedule-request.entity.js';
+import { ScheduleAvailability } from '../schedules/schedule-availability.entity.js';
+import { ScheduleClosure } from '../schedules/schedule-closure.entity.js';
+import { Review } from '../reviews/review.entity.js';
+import { PaymentTransaction } from '../payments/payment-transaction.entity.js';
 import { FinanceEntry } from '../finance/finance-entry.entity.js';
 import { Invoice } from '../invoices/invoice.entity.js';
 import { OrderMessage } from '../orders/order-message.entity.js';
@@ -36,5 +41,10 @@ export default new DataSource({
     Schedule,
     Notification,
     FinanceEntry,
+    PaymentTransaction,
+    Review,
+    RescheduleRequest,
+    ScheduleAvailability,
+    ScheduleClosure,
   ],
 });

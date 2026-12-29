@@ -1,4 +1,8 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { PasswordHasher, TokenService } from '@nestjs/authentication';
 import { RoleName } from '../roles/role-name.enum.js';
 import { UserResponseDto } from '../users/dto/user-response.dto.js';
@@ -7,6 +11,7 @@ import { UsersRepository } from '../users/users.repository.js';
 import { AuthResponseDto } from './dto/auth-response.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
+import { passwordProblem } from './password-policy.js';
 
 @Injectable()
 export class AuthService {
@@ -18,6 +23,8 @@ export class AuthService {
 
   /** Pendaftaran publik selalu mendapat role user; admin hanya lewat seeder. */
   async register({ name, email, password }: RegisterDto) {
+    const problem = passwordProblem(password, { name, email });
+    if (problem) throw new BadRequestException(problem);
     const user = await this.users.create({
       name,
       email,

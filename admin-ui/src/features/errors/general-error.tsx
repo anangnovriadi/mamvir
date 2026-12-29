@@ -11,14 +11,9 @@ export function GeneralError() {
       code='500'
       icon={ServerStack01Icon}
       title='Terjadi kesalahan'
-      description='Mohon maaf atas ketidaknyamanannya. Coba muat ulang halaman, atau kembali ke dashboard.'
+      description='Mohon maaf atas ketidaknyamanannya. Silakan kembali ke dashboard lalu coba lagi.'
       actions={
-        <>
-          <Button variant='outline' onClick={() => window.location.reload()}>
-            Muat Ulang
-          </Button>
-          <Button onClick={() => navigate({ to: '/' })}>Ke Dashboard</Button>
-        </>
+        <Button onClick={() => navigate({ to: '/' })}>Ke Dashboard</Button>
       }
     />
   )

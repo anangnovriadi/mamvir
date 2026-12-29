@@ -16,7 +16,6 @@ import { Can } from '@nestjs/authorization';
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { User } from '../users/user.entity.js';
 import { MAX_DOCUMENT_SIZE } from './document-rules.js';
-import { DocumentsPolicy } from './documents.policy.js';
 import { FileTooLargeFilter } from './file-too-large.filter.js';
 import {
   DocumentsService,
@@ -61,16 +60,17 @@ export class DocumentsController {
     return this.documentsService.listForOrder(user, orderId);
   }
 
+  /** Admin: semua dokumen. User: dokumen di pesanannya sendiri. */
   @Get('documents')
-  @Can(DocumentsPolicy, 'manage')
-  list(@Query() query: ListDocumentsQueryDto) {
-    return this.documentsService.list(query);
+  @Can.Anyone()
+  list(@CurrentUser() user: User, @Query() query: ListDocumentsQueryDto) {
+    return this.documentsService.list(user, query);
   }
 
   @Get('documents/summary')
-  @Can(DocumentsPolicy, 'manage')
-  summary() {
-    return this.documentsService.summary();
+  @Can.Anyone()
+  summary(@CurrentUser() user: User) {
+    return this.documentsService.summary(user);
   }
 
   @Get('documents/:id/download')

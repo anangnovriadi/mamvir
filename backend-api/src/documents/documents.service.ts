@@ -6,6 +6,9 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
+import { WORK_STARTED } from '../invoices/invoice-payments.js';
+import { InvoiceStatus } from '../invoices/invoice-status.enum.js';
+import { NotificationType } from '../notifications/notification-type.enum.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { OrderMessageResponseDto } from '../orders/dto/order-response.dto.js';
 import { OrderMessage } from '../orders/order-message.entity.js';
@@ -47,11 +50,13 @@ export class DocumentsService {
 
   /** Pesanan yang boleh diakses: admin semua, user hanya miliknya (selain itu 404). */
   private async visibleOrder(user: User, orderId: string) {
-    const order = await this.orders.findOneBy(
-      user.role.name === RoleName.Admin
-        ? { id: orderId }
-        : { id: orderId, userId: user.id },
-    );
+    const order = await this.orders.findOne({
+      where:
+        user.role.name === RoleName.Admin
+          ? { id: orderId }
+          : { id: orderId, userId: user.id },
+      relations: { invoice: true },
+    });
     if (!order) throw new NotFoundException('Pesanan tidak ditemukan');
     return order;
   }
@@ -76,6 +81,23 @@ export class DocumentsService {
     const order = await this.visibleOrder(user, orderId);
     if (order.status === OrderStatus.Cancelled) {
       throw new BadRequestException('Pesanan sudah dibatalkan');
+    }
+    const started =
+      !!order.invoice && WORK_STARTED.includes(order.invoice.status);
+    if (source === DocumentSource.Discussion && !started) {
+      throw new BadRequestException(
+        'Diskusi dibuka setelah tagihan pesanan ini dibayar',
+      );
+    }
+    if (source === DocumentSource.Deliverable) {
+      if (user.role.name !== RoleName.Admin) {
+        throw new ForbiddenException('File hasil hanya dikirim oleh admin');
+      }
+      if (!order.invoice?.installment || !started) {
+        throw new BadRequestException(
+          'File hasil dikirim setelah Pembayaran Awal diterima',
+        );
+      }
     }
     if (source === DocumentSource.OrderAttachment && order.userId !== user.id) {
       throw new ForbiddenException('Lampiran pesanan hanya dari user pemesan');
@@ -130,6 +152,8 @@ export class DocumentsService {
             : `Mengirim file ${originalName}`,
         });
       }
+      if (source === DocumentSource.Deliverable)
+        await this.deliver(order, document.originalName);
       if (!messageId)
         return { document: DocumentFileDto.from(document), message: null };
       const message = await this.dataSource
@@ -149,9 +173,41 @@ export class DocumentsService {
     }
   }
 
+  /** Hasil pertama dikirim: catat waktunya (Pembayaran Akhir terbuka) dan beri tahu user. */
+  private async deliver(order: Order, fileName: string) {
+    const first = !order.deliveredAt;
+    if (first) {
+      await this.dataSource
+        .getRepository(Order)
+        .update({ id: order.id }, { deliveredAt: new Date() });
+    }
+    const locked = order.invoice?.status !== InvoiceStatus.Paid;
+    await this.notifications.notify([order.userId], {
+      type: NotificationType.Deliverable,
+      title: first ? 'Hasil pengerjaan dikirim' : 'File hasil ditambahkan',
+      body: locked
+        ? `${fileName} siap. Selesaikan Pembayaran Akhir untuk membuka file hasil.`
+        : `${fileName} sudah bisa dilihat dan diunduh.`,
+      orderId: order.id,
+    });
+  }
+
+  /** File hasil terkunci bagi user sampai tagihan lunas penuh; admin selalu bisa membuka. */
+  private static locked(
+    document: Pick<Document, 'source'>,
+    invoiceStatus: InvoiceStatus | undefined,
+    user: User,
+  ) {
+    return (
+      document.source === DocumentSource.Deliverable &&
+      user.role.name !== RoleName.Admin &&
+      invoiceStatus !== InvoiceStatus.Paid
+    );
+  }
+
   /** Lampiran satu pesanan, untuk panel detail pesanan. */
   async listForOrder(user: User, orderId: string) {
-    await this.visibleOrder(user, orderId);
+    const order = await this.visibleOrder(user, orderId);
     const documents = await this.dataSource.getRepository(Document).find({
       where: { orderId },
       order: { createdAt: 'DESC' },
@@ -162,18 +218,16 @@ export class DocumentsService {
       mimeType: document.mimeType,
       size: document.size,
       source: document.source,
+      locked: DocumentsService.locked(document, order.invoice?.status, user),
       createdAt: document.createdAt.toISOString(),
     }));
   }
 
-  async list({
-    page,
-    limit,
-    source,
-    search,
-    sortBy,
-    order,
-  }: ListDocumentsQueryDto) {
+  /** Admin melihat semua dokumen; user hanya file di pesanannya (unggahan sendiri dan kiriman mentor). */
+  async list(
+    user: User,
+    { page, limit, source, search, sortBy, order }: ListDocumentsQueryDto,
+  ) {
     const [rows, total] = await this.documents.findPage({
       page,
       limit,
@@ -181,15 +235,29 @@ export class DocumentsService {
       search,
       sortBy,
       order,
+      userId: this.ownerScope(user),
     });
     return {
-      data: rows.map((document) => DocumentResponseDto.from(document)),
+      data: rows.map((document) =>
+        DocumentResponseDto.from(
+          document,
+          DocumentsService.locked(
+            document,
+            document.order.invoice?.status,
+            user,
+          ),
+        ),
+      ),
       meta: { page, limit, total, totalPages: Math.ceil(total / limit) },
     };
   }
 
-  summary() {
-    return this.documents.summary();
+  summary(user: User) {
+    return this.documents.summary(this.ownerScope(user));
+  }
+
+  private ownerScope(user: User) {
+    return user.role.name === RoleName.Admin ? undefined : user.id;
   }
 
   /** Unduh: admin semua file, user hanya file dari pesanannya. */
@@ -200,6 +268,13 @@ export class DocumentsService {
       (user.role.name !== RoleName.Admin && document.order.userId !== user.id)
     ) {
       throw new NotFoundException('File tidak ditemukan');
+    }
+    if (
+      DocumentsService.locked(document, document.order.invoice?.status, user)
+    ) {
+      throw new ForbiddenException(
+        'File hasil terbuka setelah Pembayaran Akhir diterima',
+      );
     }
     return { document, stream: this.storage.read(document.storedName) };
   }

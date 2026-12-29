@@ -96,3 +96,20 @@ export class UpdateScheduleDto {
   @IsEnum(ScheduleStatus, { message: 'Status tidak valid' })
   status?: ScheduleStatus;
 }
+
+/** User memilih sendiri waktu sesi untuk pesanan Tutoring yang sudah lunas. */
+export class BookSessionDto {
+  @IsUUID('all', { message: 'Pilih pesanan' })
+  orderId: string;
+
+  /** ISO 8601, minimal 24 jam dari sekarang. */
+  @IsDateString({}, { message: 'Waktu sesi tidak valid' })
+  startsAt: string;
+
+  /** Topik yang ingin dibahas, agar mentor bisa bersiap. */
+  @IsOptional()
+  @Transform(trimToNull)
+  @IsString()
+  @MaxLength(2000, { message: 'Catatan maksimal 2000 karakter' })
+  notes?: string | null;
+}

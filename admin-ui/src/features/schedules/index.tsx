@@ -14,6 +14,7 @@ import { getRouteApi } from '@tanstack/react-router'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
 import { PageHeader } from '@/components/layout/page-header'
+import { AvailabilityButton } from './components/availability-dialog'
 import { ScheduleAgenda } from './components/schedule-agenda'
 import { ScheduleCalendar } from './components/schedule-calendar'
 import { ScheduleDialog } from './components/schedule-dialog'
@@ -67,7 +68,7 @@ export function Schedules() {
   return (
     <>
       <Header />
-      <PageHeader title='Jadwal' />
+      <PageHeader title='Jadwal' actions={<AvailabilityButton />} />
       <Main fixed>
         <div className='grid min-h-0 flex-1 gap-4 overflow-y-auto lg:grid-cols-[minmax(0,1fr)_22rem] lg:overflow-hidden'>
           <ScheduleCalendar

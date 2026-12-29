@@ -18,6 +18,7 @@ export class DocumentsRepository {
       .createQueryBuilder('document')
       .innerJoinAndSelect('document.order', 'order')
       .innerJoinAndSelect('order.service', 'service')
+      .leftJoinAndSelect('order.invoice', 'invoice')
       .innerJoinAndSelect('document.uploader', 'uploader')
       .innerJoinAndSelect('uploader.role', 'role');
   }
@@ -33,6 +34,8 @@ export class DocumentsRepository {
     search?: string;
     sortBy?: DocumentSortField;
     order?: SortOrder;
+    /** Isi untuk user: hanya dokumen di pesanan miliknya. */
+    userId?: string;
   }) {
     const direction = sqlDirection(options.order ?? 'desc');
     const column = {
@@ -48,6 +51,8 @@ export class DocumentsRepository {
       .addOrderBy('document.id', 'ASC')
       .offset((options.page - 1) * options.limit)
       .limit(options.limit);
+    if (options.userId)
+      query.andWhere('order.userId = :userId', { userId: options.userId });
     if (options.source)
       query.andWhere('document.source = :source', { source: options.source });
     if (options.search) {
@@ -59,13 +64,15 @@ export class DocumentsRepository {
     return query.getManyAndCount();
   }
 
-  /** Jumlah file dan total ukuran semua dokumen. */
-  async summary() {
-    const row = await this.documents
+  /** Jumlah file dan total ukuran; untuk user hanya dari pesanannya. */
+  async summary(userId?: string) {
+    const query = this.documents
       .createQueryBuilder('document')
+      .innerJoin('document.order', 'order')
       .select('COUNT(*)', 'count')
-      .addSelect('COALESCE(SUM(document.size), 0)', 'totalSize')
-      .getRawOne<{ count: string; totalSize: string }>();
+      .addSelect('COALESCE(SUM(document.size), 0)', 'totalSize');
+    if (userId) query.where('order.userId = :userId', { userId });
+    const row = await query.getRawOne<{ count: string; totalSize: string }>();
     return {
       count: Number(row?.count ?? 0),
       totalSize: Number(row?.totalSize ?? 0),

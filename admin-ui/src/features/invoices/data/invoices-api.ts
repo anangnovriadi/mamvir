@@ -7,7 +7,21 @@ import {
 import { api } from '@/lib/api'
 import { type OrderStatus } from '@/features/orders/data/orders-api'
 
-export type InvoiceStatus = 'unpaid' | 'paid' | 'void'
+export type InvoiceStatus = 'unpaid' | 'partial' | 'paid' | 'void'
+
+/** Tahap pembayaran: tunggal (Tutoring), atau Pembayaran Awal lalu Pembayaran Akhir. */
+export type PaymentStage = 'full' | 'initial' | 'final'
+
+/** Rincian dua tahap; nominal awal adalah yang sudah dibayar atau yang akan dibayar. */
+export type InvoicePayment = {
+  installment: boolean
+  initialAmount: number
+  finalAmount: number
+  initialPaidAt: string | null
+  /** Tahap yang dibayar berikutnya; null bila lunas atau dibatalkan. */
+  nextStage: PaymentStage | null
+  amountDue: number
+}
 
 export type Invoice = {
   id: string
@@ -15,11 +29,19 @@ export type Invoice = {
   amount: number
   status: InvoiceStatus
   paidAt: string | null
-  /** null: dikonfirmasi manual oleh admin. */
+  payment: InvoicePayment
+  /** Kode metode bayar (mis. bca_va) dan namanya; null selama belum lunas. */
   paymentMethod: string | null
+  paymentMethodLabel: string | null
   gatewayFee: number
   netAmount: number
-  order: { id: string; code: string; status: OrderStatus; serviceName: string }
+  order: {
+    id: string
+    code: string
+    status: OrderStatus
+    serviceName: string
+    deliveredAt: string | null
+  }
   customer: { id: string; name: string; email: string }
   createdAt: string
 }
@@ -31,6 +53,8 @@ export type InvoicesPage = {
 
 export type InvoicesSummary = {
   unpaid: { count: number; amount: number }
+  /** Pembayaran Awal diterima; nominalnya sisa Pembayaran Akhir. */
+  partial: { count: number; amount: number; received: number }
   paid: { count: number; amount: number }
 }
 
@@ -65,18 +89,12 @@ export function useInvoicesSummary() {
 export function useUpdateInvoice() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async ({
-      id,
-      ...changes
-    }: {
-      id: string
-      status?: 'paid' | 'unpaid'
-      amount?: number
-    }) => (await api.patch<Invoice>(`/invoices/${id}`, changes)).data,
+    mutationFn: async ({ id, amount }: { id: string; amount: number }) =>
+      (await api.patch<Invoice>(`/invoices/${id}`, { amount })).data,
     onSuccess: () => {
-      // detail pesanan juga menampilkan status pembayaran
-      void queryClient.invalidateQueries({ queryKey: ['invoices'] })
-      void queryClient.invalidateQueries({ queryKey: ['orders'] })
+      // detail pesanan dan dashboard juga menampilkan nominal tagihan
+      for (const key of ['invoices', 'orders', 'dashboard'])
+        void queryClient.invalidateQueries({ queryKey: [key] })
     },
     onError: () => {},
   })

@@ -1,5 +1,4 @@
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react'
-import { Wordmark } from '@/assets/logo'
 
 type ErrorScreenProps = {
   code: string
@@ -22,10 +21,7 @@ export function ErrorScreen({
 }: ErrorScreenProps) {
   return (
     <div className='fixed inset-0 z-50 flex flex-col overflow-y-auto bg-background'>
-      <div className='px-6 py-5'>
-        <Wordmark className='h-5' />
-      </div>
-      <div className='flex flex-1 flex-col items-center justify-center px-6 pb-20 text-center'>
+      <div className='flex flex-1 flex-col items-center justify-center px-6 py-10 text-center'>
         <div className='flex size-16 items-center justify-center rounded-full bg-muted text-muted-foreground'>
           <HugeiconsIcon icon={icon} className='size-8' />
         </div>

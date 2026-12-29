@@ -16,6 +16,10 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { FileChip } from '@/features/documents/components/file-chip'
 import { useOrderDocuments } from '@/features/documents/data/documents-api'
 import { InvoiceStatusBadge } from '@/features/invoices/components/invoice-status-badge'
+import { ChatLockNotice } from '@/features/payments/components/chat-lock-notice'
+import { PaymentAction } from '@/features/payments/components/payment-action'
+import { usePaymentWatcher } from '@/features/payments/data/payments-api'
+import { OrderReview } from '@/features/reviews/components/order-review'
 import { GoogleMeetLogo } from '@/features/schedules/components/google-meet'
 import {
   STATUS_LABELS as SCHEDULE_STATUS_LABELS,
@@ -30,11 +34,14 @@ import {
   formatRupiah,
 } from '../data/labels'
 import {
+  type Order,
   type OrderStatus,
   useOrder,
   useUpdateOrderStatus,
 } from '../data/orders-api'
 import { OrderChat } from './order-chat'
+import { OrderDeliverables } from './order-deliverables'
+import { OrderProgress } from './order-progress'
 import { StatusBadge } from './status-badge'
 
 function initials(name: string) {
@@ -127,9 +134,10 @@ function OrderSchedules({ orderId }: { orderId: string }) {
   )
 }
 
-/** Semua file pesanan ini (lampiran saat memesan dan file di diskusi). */
+/** File pesanan ini (lampiran saat memesan dan file di diskusi); file hasil punya bagian sendiri. */
 function OrderFiles({ orderId }: { orderId: string }) {
-  const { data: files, isLoading } = useOrderDocuments(orderId)
+  const { data, isLoading } = useOrderDocuments(orderId)
+  const files = data?.filter((file) => file.source !== 'deliverable')
   if (isLoading) return <Skeleton className='h-12 w-full' />
   if (!files?.length) {
     return <EmptyValue>Belum ada file</EmptyValue>
@@ -143,12 +151,79 @@ function OrderFiles({ orderId }: { orderId: string }) {
   )
 }
 
+/** Rincian tagihan dua tahap: total, Pembayaran Awal, dan Pembayaran Akhir. */
+function InstallmentBreakdown({
+  invoice,
+}: {
+  invoice: NonNullable<Order['invoice']>
+}) {
+  const { initialAmount, finalAmount, initialPaidAt } = invoice.payment
+  const rows = [
+    {
+      label: 'Pembayaran Awal (50%)',
+      amount: initialAmount,
+      paid: !!initialPaidAt,
+    },
+    {
+      label: 'Pembayaran Akhir',
+      amount: finalAmount,
+      paid: invoice.status === 'paid',
+    },
+  ]
+  return (
+    <div className='grid gap-2'>
+      <div className='flex items-center justify-between gap-2'>
+        <div>
+          <p className='font-medium tabular-nums'>
+            {formatRupiah(invoice.amount)}
+          </p>
+          <p className='text-xs text-muted-foreground'>{invoice.code}</p>
+        </div>
+        <InvoiceStatusBadge status={invoice.status} />
+      </div>
+      <ul className='divide-y rounded-sm border text-xs'>
+        {rows.map((row) => (
+          <li
+            key={row.label}
+            className='flex items-center justify-between gap-2 px-3 py-2'
+          >
+            <span className='text-muted-foreground'>{row.label}</span>
+            <span className='flex items-center gap-2'>
+              <span className='font-medium tabular-nums'>
+                {formatRupiah(row.amount)}
+              </span>
+              <span
+                className={cn(
+                  'rounded-sm px-1.5 py-0.5 text-[11px] font-medium',
+                  row.paid
+                    ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+                    : 'bg-muted text-muted-foreground'
+                )}
+              >
+                {row.paid ? 'Lunas' : 'Belum'}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 type Props = { orderId: string; mode: 'user' | 'admin' }
 
 export function OrderDetail({ orderId, mode }: Props) {
   const { data: order, isLoading, isError } = useOrder(orderId)
   const updateStatus = useUpdateOrderStatus(orderId)
   const backTo = mode === 'admin' ? '/orders' : '/my-services'
+  // user: cek pembayaran ke Midtrans berkala selama tagihan masih bisa dibayar
+  usePaymentWatcher(
+    order?.invoice?.id,
+    order?.invoice?.status,
+    mode === 'user' &&
+      !!order?.invoice?.payment.nextStage &&
+      order.status !== 'cancelled'
+  )
 
   async function changeStatus(status: OrderStatus) {
     try {
@@ -175,8 +250,8 @@ export function OrderDetail({ orderId, mode }: Props) {
         <p className='text-sm text-muted-foreground'>
           Pesanan ini tidak ada atau bukan milik akun Anda.
         </p>
-        <Button variant='outline' size='sm' className='mt-1' asChild>
-          <Link to={backTo}>Kembali</Link>
+        <Button size='sm' className='mt-1' asChild>
+          <Link to={backTo}>Ke Daftar Pesanan</Link>
         </Button>
       </div>
     )
@@ -190,6 +265,15 @@ export function OrderDetail({ orderId, mode }: Props) {
       <OrderChat
         orderId={order.id}
         closed={order.status === 'cancelled'}
+        lockedNotice={
+          // diskusi terbuka sejak dibayar (penuh atau Pembayaran Awal)
+          order.invoice && order.invoice.status === 'unpaid' ? (
+            <ChatLockNotice
+              mode={mode}
+              invoice={{ id: order.invoice.id, code: order.invoice.code }}
+            />
+          ) : undefined
+        }
         contact={
           mode === 'admin'
             ? {
@@ -199,15 +283,15 @@ export function OrderDetail({ orderId, mode }: Props) {
                 initials: initials(order.customer.name),
               }
             : {
-                name: 'Mentor Mamvir',
+                name: 'Admin Mamvir',
                 subtitle: order.service.name,
                 code: order.code,
-                initials: 'MM',
+                initials: 'AM',
               }
         }
       />
 
-      <aside className='rounded-sm border bg-card lg:min-h-0 lg:[scrollbar-width:none] lg:overflow-y-auto lg:[&::-webkit-scrollbar]:hidden'>
+      <aside className='relative rounded-sm border bg-card lg:min-h-0 lg:[scrollbar-width:none] lg:overflow-y-auto lg:[&::-webkit-scrollbar]:hidden'>
         <div className='flex items-start justify-between gap-3 border-b px-5 py-4'>
           <div className='min-w-0'>
             <p className='text-xs text-muted-foreground'>{order.code}</p>
@@ -247,7 +331,9 @@ export function OrderDetail({ orderId, mode }: Props) {
             </InfoRow>
           )}
           <InfoRow label='Pembayaran'>
-            {order.invoice ? (
+            {order.invoice?.payment.installment ? (
+              <InstallmentBreakdown invoice={order.invoice} />
+            ) : order.invoice ? (
               <div className='flex items-center justify-between gap-2'>
                 <div>
                   <p className='font-medium tabular-nums'>
@@ -264,6 +350,14 @@ export function OrderDetail({ orderId, mode }: Props) {
             ) : (
               <EmptyValue>Belum ada tagihan</EmptyValue>
             )}
+            {mode === 'user' &&
+              order.invoice &&
+              order.status !== 'cancelled' && (
+                <PaymentAction
+                  invoice={order.invoice}
+                  deliveredAt={order.deliveredAt}
+                />
+              )}
             {mode === 'admin' && order.invoice && (
               <Link
                 to='/invoices'
@@ -274,6 +368,30 @@ export function OrderDetail({ orderId, mode }: Props) {
               </Link>
             )}
           </InfoRow>
+          {order.status === 'completed' && (
+            <InfoRow label='Ulasan'>
+              <OrderReview
+                mode={mode}
+                order={{
+                  id: order.id,
+                  code: order.code,
+                  serviceName: order.service.name,
+                }}
+              />
+            </InfoRow>
+          )}
+          {/* layanan dua tahap: progres pengerjaan dan file hasil */}
+          {order.invoice?.payment.installment &&
+            order.status !== 'cancelled' && (
+              <>
+                <InfoRow label='Progres Pengerjaan'>
+                  <OrderProgress order={order} />
+                </InfoRow>
+                <InfoRow label='Hasil Pengerjaan'>
+                  <OrderDeliverables order={order} mode={mode} />
+                </InfoRow>
+              </>
+            )}
           <InfoRow label='Harga mulai'>
             {formatRupiah(order.service.price)}{' '}
             <span className='text-muted-foreground'>

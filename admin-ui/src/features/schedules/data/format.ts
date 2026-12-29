@@ -27,6 +27,15 @@ export function isUrl(value: string | null) {
   return !!value && /^https?:\/\//i.test(value)
 }
 
+/** Ganti jadwal paling lambat 24 jam sebelum sesi, dan tidak ada permintaan yang menunggu. */
+export function canReschedule(schedule: Schedule) {
+  return (
+    schedule.status === 'scheduled' &&
+    schedule.reschedule?.status !== 'pending' &&
+    new Date(schedule.startsAt).getTime() - Date.now() >= 24 * 60 * 60 * 1000
+  )
+}
+
 /** Masih berstatus terjadwal tapi waktunya sudah lewat. */
 export function isPast(schedule: Schedule) {
   return (

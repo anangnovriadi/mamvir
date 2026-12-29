@@ -9,6 +9,7 @@ import {
   HelpCircleIcon,
   UserGroupIcon,
   Wallet01Icon,
+  StarIcon,
 } from '@hugeicons/core-free-icons'
 import { type SidebarData } from '../types'
 
@@ -37,6 +38,12 @@ export const sidebarData: SidebarData = {
           title: 'Layanan Saya',
           url: '/my-services',
           icon: Briefcase01Icon,
+          roles: ['user'],
+        },
+        {
+          title: 'Jadwal Saya',
+          url: '/my-schedules',
+          icon: Calendar03Icon,
           roles: ['user'],
         },
         {
@@ -88,15 +95,21 @@ export const sidebarData: SidebarData = {
           roles: ['admin'],
         },
         {
+          title: 'Ulasan',
+          url: '/reviews',
+          icon: StarIcon,
+          roles: ['admin'],
+        },
+        {
           title: 'Dokumen',
           url: '/documents',
           icon: Folder01Icon,
-          roles: ['admin'],
         },
         {
           title: 'Pusat Bantuan',
           url: '/help-center',
           icon: HelpCircleIcon,
+          roles: ['user'],
         },
       ],
     },

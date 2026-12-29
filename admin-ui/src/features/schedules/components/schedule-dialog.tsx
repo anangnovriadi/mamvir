@@ -25,6 +25,7 @@ import { DatePicker } from '@/components/date-picker'
 import {
   type Schedule,
   useCreateSchedule,
+  useGoogleStatus,
   useSchedulableOrders,
   useUpdateSchedule,
 } from '../data/schedules-api'
@@ -77,6 +78,7 @@ export function ScheduleDialog({ schedule, defaultDate, onClose }: Props) {
   const [location, setLocation] = useState(schedule?.location ?? '')
   const [notes, setNotes] = useState(schedule?.notes ?? '')
   const saving = createSchedule.isPending || updateSchedule.isPending
+  const { data: google } = useGoogleStatus()
 
   function pickOrder(id: string) {
     setOrderId(id)
@@ -241,7 +243,9 @@ export function ScheduleDialog({ schedule, defaultDate, onClose }: Props) {
               placeholder='https://meet.google.com/abc-defg-hij'
             />
             <p className='text-xs text-muted-foreground'>
-              Bisa diisi nanti. User melihat link ini di detail pesanannya.
+              {google?.connected
+                ? 'Kosongkan, link Google Meet dibuat otomatis saat disimpan.'
+                : 'Bisa diisi nanti. User melihat link ini di detail pesanannya.'}
             </p>
           </div>
 

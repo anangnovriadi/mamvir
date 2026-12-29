@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import type { PaymentStage } from '../invoices/invoice-payments.js';
 import type { User } from '../users/user.entity.js';
 import {
   FinanceEntryResponseDto,
@@ -37,6 +38,13 @@ function assertCategory(type: FinanceEntryType, category: FinanceCategory) {
     );
   }
 }
+
+/** Keterangan tahap di daftar transaksi Keuangan. */
+const STAGE_SUFFIX: Record<PaymentStage, string> = {
+  full: '',
+  initial: ' (Pembayaran Awal)',
+  final: ' (Pembayaran Akhir)',
+};
 
 @Injectable()
 export class FinanceService {
@@ -149,7 +157,7 @@ export class FinanceService {
   }: ListTransactionsQueryDto) {
     const range = monthRange(month);
     const [invoices, entries] = await Promise.all([
-      type === 'expense' ? [] : this.finance.paidInvoices(range, search),
+      type === 'expense' ? [] : this.finance.payments(range, search),
       type === 'order'
         ? []
         : this.finance.entriesInMonth(
@@ -164,22 +172,22 @@ export class FinanceService {
     ]);
 
     const rows: FinanceTransaction[] = [
-      ...invoices.map((invoice) => ({
-        id: invoice.id,
+      ...invoices.map(({ invoice, stage, amount, fee, at }) => ({
+        id: stage === 'full' ? invoice.id : `${invoice.id}-${stage}`,
         source: 'order' as const,
         type: FinanceEntryType.Income,
         category: 'order' as const,
-        description: invoice.order.service.name,
-        amount: invoice.amount,
-        gatewayFee: invoice.gatewayFee,
-        date: wibDate(invoice.paidAt!),
+        description: `${invoice.order.service.name}${STAGE_SUFFIX[stage]}`,
+        amount,
+        gatewayFee: fee,
+        date: wibDate(at),
         notes: null,
         order: {
           id: invoice.order.id,
           code: invoice.order.code,
           customerName: invoice.order.user.name,
         },
-        createdAt: invoice.paidAt!.toISOString(),
+        createdAt: at.toISOString(),
       })),
       ...entries.map((entry) => ({
         id: entry.id,

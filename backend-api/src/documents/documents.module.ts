@@ -6,7 +6,6 @@ import { Order } from '../orders/order.entity.js';
 import { DocumentStorage } from './document-storage.service.js';
 import { Document } from './document.entity.js';
 import { DocumentsController } from './documents.controller.js';
-import { DocumentsPolicy } from './documents.policy.js';
 import { DocumentsRepository } from './documents.repository.js';
 import { DocumentsService } from './documents.service.js';
 
@@ -16,11 +15,8 @@ import { DocumentsService } from './documents.service.js';
     NotificationsModule,
   ],
   controllers: [DocumentsController],
-  providers: [
-    DocumentsRepository,
-    DocumentsService,
-    DocumentStorage,
-    DocumentsPolicy,
-  ],
+  // dipakai modul pembayaran untuk menyimpan bukti transfer dan gambar QRIS
+  exports: [DocumentStorage],
+  providers: [DocumentsRepository, DocumentsService, DocumentStorage],
 })
 export class DocumentsModule {}

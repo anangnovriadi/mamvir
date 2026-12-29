@@ -1,6 +1,7 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { Test } from '@nestjs/testing';
+import { OrderStatus } from '../orders/order-status.enum.js';
 import { InvoiceStatus } from './invoice-status.enum.js';
 import type { Invoice } from './invoice.entity.js';
 import { InvoicesRepository } from './invoices.repository.js';
@@ -21,6 +22,7 @@ const invoice = (status = InvoiceStatus.Unpaid) =>
       code: 'MV-ABC234',
       status: 'pending',
       service: { name: 'Bimbingan 1-on-1' },
+      userId: 'u-1',
       user: { id: 'u-1', name: 'Rina', email: 'rina@mail.com' },
     },
   }) as unknown as Invoice;
@@ -39,6 +41,7 @@ describe('InvoicesService', () => {
     findPage: vi.fn(),
     summary: vi.fn(),
     ensureInitialTask: vi.fn(),
+    moveOrder: vi.fn(),
   };
 
   beforeEach(async () => {
@@ -53,37 +56,111 @@ describe('InvoicesService', () => {
     service = moduleRef.get(InvoicesService);
   });
 
-  it('menandai lunas mengisi waktu bayar', async () => {
-    repo.findOne
-      .mockResolvedValueOnce(invoice())
-      .mockResolvedValueOnce(invoice(InvoiceStatus.Paid));
+  it('pembayaran Midtrans menandai lunas beserta metode dan potongannya', async () => {
+    repo.findOne.mockResolvedValue(invoice());
     repo.update.mockResolvedValue(true);
 
-    const result = await service.update('i-1', { status: InvoiceStatus.Paid });
+    await expect(
+      service.markPaid('i-1', {
+        stage: 'full',
+        amount: 100000,
+        paymentMethod: 'BC',
+        gatewayFee: 4000,
+      }),
+    ).resolves.toBe(true);
 
     expect(repo.update).toHaveBeenCalledWith('i-1', {
       status: InvoiceStatus.Paid,
       paidAt: expect.any(Date),
-      // konfirmasi manual oleh admin: tanpa potongan payment gateway
-      paymentMethod: null,
-      gatewayFee: 0,
+      paymentMethod: 'BC',
+      gatewayFee: 4000,
     });
-    expect(result).toMatchObject({
-      status: 'paid',
-      customer: { name: 'Rina' },
-    });
+    expect(repo.ensureInitialTask).toHaveBeenCalledWith(
+      'o-1',
+      'Kerjakan Bimbingan 1-on-1',
+    );
+    expect(notifications.notify).toHaveBeenCalledWith(
+      ['u-1'],
+      expect.objectContaining({ title: 'Pembayaran diterima' }),
+    );
+    expect(notifications.notifyAdmins).toHaveBeenCalled();
   });
 
-  it('kembali ke belum bayar mengosongkan waktu bayar', async () => {
+  it('tagihan yang sudah lunas tidak diproses dua kali', async () => {
     repo.findOne.mockResolvedValue(invoice(InvoiceStatus.Paid));
+    repo.update.mockResolvedValue(false);
+    await expect(
+      service.markPaid('i-1', {
+        stage: 'full',
+        amount: 100000,
+        paymentMethod: 'BC',
+        gatewayFee: 4000,
+      }),
+    ).resolves.toBe(false);
+    expect(repo.ensureInitialTask).not.toHaveBeenCalled();
+    expect(notifications.notify).not.toHaveBeenCalled();
+  });
+
+  it('Pembayaran Awal: tagihan jadi sebagian dibayar dan pesanan mulai dikerjakan', async () => {
+    repo.findOne.mockResolvedValue(invoice());
     repo.update.mockResolvedValue(true);
-    await service.update('i-1', { status: InvoiceStatus.Unpaid });
-    expect(repo.update).toHaveBeenCalledWith('i-1', {
-      status: 'unpaid',
-      paidAt: null,
-      paymentMethod: null,
+    await service.markPaid('i-1', {
+      stage: 'initial',
+      amount: 50000,
+      paymentMethod: 'qris',
       gatewayFee: 0,
     });
+    expect(repo.update).toHaveBeenCalledWith('i-1', {
+      status: InvoiceStatus.Partial,
+      initialAmount: 50000,
+      initialPaidAt: expect.any(Date),
+      paymentMethod: 'qris',
+      gatewayFee: 0,
+    });
+    // progres dua tahap diisi admin sendiri, tanpa tugas otomatis
+    expect(repo.ensureInitialTask).not.toHaveBeenCalled();
+    expect(repo.moveOrder).toHaveBeenCalledWith(
+      'o-1',
+      [OrderStatus.Pending],
+      OrderStatus.InProgress,
+    );
+    expect(notifications.notify).toHaveBeenCalledWith(
+      ['u-1'],
+      expect.objectContaining({ title: 'Pembayaran Awal diterima' }),
+    );
+  });
+
+  it('Pembayaran Akhir: lunas, pesanan selesai, file hasil terbuka', async () => {
+    repo.findOne.mockResolvedValue(invoice(InvoiceStatus.Partial));
+    repo.update.mockResolvedValue(true);
+    await service.markPaid('i-1', {
+      stage: 'final',
+      amount: 50000,
+      paymentMethod: 'bca_va',
+      gatewayFee: 0,
+    });
+    expect(repo.update).toHaveBeenCalledWith(
+      'i-1',
+      expect.objectContaining({ status: InvoiceStatus.Paid }),
+      InvoiceStatus.Partial,
+    );
+    expect(repo.moveOrder).toHaveBeenCalledWith(
+      'o-1',
+      [OrderStatus.Pending, OrderStatus.InProgress],
+      OrderStatus.Completed,
+    );
+    expect(repo.ensureInitialTask).not.toHaveBeenCalled();
+    expect(notifications.notify).toHaveBeenCalledWith(
+      ['u-1'],
+      expect.objectContaining({ title: 'Pembayaran Akhir diterima' }),
+    );
+  });
+
+  it('admin mengubah nominal tagihan yang belum dibayar', async () => {
+    repo.findOne.mockResolvedValue(invoice());
+    repo.update.mockResolvedValue(true);
+    await service.update('i-1', { amount: 150000 });
+    expect(repo.update).toHaveBeenCalledWith('i-1', { amount: 150000 });
   });
 
   it('nominal tagihan lunas tidak bisa diubah', async () => {
@@ -96,9 +173,9 @@ describe('InvoicesService', () => {
 
   it('tagihan pesanan yang dibatalkan tidak bisa diubah', async () => {
     repo.findOne.mockResolvedValue(invoice(InvoiceStatus.Void));
-    await expect(
-      service.update('i-1', { status: InvoiceStatus.Paid }),
-    ).rejects.toThrow('tidak bisa diubah');
+    await expect(service.update('i-1', { amount: 5000 })).rejects.toThrow(
+      'tidak bisa diubah',
+    );
   });
 
   it('404 untuk tagihan yang tidak ada', async () => {

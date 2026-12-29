@@ -5,6 +5,7 @@ import { isDuplicateEntry, randomCode } from '../database/db-utils.js';
 import { InvoiceStatus } from '../invoices/invoice-status.enum.js';
 import { type SortOrder, sqlDirection } from '../database/sort.js';
 import { Invoice } from '../invoices/invoice.entity.js';
+import { Task } from '../tasks/task.entity.js';
 import { OrderMessage } from './order-message.entity.js';
 import type { OrderSortField } from './dto/list-orders-query.dto.js';
 import { OrderStatus } from './order-status.enum.js';
@@ -30,11 +31,30 @@ export class OrdersRepository {
   }
 
   /** Pesanan baru beserta tagihannya, dalam satu transaksi. */
+  /** Pesanan user yang tagihannya belum dibayar (pesanan batal tidak dihitung). */
+  findUnpaid(userId: string, serviceId?: number) {
+    const query = this.orders
+      .createQueryBuilder('order')
+      .innerJoinAndSelect('order.service', 'service')
+      .innerJoin('order.invoice', 'invoice', 'invoice.status = :unpaid', {
+        unpaid: InvoiceStatus.Unpaid,
+      })
+      .where('order.userId = :userId', { userId })
+      .andWhere('order.status <> :cancelled', {
+        cancelled: OrderStatus.Cancelled,
+      })
+      .orderBy('order.createdAt', 'ASC');
+    if (serviceId !== undefined)
+      query.andWhere('order.serviceId = :serviceId', { serviceId });
+    return query.getMany();
+  }
+
   async create(data: {
     userId: string;
     serviceId: number;
     notes: string | null;
     amount: number;
+    installment: boolean;
   }) {
     // kode acak bisa bentrok (sangat jarang): coba lagi dengan kode baru
     for (let attempt = 0; ; attempt++) {
@@ -54,6 +74,7 @@ export class OrdersRepository {
               orderId: order.id,
               code: randomCode('INV'),
               amount: data.amount,
+              installment: data.installment,
               status: InvoiceStatus.Unpaid,
             }),
           );
@@ -163,6 +184,14 @@ export class OrdersRepository {
     return this.messages.findOneOrFail({
       where: { id },
       relations: { sender: { role: true }, attachments: true },
+    });
+  }
+
+  /** Langkah kerja (tugas) satu pesanan, urut dibuat; untuk progres yang dilihat user. */
+  tasksFor(orderId: string) {
+    return this.dataSource.getRepository(Task).find({
+      where: { orderId },
+      order: { createdAt: 'ASC', id: 'ASC' },
     });
   }
 }

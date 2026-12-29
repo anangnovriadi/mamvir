@@ -11,6 +11,7 @@ import {
 import { HugeiconsIcon } from '@hugeicons/react'
 import { id as localeId } from 'date-fns/locale'
 import { toast } from 'sonner'
+import { useAuthStore } from '@/stores/auth-store'
 import { getApiErrorMessage } from '@/lib/api'
 import {
   downloadDocument,
@@ -47,6 +48,7 @@ import {
 import { SOURCE_LABELS } from '../data/labels'
 import { FileIcon } from './file-icon'
 import { FilePreviewDialog } from './file-preview-dialog'
+import { LockedBadge } from './locked-badge'
 
 export type DocumentsListState = {
   page: number
@@ -73,6 +75,9 @@ export function DocumentsList({
   const [keyword, setKeyword] = useState(search)
   const [downloading, setDownloading] = useState<string | null>(null)
   const [previewing, setPreviewing] = useState<DocumentItem | null>(null)
+  const me = useAuthStore((state) => state.auth.user)
+  const isAdmin = me?.role === 'admin'
+  const detailPath = isAdmin ? '/orders/$orderId' : '/my-services/$orderId'
 
   // cari setelah berhenti mengetik, dan kembali ke halaman pertama
   useEffect(() => {
@@ -103,6 +108,7 @@ export function DocumentsList({
     { label: 'Semua' },
     { value: 'order_attachment', label: SOURCE_LABELS.order_attachment },
     { value: 'discussion', label: SOURCE_LABELS.discussion },
+    { value: 'deliverable', label: SOURCE_LABELS.deliverable },
   ]
 
   async function download(document: DocumentItem) {
@@ -147,7 +153,11 @@ export function DocumentsList({
           />
           <Input
             type='search'
-            placeholder='Cari nama file, user, atau kode'
+            placeholder={
+              isAdmin
+                ? 'Cari nama file, user, atau kode'
+                : 'Cari nama file atau kode'
+            }
             value={keyword}
             onChange={(event) => setKeyword(event.target.value)}
             onKeyDown={(event) => event.key === 'Escape' && setKeyword('')}
@@ -204,7 +214,9 @@ export function DocumentsList({
               ? 'Periksa koneksi ke server, lalu coba lagi.'
               : filtered
                 ? 'Ubah kata kunci atau filter sumber.'
-                : 'File yang dilampirkan saat memesan atau dikirim lewat diskusi akan muncul di sini.'}
+                : isAdmin
+                  ? 'File yang dilampirkan saat memesan atau dikirim lewat diskusi akan muncul di sini.'
+                  : 'Lampiran pesanan Anda dan file dari mentor di diskusi akan muncul di sini.'}
           </p>
           {isError && (
             <Button
@@ -267,8 +279,9 @@ export function DocumentsList({
                       <div className='min-w-0'>
                         <button
                           type='button'
+                          disabled={document.locked}
                           onClick={() => setPreviewing(document)}
-                          className='block max-w-64 truncate text-start font-medium hover:underline'
+                          className='block max-w-64 truncate text-start font-medium enabled:hover:underline disabled:cursor-default'
                         >
                           {document.name}
                         </button>
@@ -279,7 +292,11 @@ export function DocumentsList({
                     </div>
                   </TableCell>
                   <TableCell className='hidden py-3 md:table-cell'>
-                    <div className='font-medium'>{document.uploader.name}</div>
+                    <div className='font-medium'>
+                      {document.uploader.id === me?.id
+                        ? 'Anda'
+                        : document.uploader.name}
+                    </div>
                     <div className='text-xs text-muted-foreground'>
                       {document.uploader.role === 'admin' ? 'Mentor' : 'User'}
                     </div>
@@ -290,7 +307,7 @@ export function DocumentsList({
                     </div>
                     <div className='mt-1 flex items-center gap-2'>
                       <Link
-                        to='/orders/$orderId'
+                        to={detailPath}
                         params={{ orderId: document.order.id }}
                         className='shrink-0 rounded-sm border bg-background px-1.5 py-px text-[11px] font-medium tracking-wide text-muted-foreground transition-colors hover:text-foreground'
                       >
@@ -311,47 +328,53 @@ export function DocumentsList({
                   </TableCell>
                   <TableCell className='py-3 pe-4'>
                     <div className='flex justify-end gap-1'>
-                      {previewKind(document.name) && (
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button
-                              variant='ghost'
-                              size='icon'
-                              className='size-8'
-                              onClick={() => setPreviewing(document)}
-                            >
-                              <HugeiconsIcon
-                                icon={ViewIcon}
-                                className='size-4'
-                              />
-                              <span className='sr-only'>Pratinjau</span>
-                            </Button>
-                          </TooltipTrigger>
-                          <TooltipContent>Pratinjau</TooltipContent>
-                        </Tooltip>
+                      {document.locked ? (
+                        <LockedBadge />
+                      ) : (
+                        <>
+                          {previewKind(document.name) && (
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Button
+                                  variant='ghost'
+                                  size='icon'
+                                  className='size-8'
+                                  onClick={() => setPreviewing(document)}
+                                >
+                                  <HugeiconsIcon
+                                    icon={ViewIcon}
+                                    className='size-4'
+                                  />
+                                  <span className='sr-only'>Pratinjau</span>
+                                </Button>
+                              </TooltipTrigger>
+                              <TooltipContent>Pratinjau</TooltipContent>
+                            </Tooltip>
+                          )}
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button
+                                variant='ghost'
+                                size='icon'
+                                className='size-8'
+                                disabled={downloading === document.id}
+                                onClick={() => download(document)}
+                              >
+                                {downloading === document.id ? (
+                                  <Spinner className='size-4' />
+                                ) : (
+                                  <HugeiconsIcon
+                                    icon={Download01Icon}
+                                    className='size-4'
+                                  />
+                                )}
+                                <span className='sr-only'>Unduh</span>
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>Unduh</TooltipContent>
+                          </Tooltip>
+                        </>
                       )}
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Button
-                            variant='ghost'
-                            size='icon'
-                            className='size-8'
-                            disabled={downloading === document.id}
-                            onClick={() => download(document)}
-                          >
-                            {downloading === document.id ? (
-                              <Spinner className='size-4' />
-                            ) : (
-                              <HugeiconsIcon
-                                icon={Download01Icon}
-                                className='size-4'
-                              />
-                            )}
-                            <span className='sr-only'>Unduh</span>
-                          </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>Unduh</TooltipContent>
-                      </Tooltip>
                     </div>
                   </TableCell>
                 </TableRow>

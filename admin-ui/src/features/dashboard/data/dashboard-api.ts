@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { api } from '@/lib/api'
+import type { PaymentStage } from '@/features/invoices/data/invoices-api'
 import { type Order } from '@/features/orders/data/orders-api'
 
 export type AdminDashboard = {
@@ -27,6 +28,19 @@ export type StudentDashboard = {
     unpaidCount: number
   }
   recentOrders: Order[]
+  /** Pesanan selesai yang belum diulas (maksimal tiga). */
+  pendingReviews: { orderId: string; code: string; serviceName: string }[]
+  /** Maksimal lima tagihan belum dibayar, terlama dulu. */
+  unpaidInvoices: {
+    id: string
+    code: string
+    amount: number
+    /** Nominal dan tahap yang dibayar sekarang. */
+    amountDue: number
+    stage: PaymentStage | null
+    createdAt: string
+    order: { id: string; code: string; serviceName: string }
+  }[]
 }
 
 export function useDashboard() {

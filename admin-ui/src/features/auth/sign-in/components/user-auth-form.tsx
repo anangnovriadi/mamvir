@@ -6,6 +6,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import { type AuthSession, useAuthStore } from '@/stores/auth-store'
 import { api, getApiErrorMessage } from '@/lib/api'
+import { redirectTarget } from '@/lib/redirect'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -61,7 +62,7 @@ export function UserAuthForm({
       const { data: session } = await api.post<AuthSession>('/auth/login', data)
       auth.setSession(session)
       // kembali ke halaman sebelumnya, atau ke dashboard
-      navigate({ to: redirectTo || '/', replace: true })
+      navigate(redirectTarget(redirectTo))
     } catch (error) {
       toast.error(getApiErrorMessage(error, 'Gagal masuk. Silakan coba lagi.'))
     } finally {

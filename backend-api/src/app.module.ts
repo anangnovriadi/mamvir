@@ -6,12 +6,16 @@ import { AuthModule } from './auth/auth.module.js';
 import { appConfig } from './config/app.config.js';
 import { authConfig } from './config/auth.config.js';
 import { databaseConfig } from './config/database.config.js';
+import { midtransConfig } from './config/midtrans.config.js';
+import { googleConfig } from './config/google.config.js';
 import { storageConfig } from './config/storage.config.js';
 import { validateEnv } from './config/env.validation.js';
 import { DashboardModule } from './dashboard/dashboard.module.js';
 import { DocumentsModule } from './documents/documents.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { FinanceModule } from './finance/finance.module.js';
+import { ReviewsModule } from './reviews/reviews.module.js';
+import { PaymentsModule } from './payments/payments.module.js';
 import { InvoicesModule } from './invoices/invoices.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import { OrdersModule } from './orders/orders.module.js';
@@ -25,7 +29,14 @@ import './auth/authentication.types.js';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      load: [appConfig, databaseConfig, authConfig, storageConfig],
+      load: [
+        appConfig,
+        databaseConfig,
+        authConfig,
+        storageConfig,
+        googleConfig,
+        midtransConfig,
+      ],
       validate: validateEnv,
     }),
     DatabaseModule,
@@ -49,6 +60,8 @@ import './auth/authentication.types.js';
     SchedulesModule,
     NotificationsModule,
     FinanceModule,
+    PaymentsModule,
+    ReviewsModule,
   ],
 })
 export class AppModule {}

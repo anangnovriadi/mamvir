@@ -117,9 +117,9 @@ describe('SearchProvider and CommandMenu', () => {
 
     await openCommandPalette(screen)
 
-    await userEvent.click(screen.getByText('Pusat Bantuan'))
+    await userEvent.click(screen.getByText('Dokumen'))
 
-    expect(mocks.navigate).toHaveBeenCalledWith({ to: '/help-center' })
+    expect(mocks.navigate).toHaveBeenCalledWith({ to: '/documents' })
     await expect
       .element(screen.getByPlaceholder(COMMAND_MENU_PLACEHOLDER))
       .not.toBeInTheDocument()

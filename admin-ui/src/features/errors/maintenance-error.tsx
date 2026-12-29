@@ -11,9 +11,7 @@ export function MaintenanceError() {
       title='Sedang pemeliharaan'
       description='Dashboard sedang diperbarui. Silakan coba lagi beberapa saat lagi.'
       actions={
-        <Button variant='outline' onClick={() => window.location.reload()}>
-          Coba Lagi
-        </Button>
+        <Button onClick={() => window.location.reload()}>Coba Lagi</Button>
       }
     />
   )

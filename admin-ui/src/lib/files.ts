@@ -67,6 +67,21 @@ export function noPreviewReason(name: string) {
   }
 }
 
+const blobUrls = new WeakMap<Blob, string>()
+
+/**
+ * Object URL yang stabil untuk satu blob. Tidak dicabut saat komponen di-unmount
+ * agar gambar tidak rusak ketika efek dijalankan ulang (StrictMode, HMR).
+ */
+export function blobUrl(blob: Blob) {
+  let url = blobUrls.get(blob)
+  if (!url) {
+    url = URL.createObjectURL(blob)
+    blobUrls.set(blob, url)
+  }
+  return url
+}
+
 export function saveBlob(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')

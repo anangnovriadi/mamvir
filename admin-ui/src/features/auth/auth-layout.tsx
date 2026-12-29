@@ -1,7 +1,8 @@
-import { Link } from '@tanstack/react-router'
+import { Link, useRouterState } from '@tanstack/react-router'
 import { Login01Icon, UserAdd01Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Logo } from '@/assets/logo'
+import { safeRedirect } from '@/lib/redirect'
 import { cn } from '@/lib/utils'
 
 type AuthLayoutProps = {
@@ -32,6 +33,10 @@ export function AuthLayout({
   tab,
   children,
 }: AuthLayoutProps) {
+  const redirect = useRouterState({
+    select: (state) =>
+      safeRedirect((state.location.search as { redirect?: string }).redirect),
+  })
   return (
     <div className='flex min-h-svh items-center justify-center bg-content px-4 py-10'>
       <div className='relative w-full max-w-[420px]'>
@@ -66,6 +71,8 @@ export function AuthLayout({
                   <Link
                     key={t.key}
                     to={t.to}
+                    // pindah Masuk dan Daftar tetap membawa tujuan setelah login
+                    search={redirect ? { redirect } : {}}
                     className={cn(
                       'flex h-8 items-center justify-center gap-1.5 rounded-[6px] text-sm font-medium transition-all',
                       tab === t.key

@@ -36,6 +36,43 @@ class EnvironmentVariables {
   @IsString()
   UPLOAD_DIR?: string;
 
+  /** Google Meet otomatis; kosongkan untuk mengisi link Meet manual. */
+  @IsOptional()
+  @IsString()
+  GOOGLE_CLIENT_ID?: string;
+
+  @IsOptional()
+  @IsString()
+  GOOGLE_CLIENT_SECRET?: string;
+
+  /** Dari `npm run google:token`. */
+  @IsOptional()
+  @IsString()
+  GOOGLE_REFRESH_TOKEN?: string;
+
+  /** Pembayaran online Midtrans; kosongkan untuk mematikan. */
+  @IsOptional()
+  @IsString()
+  MIDTRANS_SERVER_KEY?: string;
+
+  @IsOptional()
+  @IsString()
+  MIDTRANS_SIGNATURE_KEY?: string;
+
+  /** false untuk produksi; selain itu sandbox. */
+  @IsOptional()
+  @IsString()
+  MIDTRANS_SANDBOX?: string;
+
+  @IsOptional()
+  @IsString()
+  MIDTRANS_NOTIFICATION_URL?: string;
+
+  /** Alamat admin-ui, tujuan kembali setelah membayar. */
+  @IsOptional()
+  @IsString()
+  ADMIN_URL?: string;
+
   /** Origin yang boleh memanggil API, dipisah koma. */
   @IsOptional()
   @IsString()

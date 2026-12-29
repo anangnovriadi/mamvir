@@ -1,4 +1,8 @@
 import { DocumentFileDto } from '../../documents/dto/document-response.dto.js';
+import {
+  paymentInfo,
+  type PaymentInfo,
+} from '../../invoices/invoice-payments.js';
 import { InvoiceStatus } from '../../invoices/invoice-status.enum.js';
 import { RoleName } from '../../roles/role-name.enum.js';
 import { ServiceItemResponseDto } from '../../service-items/dto/service-item-response.dto.js';
@@ -19,7 +23,10 @@ export class OrderResponseDto {
     amount: number;
     status: InvoiceStatus;
     paidAt: string | null;
+    payment: PaymentInfo;
   } | null;
+  /** Pertama kali file hasil dikirim admin. */
+  deliveredAt: string | null;
   createdAt: string;
   updatedAt: string;
 
@@ -42,8 +49,10 @@ export class OrderResponseDto {
             amount: order.invoice.amount,
             status: order.invoice.status,
             paidAt: order.invoice.paidAt?.toISOString() ?? null,
+            payment: paymentInfo(order.invoice),
           }
         : null,
+      deliveredAt: order.deliveredAt?.toISOString() ?? null,
       createdAt: order.createdAt.toISOString(),
       updatedAt: order.updatedAt.toISOString(),
     };

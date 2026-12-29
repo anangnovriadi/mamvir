@@ -130,7 +130,7 @@ export class NotificationsService {
     const input: NotificationInput = {
       type: NotificationType.Message,
       title: fromAdmin
-        ? 'Pesan baru dari mentor'
+        ? 'Pesan baru dari Admin Mamvir'
         : `Pesan baru dari ${params.sender.name}`,
       body: params.preview,
       orderId: params.orderId,

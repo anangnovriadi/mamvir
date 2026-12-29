@@ -1,6 +1,6 @@
-import { formatDistanceToNow } from 'date-fns'
+import { formatDistanceToNowStrict } from 'date-fns'
 import { Link } from '@tanstack/react-router'
-import { PackageIcon } from '@hugeicons/core-free-icons'
+import { ArrowRight01Icon, PackageIcon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { id as localeId } from 'date-fns/locale'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -41,13 +41,13 @@ export function RecentOrders({ orders, mode }: Props) {
   }
 
   return (
-    <ul className='space-y-1'>
+    <ul className='divide-y border-t'>
       {orders.map((order) => (
         <li key={order.id}>
           <Link
             to={detailPath}
             params={{ orderId: order.id }}
-            className='-mx-2 flex items-center gap-3 rounded-sm px-2 py-2.5 transition-colors hover:bg-muted/60'
+            className='flex items-center gap-3 px-6 py-3.5 transition-colors hover:bg-muted/40'
           >
             {isAdmin ? (
               <Avatar className='size-9'>
@@ -60,27 +60,54 @@ export function RecentOrders({ orders, mode }: Props) {
                 <HugeiconsIcon icon={PackageIcon} className='size-4' />
               </span>
             )}
-            <span className='grid min-w-0 flex-1 gap-0.5'>
+            <span className='grid min-w-0 flex-1 gap-1'>
               <span className='truncate text-sm font-medium'>
                 {isAdmin ? order.customer.name : order.service.name}
               </span>
-              <span className='truncate text-xs text-muted-foreground'>
-                {isAdmin ? order.service.name : order.code}
-                {' · '}
-                {formatDistanceToNow(new Date(order.createdAt), {
-                  addSuffix: true,
-                  locale: localeId,
-                })}
+              <span className='flex min-w-0 items-center gap-2 text-xs text-muted-foreground'>
+                {isAdmin ? (
+                  <span className='truncate'>{order.service.name}</span>
+                ) : (
+                  <span className='rounded-sm border bg-background px-1.5 py-px text-[11px] font-medium tracking-wide'>
+                    {order.code}
+                  </span>
+                )}
+                {/* kartu admin sempit: nama layanan saja agar tidak terpotong */}
+                {!isAdmin && (
+                  <span className='shrink-0'>
+                    {formatDistanceToNowStrict(new Date(order.createdAt), {
+                      addSuffix: true,
+                      locale: localeId,
+                    })}
+                  </span>
+                )}
               </span>
             </span>
-            <span className='flex shrink-0 flex-col items-end gap-1'>
-              {order.invoice && (
-                <span className='text-sm font-medium tabular-nums'>
-                  {formatRupiah(order.invoice.amount)}
+            {isAdmin ? (
+              <span className='flex shrink-0 flex-col items-end gap-1'>
+                {order.invoice && (
+                  <span className='text-sm font-medium tabular-nums'>
+                    {formatRupiah(order.invoice.amount)}
+                  </span>
+                )}
+                <StatusBadge status={order.status} />
+              </span>
+            ) : (
+              <>
+                <span className='hidden shrink-0 sm:block'>
+                  <StatusBadge status={order.status} />
                 </span>
-              )}
-              <StatusBadge status={order.status} />
-            </span>
+                {order.invoice && (
+                  <span className='w-28 shrink-0 text-end text-sm font-semibold tabular-nums'>
+                    {formatRupiah(order.invoice.amount)}
+                  </span>
+                )}
+                <HugeiconsIcon
+                  icon={ArrowRight01Icon}
+                  className='size-4 shrink-0 text-muted-foreground'
+                />
+              </>
+            )}
           </Link>
         </li>
       ))}

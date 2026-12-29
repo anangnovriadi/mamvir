@@ -5,6 +5,7 @@ import {
   BubbleChatIcon,
   Cancel01Icon,
   SentIcon,
+  SquareLock01Icon,
 } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { id as localeId } from 'date-fns/locale'
@@ -41,12 +42,14 @@ function dayLabel(date: Date) {
 type Props = {
   orderId: string
   closed: boolean
+  /** Diskusi terkunci (mis. tagihan belum lunas): isi pengganti kotak tulis pesan. */
+  lockedNotice?: React.ReactNode
   /** Lawan bicara yang tampil di kepala diskusi. */
   contact: { name: string; subtitle: string; initials: string; code: string }
 }
 
-/** Diskusi pesanan antara mahasiswa dan mentor (admin). */
-export function OrderChat({ orderId, closed, contact }: Props) {
+/** Diskusi pesanan antara mahasiswa dan tim Mamvir (admin). */
+export function OrderChat({ orderId, closed, lockedNotice, contact }: Props) {
   const me = useAuthStore((state) => state.auth.user)
   const { data: messages, isLoading } = useOrderMessages(orderId)
   const sendMessage = useSendMessage(orderId)
@@ -92,17 +95,20 @@ export function OrderChat({ orderId, closed, contact }: Props) {
     setPendingFile(file)
   }
 
-  const senderLabel = (message: OrderMessage) =>
-    message.sender.role === 'admin'
-      ? `${message.sender.name} · Mentor`
-      : message.sender.name
+  // mahasiswa melihat semua balasan tim sebagai Admin Mamvir; sesama admin melihat nama aslinya
+  const senderLabel = (message: OrderMessage) => {
+    if (message.sender.role !== 'admin') return message.sender.name
+    return me?.role === 'admin'
+      ? `${message.sender.name} · Admin`
+      : 'Admin Mamvir'
+  }
 
   return (
     <div className='flex h-[32rem] flex-col overflow-hidden rounded-sm border bg-card lg:h-full lg:min-h-0'>
-      {/* lawan bicara: user (untuk admin) atau mentor Mamvir (untuk user) */}
-      <div className='flex items-center gap-3 border-b px-4 py-3'>
+      {/* lawan bicara: user (untuk admin) atau Admin Mamvir (untuk user) */}
+      <div className='flex items-center gap-3 border-b bg-muted/50 px-4 py-3'>
         <Avatar className='size-9'>
-          <AvatarFallback className='text-xs font-medium text-muted-foreground'>
+          <AvatarFallback className='bg-slate-200 text-xs font-semibold text-slate-700 dark:bg-zinc-700 dark:text-zinc-100'>
             {contact.initials}
           </AvatarFallback>
         </Avatar>
@@ -117,7 +123,7 @@ export function OrderChat({ orderId, closed, contact }: Props) {
             </span>
           </div>
         </div>
-        <span className='hidden items-center gap-1.5 rounded-sm bg-muted px-2 py-1 text-xs text-muted-foreground sm:inline-flex'>
+        <span className='hidden items-center gap-1.5 rounded-sm border border-sky-200 bg-sky-50 px-2 py-1 text-xs font-medium text-sky-800 sm:inline-flex dark:border-sky-900 dark:bg-sky-950 dark:text-sky-200'>
           <HugeiconsIcon icon={BubbleChatIcon} className='size-3.5' />
           Diskusi pesanan
         </span>
@@ -131,11 +137,22 @@ export function OrderChat({ orderId, closed, contact }: Props) {
           </div>
         ) : count === 0 ? (
           <div className='flex h-full flex-col items-center justify-center gap-1 py-10 text-center'>
-            <p className='text-sm font-medium'>Belum ada pesan</p>
+            {lockedNotice && (
+              <span className='mb-2 flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground'>
+                <HugeiconsIcon icon={SquareLock01Icon} className='size-5' />
+              </span>
+            )}
+            <p className='text-sm font-medium'>
+              {lockedNotice ? 'Diskusi belum dibuka' : 'Belum ada pesan'}
+            </p>
             <p className='max-w-xs text-sm text-muted-foreground'>
-              {me?.role === 'admin'
-                ? 'Sapa user untuk memulai pengerjaan.'
-                : 'Ceritakan kebutuhan Anda, mentor akan membalas di sini.'}
+              {lockedNotice
+                ? me?.role === 'admin'
+                  ? 'Diskusi terbuka setelah user melunasi tagihan.'
+                  : 'Setelah tagihan dibayar, Anda bisa berdiskusi dan mengirim file kepada mentor di sini.'
+                : me?.role === 'admin'
+                  ? 'Sapa user untuk memulai pengerjaan.'
+                  : 'Ceritakan kebutuhan Anda, mentor akan membalas di sini.'}
             </p>
           </div>
         ) : (
@@ -204,6 +221,8 @@ export function OrderChat({ orderId, closed, contact }: Props) {
           <p className='py-2 text-center text-sm text-muted-foreground'>
             Pesanan dibatalkan, diskusi ditutup.
           </p>
+        ) : lockedNotice ? (
+          lockedNotice
         ) : (
           <form
             onSubmit={(event) => {

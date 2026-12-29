@@ -50,6 +50,7 @@ export const paths = [
 export const services = [
   {
     title: 'Expert Judgement',
+    category: 'expert_judgement',
     sub: 'Penilaian ahli untuk validitas isi skala psikologi Anda.',
     price: 'Rp10.000',
     unit: 'per item',
@@ -63,6 +64,7 @@ export const services = [
   },
   {
     title: 'Tutoring & Asistensi',
+    category: 'tutoring',
     sub: 'Bimbingan langsung bersama mentor psikologi.',
     price: 'Rp100.000',
     unit: 'per sesi',
@@ -77,6 +79,7 @@ export const services = [
   },
   {
     title: 'Editorial & Konversi',
+    category: 'editorial',
     sub: 'Naskah dan data psikologi rapi dan siap pakai.',
     price: 'Rp5.000',
     unit: 'per halaman',
@@ -143,3 +146,6 @@ export const authLinks = {
   login: `${adminUrl}/login`,
   register: `${adminUrl}/register`,
 }
+
+// Pilih Layanan: buka form pesan di dashboard user; yang belum login diarahkan masuk dulu
+export const orderLink = (category) => `${adminUrl}/?pesan=${category}`

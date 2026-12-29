@@ -6,6 +6,8 @@ import { SignUpForm } from './sign-up-form'
 const FORM_MESSAGES = {
   passwordTooShort: 'Kata sandi minimal 8 karakter.',
   passwordMismatch: 'Kata sandi tidak cocok.',
+  passwordCommon: 'Kata sandi terlalu umum, gunakan kombinasi lain.',
+  passwordPersonal: 'Kata sandi tidak boleh memuat nama atau email Anda.',
 } as const
 
 const navigate = vi.fn()
@@ -37,7 +39,7 @@ describe('SignUpForm', () => {
   let confirmPasswordInput: Locator
   let submitButton: Locator
 
-  async function fillAll(password = 'rahasia123', confirm = password) {
+  async function fillAll(password = 'Senja#Biru27', confirm = password) {
     await userEvent.fill(nameInput, 'Rina Putri')
     await userEvent.fill(emailInput, 'rina@mail.com')
     await userEvent.fill(passwordInput, password)
@@ -60,15 +62,15 @@ describe('SignUpForm', () => {
 
     await userEvent.fill(nameInput, 'Rina Putri')
     await userEvent.fill(emailInput, 'rina@mail.com')
-    await userEvent.fill(passwordInput, 'rahasia123')
+    await userEvent.fill(passwordInput, 'Senja#Biru27')
     await expect.element(submitButton).toBeDisabled()
 
-    await userEvent.fill(confirmPasswordInput, 'rahasia123')
+    await userEvent.fill(confirmPasswordInput, 'Senja#Biru27')
     await expect.element(submitButton).toBeEnabled()
   })
 
   it('shows a mismatch error when passwords do not match', async () => {
-    await fillAll('rahasia123', 'rahasia321')
+    await fillAll('Senja#Biru27', 'Senja#Biru28')
 
     await userEvent.click(submitButton)
     await expect
@@ -78,11 +80,31 @@ describe('SignUpForm', () => {
   })
 
   it('requires at least 8 characters, like the API', async () => {
-    await fillAll('1234567')
+    await fillAll('Ab1!xyz')
 
     await userEvent.click(submitButton)
     await expect
       .element(screen.getByText(FORM_MESSAGES.passwordTooShort))
+      .toBeInTheDocument()
+    expect(post).not.toHaveBeenCalled()
+  })
+
+  it('rejects a common password', async () => {
+    await fillAll('Password123!')
+
+    await userEvent.click(submitButton)
+    await expect
+      .element(screen.getByText(FORM_MESSAGES.passwordCommon))
+      .toBeInTheDocument()
+    expect(post).not.toHaveBeenCalled()
+  })
+
+  it('rejects a password that contains the name', async () => {
+    await fillAll('Rina#2026xy')
+
+    await userEvent.click(submitButton)
+    await expect
+      .element(screen.getByText(FORM_MESSAGES.passwordPersonal))
       .toBeInTheDocument()
     expect(post).not.toHaveBeenCalled()
   })
@@ -98,7 +120,7 @@ describe('SignUpForm', () => {
     expect(post).toHaveBeenCalledWith('/auth/register', {
       name: 'Rina Putri',
       email: 'rina@mail.com',
-      password: 'rahasia123',
+      password: 'Senja#Biru27',
     })
     expect(navigate).toHaveBeenCalledWith({ to: '/', replace: true })
   })

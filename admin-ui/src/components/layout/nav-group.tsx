@@ -39,7 +39,8 @@ export function NavGroup({ title, items }: NavGroupProps) {
   const { state, isMobile } = useSidebar()
   const href = useLocation({ select: (location) => location.href })
   return (
-    <SidebarGroup>
+    // sidebar diciutkan: judul grup tersembunyi, jadi jarak antargrup ikut dirapatkan
+    <SidebarGroup className='group-data-[collapsible=icon]:py-0.5'>
       <SidebarGroupLabel>{title}</SidebarGroupLabel>
       <SidebarMenu>
         {items.map((item) => {
@@ -68,7 +69,7 @@ function NavBadge({
   tooltip?: string
 }) {
   const badge = (
-    <Badge className='ms-auto rounded-full border-transparent min-w-5 justify-center bg-sky-100 px-1.5 py-0 text-xs font-semibold text-sky-700 tabular-nums dark:bg-sky-500/15 dark:text-sky-300'>
+    <Badge className='ms-auto min-w-5 justify-center rounded-full border-transparent bg-sky-100 px-1.5 py-0 text-xs font-semibold text-sky-700 tabular-nums dark:bg-sky-500/15 dark:text-sky-300'>
       {children}
     </Badge>
   )

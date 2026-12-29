@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { formatDistanceToNow } from 'date-fns'
+import { formatDistanceToNowStrict } from 'date-fns'
 import { Link } from '@tanstack/react-router'
 import { Notification01Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -12,6 +12,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Spinner } from '@/components/ui/spinner'
 import { OrderCodeChip } from '@/features/notifications/components/order-code-chip'
 import {
   NOTIFICATION_ICONS,
@@ -54,9 +55,11 @@ export function NotificationsDropdown() {
           {unreadCount > 0 && (
             <button
               type='button'
+              disabled={markAllRead.isPending}
               onClick={() => markAllRead.mutate()}
-              className='text-xs text-muted-foreground hover:text-foreground'
+              className='inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground disabled:pointer-events-none'
             >
+              {markAllRead.isPending && <Spinner className='size-3' />}
               Tandai semua sudah dibaca
             </button>
           )}
@@ -87,9 +90,9 @@ export function NotificationsDropdown() {
                     openNotification(n)
                     if (n.orderId) setOpen(false)
                   }}
-                  className='flex w-full gap-3 px-4 py-3 text-start hover:bg-accent'
+                  className='group flex w-full gap-3 px-4 py-3 text-start hover:bg-accent'
                 >
-                  <span className='flex size-8 shrink-0 items-center justify-center rounded-sm bg-muted'>
+                  <span className='flex size-8 shrink-0 items-center justify-center rounded-sm bg-muted group-hover:bg-background'>
                     <HugeiconsIcon
                       icon={NOTIFICATION_ICONS[n.type]}
                       className='size-4'
@@ -107,9 +110,9 @@ export function NotificationsDropdown() {
                     <span className='line-clamp-2 text-xs text-muted-foreground'>
                       {n.body}
                     </span>
-                    <span className='mt-1 flex items-center gap-2 text-xs text-muted-foreground'>
+                    <span className='mt-1 flex items-center gap-2 text-xs whitespace-nowrap text-muted-foreground'>
                       {n.orderCode && <OrderCodeChip code={n.orderCode} />}
-                      {formatDistanceToNow(new Date(n.createdAt), {
+                      {formatDistanceToNowStrict(new Date(n.createdAt), {
                         addSuffix: true,
                         locale: localeId,
                       })}

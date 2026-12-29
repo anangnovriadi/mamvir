@@ -49,6 +49,15 @@ export class Schedule extends TimestampedEntity {
   @Column({ type: 'text', nullable: true })
   notes: string | null;
 
+  /** Acara Google Calendar yang membawa link Meet otomatis; null jika link diisi manual. */
+  @Column({
+    name: 'google_event_id',
+    type: 'varchar',
+    length: 255,
+    nullable: true,
+  })
+  googleEventId: string | null;
+
   @Column({ type: 'varchar', length: 20, default: ScheduleStatus.Scheduled })
   status: ScheduleStatus;
 }

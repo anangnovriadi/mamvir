@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
+import { OrderStatus } from '../orders/order-status.enum.js';
+import { Order } from '../orders/order.entity.js';
 import { TaskStatus } from '../tasks/task-status.enum.js';
 import { Task } from '../tasks/task.entity.js';
 import { InvoiceStatus } from './invoice-status.enum.js';
@@ -11,6 +13,7 @@ export class InvoicesRepository {
   constructor(
     @InjectRepository(Invoice) private readonly invoices: Repository<Invoice>,
     @InjectRepository(Task) private readonly tasks: Repository<Task>,
+    @InjectRepository(Order) private readonly orders: Repository<Order>,
   ) {}
 
   private baseQuery() {
@@ -47,46 +50,82 @@ export class InvoicesRepository {
     return query.getManyAndCount();
   }
 
-  /** Jumlah dan total nominal per status. */
+  /**
+   * Jumlah dan nominal per status. Untuk Pembayaran Awal, nominalnya sisa yang belum
+   * dibayar (Pembayaran Akhir).
+   */
   async summary() {
     const rows = await this.invoices
       .createQueryBuilder('invoice')
       .select('invoice.status', 'status')
       .addSelect('COUNT(*)', 'count')
       .addSelect('COALESCE(SUM(invoice.amount), 0)', 'amount')
+      .addSelect(
+        'COALESCE(SUM(invoice.amount - invoice.initialAmount), 0)',
+        'remaining',
+      )
+      .addSelect('COALESCE(SUM(invoice.initialAmount), 0)', 'received')
       .groupBy('invoice.status')
-      .getRawMany<{ status: InvoiceStatus; count: string; amount: string }>();
-    const pick = (status: InvoiceStatus) => {
+      .getRawMany<{
+        status: InvoiceStatus;
+        count: string;
+        amount: string;
+        remaining: string;
+        received: string;
+      }>();
+    const pick = (status: InvoiceStatus, field: 'amount' | 'remaining') => {
       const row = rows.find((r) => r.status === status);
       // COUNT dan SUM dari MariaDB datang sebagai string
       return {
         count: Number(row?.count ?? 0),
-        amount: Number(row?.amount ?? 0),
+        amount: Number(row?.[field] ?? 0),
       };
     };
     return {
-      unpaid: pick(InvoiceStatus.Unpaid),
-      paid: pick(InvoiceStatus.Paid),
+      unpaid: pick(InvoiceStatus.Unpaid, 'amount'),
+      partial: {
+        ...pick(InvoiceStatus.Partial, 'remaining'),
+        /** Pembayaran Awal yang sudah diterima dari tagihan ini. */
+        received: Number(
+          rows.find((r) => r.status === InvoiceStatus.Partial)?.received ?? 0,
+        ),
+      },
+      paid: pick(InvoiceStatus.Paid, 'amount'),
     };
   }
 
-  /** Update bersyarat: tagihan yang dibatalkan (void) tidak bisa diubah. */
+  /**
+   * Update bersyarat: hanya bila status tagihan masih `from` (bawaan: belum bayar),
+   * agar pembayaran ganda atau tagihan yang dibatalkan tidak ikut berubah.
+   */
   async update(
     id: string,
     changes: Partial<
       Pick<
         Invoice,
-        'status' | 'amount' | 'paidAt' | 'paymentMethod' | 'gatewayFee'
+        | 'status'
+        | 'amount'
+        | 'paidAt'
+        | 'paymentMethod'
+        | 'gatewayFee'
+        | 'initialAmount'
+        | 'initialPaidAt'
       >
     >,
+    from: InvoiceStatus = InvoiceStatus.Unpaid,
   ) {
     const result = await this.invoices
       .createQueryBuilder()
       .update(Invoice)
       .set(changes)
-      .where('id = :id AND status <> :void', { id, void: InvoiceStatus.Void })
+      .where('id = :id AND status = :from', { id, from })
       .execute();
     return (result.affected ?? 0) > 0;
+  }
+
+  /** Ubah status pesanan hanya dari status tertentu (mis. Menunggu ke Dikerjakan). */
+  async moveOrder(orderId: string, from: OrderStatus[], to: OrderStatus) {
+    await this.orders.update({ id: orderId, status: In(from) }, { status: to });
   }
 
   /** Pesanan yang baru lunas mendapat satu tugas awal untuk admin, jika belum punya tugas. */

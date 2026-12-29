@@ -1,4 +1,8 @@
-import { ConflictException, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { PasswordHasher, TokenService } from '@nestjs/authentication';
 import { Test } from '@nestjs/testing';
 import { RoleName } from '../roles/role-name.enum.js';
@@ -45,13 +49,13 @@ describe('AuthService', () => {
     const result = await service.register({
       name: 'Rina',
       email: 'rina@mail.com',
-      password: 'rahasia123',
+      password: 'Senja#Biru27',
     });
 
     const saved = users.create.mock.calls[0][0];
     expect(saved.role).toBe(RoleName.User);
-    expect(saved.passwordHash).not.toBe('rahasia123');
-    expect(await hasher.verify('rahasia123', saved.passwordHash)).toBe(true);
+    expect(saved.passwordHash).not.toBe('Senja#Biru27');
+    expect(await hasher.verify('Senja#Biru27', saved.passwordHash)).toBe(true);
     expect(result).toMatchObject({
       accessToken: 'jwt',
       tokenType: 'Bearer',
@@ -70,9 +74,20 @@ describe('AuthService', () => {
       service.register({
         name: 'Rina',
         email: 'rina@mail.com',
-        password: 'rahasia123',
+        password: 'Senja#Biru27',
       }),
     ).rejects.toBeInstanceOf(ConflictException);
+  });
+
+  it('register menolak kata sandi lemah tanpa menyimpan user', async () => {
+    await expect(
+      service.register({
+        name: 'Rina',
+        email: 'rina@mail.com',
+        password: 'rahasia123',
+      }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(users.create).not.toHaveBeenCalled();
   });
 
   it('login berhasil dengan password yang benar', async () => {

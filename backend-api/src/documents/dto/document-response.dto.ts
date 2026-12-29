@@ -8,30 +8,37 @@ export class DocumentFileDto {
   name: string;
   mimeType: string;
   size: number;
+  /** File hasil yang belum bisa dibuka user karena Pembayaran Akhir belum diterima. */
+  locked: boolean;
 
-  static from(document: Document): DocumentFileDto {
+  static from(document: Document, locked = false): DocumentFileDto {
     return {
       id: document.id,
       name: document.originalName,
       mimeType: document.mimeType,
       size: document.size,
+      locked,
     };
   }
 }
 
-/** Lengkap, untuk menu Dokumen (admin). */
+/** Lengkap, untuk menu Dokumen. */
 export class DocumentResponseDto extends DocumentFileDto {
   source: DocumentSource;
   uploader: { id: string; name: string; role: RoleName };
   order: { id: string; code: string; serviceName: string };
   createdAt: string;
 
-  static override from(document: Document): DocumentResponseDto {
+  static override from(
+    document: Document,
+    locked = false,
+  ): DocumentResponseDto {
     return {
       id: document.id,
       name: document.originalName,
       mimeType: document.mimeType,
       size: document.size,
+      locked,
       source: document.source,
       uploader: {
         id: document.uploader.id,

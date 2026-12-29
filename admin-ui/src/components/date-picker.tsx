@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { format } from 'date-fns'
+import { addYears, format, startOfYear } from 'date-fns'
 import { Calendar01Icon, Cancel01Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { id } from 'date-fns/locale'
@@ -24,6 +24,10 @@ type DatePickerProps = {
   id?: string
   className?: string
 }
+
+// rentang dropdown bulan dan tahun; tanpa ini react-day-picker berhenti di akhir tahun berjalan
+const START_MONTH = new Date(1950, 0)
+const endMonth = () => startOfYear(addYears(new Date(), 6))
 
 /** Pilih tanggal dengan kalender (react-day-picker), dipakai di semua form. */
 export function DatePicker({
@@ -73,6 +77,8 @@ export function DatePicker({
         <Calendar
           mode='single'
           captionLayout='dropdown'
+          startMonth={START_MONTH}
+          endMonth={endMonth()}
           selected={selected}
           defaultMonth={selected}
           onSelect={(date) => {

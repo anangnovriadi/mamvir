@@ -4,6 +4,7 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { toast } from 'sonner'
 import { getApiErrorMessage } from '@/lib/api'
 import {
+  blobUrl,
   fetchDocumentBlob,
   fileExtension,
   formatBytes,
@@ -21,6 +22,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Spinner } from '@/components/ui/spinner'
+import { useDocumentBlob } from '../data/documents-api'
 import { FileIcon } from './file-icon'
 import {
   CsvView,
@@ -47,8 +49,12 @@ export function FilePreviewDialog({ file, onClose }: Props) {
 
 function PreviewContent({ file }: { file: PreviewFile }) {
   const kind = previewKind(file.name)
-  const [blob, setBlob] = useState<Blob | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const query = useDocumentBlob(file.id, Boolean(kind))
+  const blob = query.data ?? null
+  const [viewError, setError] = useState<string | null>(null)
+  const error =
+    viewError ??
+    (query.error ? getApiErrorMessage(query.error, 'Gagal memuat file.') : null)
   // viewer PDF dan slide salah mengukur lebar jika dimuat saat dialog masih beranimasi
   const [settled, setSettled] = useState(false)
 
@@ -57,31 +63,24 @@ function PreviewContent({ file }: { file: PreviewFile }) {
     return () => clearTimeout(timer)
   }, [])
 
-  useEffect(() => {
-    if (!kind) return
-    let cancelled = false
-    fetchDocumentBlob(file.id)
-      .then((data) => !cancelled && setBlob(data))
-      .catch(
-        (err: unknown) =>
-          !cancelled && setError(getApiErrorMessage(err, 'Gagal memuat file.'))
-      )
-    return () => {
-      cancelled = true
-    }
-  }, [file.id, kind])
+  const [downloading, setDownloading] = useState(false)
 
   async function download() {
+    setDownloading(true)
     try {
       saveBlob(blob ?? (await fetchDocumentBlob(file.id)), file.name)
     } catch (err) {
       toast.error(getApiErrorMessage(err, 'Gagal mengunduh file.'))
+    } finally {
+      setDownloading(false)
     }
   }
 
   return (
     <DialogContent
       showCloseButton={false}
+      // jangan langsung menyorot tombol tutup saat dialog terbuka
+      onOpenAutoFocus={(event) => event.preventDefault()}
       className='flex max-h-[90dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl'
     >
       <DialogHeader className='flex-row items-center gap-3 border-b px-5 py-3 text-start'>
@@ -92,15 +91,9 @@ function PreviewContent({ file }: { file: PreviewFile }) {
             {fileExtension(file.name) || 'File'} · {formatBytes(file.size)}
           </DialogDescription>
         </div>
-        <Button size='sm' variant='outline' onClick={download}>
-          <HugeiconsIcon icon={Download01Icon} className='size-4' />
-          Unduh
-        </Button>
-        <DialogClose asChild>
-          <Button variant='ghost' size='icon' className='size-8'>
-            <HugeiconsIcon icon={Cancel01Icon} className='size-4' />
-            <span className='sr-only'>Tutup</span>
-          </Button>
+        <DialogClose className='rounded-xs opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden'>
+          <HugeiconsIcon icon={Cancel01Icon} className='size-4' />
+          <span className='sr-only'>Tutup</span>
         </DialogClose>
       </DialogHeader>
 
@@ -110,12 +103,14 @@ function PreviewContent({ file }: { file: PreviewFile }) {
             title='Pratinjau tidak tersedia'
             desc={noPreviewReason(file.name)}
             onDownload={download}
+            downloading={downloading}
           />
         ) : error ? (
           <Message
             title='Gagal menampilkan file'
             desc={error}
             onDownload={download}
+            downloading={downloading}
           />
         ) : !blob || !settled ? (
           <div className='flex flex-1 items-center justify-center'>
@@ -144,8 +139,7 @@ function PreviewContent({ file }: { file: PreviewFile }) {
 }
 
 function ImageView({ blob, name }: { blob: Blob; name: string }) {
-  const [url] = useState(() => URL.createObjectURL(blob))
-  useEffect(() => () => URL.revokeObjectURL(url), [url])
+  const url = blobUrl(blob)
   return (
     <div className='flex min-h-0 flex-1 items-center justify-center p-4'>
       <img
@@ -161,17 +155,24 @@ function Message({
   title,
   desc,
   onDownload,
+  downloading,
 }: {
   title: string
   desc: string
   onDownload?: () => void
+  downloading?: boolean
 }) {
   return (
     <div className='flex flex-1 flex-col items-center justify-center gap-2 px-6 text-center'>
       <p className='font-medium'>{title}</p>
       <p className='max-w-sm text-sm text-muted-foreground'>{desc}</p>
       {onDownload && (
-        <Button size='sm' className='mt-1' onClick={onDownload}>
+        <Button
+          size='sm'
+          className='mt-1'
+          loading={downloading}
+          onClick={onDownload}
+        >
           <HugeiconsIcon icon={Download01Icon} className='size-4' />
           Unduh File
         </Button>

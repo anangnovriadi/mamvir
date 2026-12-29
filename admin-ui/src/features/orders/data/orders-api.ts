@@ -6,6 +6,10 @@ import {
 } from '@tanstack/react-query'
 import { type UserRole } from '@/stores/auth-store'
 import { api } from '@/lib/api'
+import type {
+  InvoicePayment,
+  InvoiceStatus,
+} from '@/features/invoices/data/invoices-api'
 
 export type ServiceCategory = 'expert_judgement' | 'tutoring' | 'editorial'
 export type OrderStatus = 'pending' | 'in_progress' | 'completed' | 'cancelled'
@@ -30,9 +34,12 @@ export type Order = {
     id: string
     code: string
     amount: number
-    status: 'unpaid' | 'paid' | 'void'
+    status: InvoiceStatus
     paidAt: string | null
+    payment: InvoicePayment
   } | null
+  /** Pertama kali file hasil dikirim admin. */
+  deliveredAt: string | null
   createdAt: string
   updatedAt: string
 }
@@ -85,6 +92,25 @@ export function useOrders(query: OrdersQuery) {
   })
 }
 
+export type ProgressStep = {
+  id: string
+  title: string
+  status: 'todo' | 'in_progress' | 'done'
+  dueDate: string | null
+  completedAt: string | null
+}
+
+/** Langkah kerja pesanan dari menu Tugas, untuk timeline progres. */
+export function useOrderProgress(orderId: string, enabled = true) {
+  return useQuery({
+    queryKey: ['orders', 'progress', orderId],
+    queryFn: async () =>
+      (await api.get<ProgressStep[]>(`/orders/${orderId}/progress`)).data,
+    enabled,
+    refetchInterval: 30000,
+  })
+}
+
 export function useOrder(id: string) {
   return useQuery({
     queryKey: ['orders', 'detail', id],
@@ -105,12 +131,29 @@ export function useOrderMessages(orderId: string) {
   })
 }
 
+export type UnpaidService = { serviceId: number; orderId: string; code: string }
+
+/** Layanan yang pesanannya belum dibayar: tidak bisa dipesan lagi sampai lunas. */
+export function useUnpaidServices(enabled = true) {
+  return useQuery({
+    queryKey: ['orders', 'unpaid-services'],
+    queryFn: async () =>
+      (await api.get<UnpaidService[]>('/orders/unpaid-services')).data,
+    enabled,
+  })
+}
+
 export function useCreateOrder() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async (body: { serviceId: number; notes?: string }) =>
       (await api.post<Order>('/orders', body)).data,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['orders'] }),
+    onSuccess: () =>
+      Promise.all(
+        ['orders', 'dashboard'].map((key) =>
+          queryClient.invalidateQueries({ queryKey: [key] })
+        )
+      ),
     onError: () => {},
   })
 }

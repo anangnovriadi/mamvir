@@ -2,13 +2,13 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { type SortOrder, sqlDirection } from '../database/sort.js';
-import { InvoiceStatus } from '../invoices/invoice-status.enum.js';
+import { WORK_STARTED } from '../invoices/invoice-payments.js';
 import { Order } from '../orders/order.entity.js';
 import type { TaskSortField } from './dto/list-tasks-query.dto.js';
 import { TaskStatus } from './task-status.enum.js';
 import { Task } from './task.entity.js';
 
-/** Tugas hanya untuk pesanan yang tagihannya lunas; selain itu dianggap tidak ada. */
+/** Tugas hanya untuk pesanan yang tagihannya sudah dibayar (penuh atau Pembayaran Awal); selain itu dianggap tidak ada. */
 @Injectable()
 export class TasksRepository {
   constructor(
@@ -22,9 +22,14 @@ export class TasksRepository {
       .innerJoinAndSelect('task.order', 'order')
       .innerJoinAndSelect('order.service', 'service')
       .innerJoinAndSelect('order.user', 'user')
-      .innerJoin('order.invoice', 'invoice', 'invoice.status = :paid', {
-        paid: InvoiceStatus.Paid,
-      });
+      .innerJoin(
+        'order.invoice',
+        'invoice',
+        'invoice.status IN (:...started)',
+        {
+          started: WORK_STARTED,
+        },
+      );
   }
 
   findOne(id: string) {
@@ -95,9 +100,14 @@ export class TasksRepository {
     const rows = await this.tasks
       .createQueryBuilder('task')
       .innerJoin('task.order', 'order')
-      .innerJoin('order.invoice', 'invoice', 'invoice.status = :paid', {
-        paid: InvoiceStatus.Paid,
-      })
+      .innerJoin(
+        'order.invoice',
+        'invoice',
+        'invoice.status IN (:...started)',
+        {
+          started: WORK_STARTED,
+        },
+      )
       .select('task.status', 'status')
       .addSelect('COUNT(*)', 'count')
       .groupBy('task.status')
@@ -111,15 +121,20 @@ export class TasksRepository {
     };
   }
 
-  /** Pesanan lunas yang belum selesai atau dibatalkan, untuk pilihan saat menambah tugas. */
+  /** Pesanan yang sudah dibayar, belum selesai atau dibatalkan, untuk pilihan saat menambah tugas. */
   paidOrders() {
     return this.orders
       .createQueryBuilder('order')
       .innerJoinAndSelect('order.service', 'service')
       .innerJoinAndSelect('order.user', 'user')
-      .innerJoin('order.invoice', 'invoice', 'invoice.status = :paid', {
-        paid: InvoiceStatus.Paid,
-      })
+      .innerJoin(
+        'order.invoice',
+        'invoice',
+        'invoice.status IN (:...started)',
+        {
+          started: WORK_STARTED,
+        },
+      )
       .where('order.status NOT IN (:...closed)', {
         closed: ['completed', 'cancelled'],
       })
@@ -131,9 +146,14 @@ export class TasksRepository {
     return (
       (await this.orders
         .createQueryBuilder('order')
-        .innerJoin('order.invoice', 'invoice', 'invoice.status = :paid', {
-          paid: InvoiceStatus.Paid,
-        })
+        .innerJoin(
+          'order.invoice',
+          'invoice',
+          'invoice.status IN (:...started)',
+          {
+            started: WORK_STARTED,
+          },
+        )
         .where('order.id = :orderId', { orderId })
         .getCount()) > 0
     );

@@ -23,7 +23,8 @@ export function AppSidebar() {
          /* if you want to use the normal app title instead of TeamSwitch dropdown */}
         {/* <AppTitle /> */}
       </SidebarHeader>
-      <SidebarContent>
+      {/* diciutkan: tanpa jarak antargrup, ikon tersusun rata */}
+      <SidebarContent className='group-data-[collapsible=icon]:gap-0'>
         {navGroups.map((props) => (
           <NavGroup key={props.title} {...props} />
         ))}

@@ -1,16 +1,20 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Brackets, Repository } from 'typeorm';
+import { receivedParts, WORK_STARTED } from '../invoices/invoice-payments.js';
 import { InvoiceStatus } from '../invoices/invoice-status.enum.js';
 import { Invoice } from '../invoices/invoice.entity.js';
 import { FinanceEntryType } from './finance-entry.enums.js';
 import { FinanceEntry } from './finance-entry.entity.js';
 import type { MonthRange } from './finance-month.js';
 
+/** Bulan dihitung dalam WIB (UTC+7). */
+const WIB_OFFSET_MS = 7 * 60 * 60 * 1000;
+
 const likePattern = (search: string) =>
   `%${search.replace(/[\\%_]/g, '\\$&')}%`;
 
-/** Omset dibaca dari tagihan lunas (per paid_at WIB); catatan manual dari finance_entries. */
+/** Omset dibaca dari pembayaran tagihan (per waktu diterima, WIB); catatan manual dari finance_entries. */
 @Injectable()
 export class FinanceRepository {
   constructor(
@@ -38,14 +42,30 @@ export class FinanceRepository {
     return Boolean(result.affected);
   }
 
-  paidInvoices(range: MonthRange, search?: string) {
+  /**
+   * Uang masuk dari tagihan dalam rentang waktu, per tahap: pembayaran tunggal, Pembayaran
+   * Awal, atau Pembayaran Akhir, masing-masing pada waktu diterimanya.
+   */
+  async payments(range: { startAt: Date; endAt: Date }, search?: string) {
     const query = this.invoices
       .createQueryBuilder('invoice')
       .innerJoinAndSelect('invoice.order', 'order')
       .innerJoinAndSelect('order.service', 'service')
       .innerJoinAndSelect('order.user', 'user')
-      .where('invoice.status = :paid', { paid: InvoiceStatus.Paid })
-      .andWhere('invoice.paidAt >= :start AND invoice.paidAt < :end', {
+      .where(
+        new Brackets((qb) =>
+          qb
+            .where(
+              'invoice.status = :paid AND invoice.paidAt >= :start AND invoice.paidAt < :end',
+            )
+            .orWhere(
+              'invoice.status IN (:...started) AND invoice.initialPaidAt >= :start AND invoice.initialPaidAt < :end',
+            ),
+        ),
+      )
+      .setParameters({
+        paid: InvoiceStatus.Paid,
+        started: WORK_STARTED,
         start: range.startAt,
         end: range.endAt,
       });
@@ -55,7 +75,20 @@ export class FinanceRepository {
         { search: likePattern(search) },
       );
     }
-    return query.getMany();
+    const invoices = await query.getMany();
+    return invoices.flatMap((invoice) => {
+      const parts = receivedParts(invoice);
+      return parts
+        .map((part, index) => ({
+          invoice,
+          stage: part.stage,
+          amount: part.amount,
+          // potongan gateway dicatat di pembayaran terakhir
+          fee: index === parts.length - 1 ? invoice.gatewayFee : 0,
+          at: part.at,
+        }))
+        .filter((part) => part.at >= range.startAt && part.at < range.endAt);
+    });
   }
 
   entriesInMonth(range: MonthRange, type?: FinanceEntryType, search?: string) {
@@ -76,31 +109,12 @@ export class FinanceRepository {
   }
 
   async revenueTotal(range: MonthRange) {
-    const row = await this.invoices
-      .createQueryBuilder('invoice')
-      .select('COALESCE(SUM(invoice.amount), 0)', 'amount')
-      .addSelect('COALESCE(SUM(invoice.gatewayFee), 0)', 'fee')
-      .addSelect(
-        'SUM(CASE WHEN invoice.gatewayFee > 0 THEN 1 ELSE 0 END)',
-        'feeCount',
-      )
-      .addSelect('COUNT(*)', 'count')
-      .where('invoice.status = :paid', { paid: InvoiceStatus.Paid })
-      .andWhere('invoice.paidAt >= :start AND invoice.paidAt < :end', {
-        start: range.startAt,
-        end: range.endAt,
-      })
-      .getRawOne<{
-        amount: string;
-        fee: string;
-        feeCount: string | null;
-        count: string;
-      }>();
+    const parts = await this.payments(range);
     return {
-      amount: Number(row?.amount ?? 0),
-      fee: Number(row?.fee ?? 0),
-      feeCount: Number(row?.feeCount ?? 0),
-      count: Number(row?.count ?? 0),
+      amount: parts.reduce((sum, part) => sum + part.amount, 0),
+      fee: parts.reduce((sum, part) => sum + part.fee, 0),
+      feeCount: parts.filter((part) => part.fee > 0).length,
+      count: parts.length,
     };
   }
 
@@ -134,27 +148,18 @@ export class FinanceRepository {
 
   /** Omset dan potongan gateway per bulan WIB (YYYY-MM) sejak awal rentang. */
   async monthlyRevenue(range: { startAt: Date; endAt: Date }) {
-    const rows = await this.invoices
-      .createQueryBuilder('invoice')
-      .select(
-        "DATE_FORMAT(DATE_ADD(invoice.paidAt, INTERVAL 7 HOUR), '%Y-%m')",
-        'month',
-      )
-      .addSelect('SUM(invoice.amount)', 'amount')
-      .addSelect('SUM(invoice.gatewayFee)', 'fee')
-      .where('invoice.status = :paid', { paid: InvoiceStatus.Paid })
-      .andWhere('invoice.paidAt >= :start AND invoice.paidAt < :end', {
-        start: range.startAt,
-        end: range.endAt,
-      })
-      .groupBy('month')
-      .getRawMany<{ month: string; amount: string; fee: string }>();
-    return new Map(
-      rows.map((row) => [
-        row.month,
-        { amount: Number(row.amount), fee: Number(row.fee) },
-      ]),
-    );
+    const totals = new Map<string, { amount: number; fee: number }>();
+    for (const part of await this.payments(range)) {
+      const month = new Date(part.at.getTime() + WIB_OFFSET_MS)
+        .toISOString()
+        .slice(0, 7);
+      const total = totals.get(month) ?? { amount: 0, fee: 0 };
+      totals.set(month, {
+        amount: total.amount + part.amount,
+        fee: total.fee + part.fee,
+      });
+    }
+    return totals;
   }
 
   /** Catatan manual per bulan dan jenis. */

@@ -9,10 +9,12 @@ import {
 } from 'typeorm';
 import { TimestampedEntity } from '../database/timestamped.entity.js';
 import { Order } from '../orders/order.entity.js';
-import type { PaymentMethod } from '../payments/duitku-fees.js';
 import { InvoiceStatus } from './invoice-status.enum.js';
 
-/** Satu tagihan per pesanan. Lunas lewat payment gateway, atau dikonfirmasi manual oleh admin. */
+/**
+ * Satu tagihan per pesanan, dibayar lewat Midtrans. Layanan selain Tutoring dibayar dua tahap:
+ * Pembayaran Awal 50% sebelum dikerjakan, Pembayaran Akhir untuk membuka file hasil.
+ */
 @Entity('invoices')
 @Index('IDX_invoices_status', ['status'])
 export class Invoice extends TimestampedEntity {
@@ -42,17 +44,39 @@ export class Invoice extends TimestampedEntity {
   @Column({ type: 'varchar', length: 10, default: InvoiceStatus.Unpaid })
   status: InvoiceStatus;
 
+  /** Dibayar dua tahap (Pembayaran Awal dan Pembayaran Akhir). */
+  @Column({ type: 'boolean', default: false })
+  installment: boolean;
+
+  /** Nominal Pembayaran Awal yang sudah diterima; 0 selama belum dibayar. */
+  @Column({
+    name: 'initial_amount',
+    type: 'int',
+    unsigned: true,
+    default: 0,
+  })
+  initialAmount: number;
+
+  @Column({
+    name: 'initial_paid_at',
+    type: 'datetime',
+    precision: 6,
+    nullable: true,
+  })
+  initialPaidAt: Date | null;
+
+  /** Waktu lunas penuh (pembayaran tunggal atau Pembayaran Akhir). */
   @Column({ name: 'paid_at', type: 'datetime', precision: 6, nullable: true })
   paidAt: Date | null;
 
-  /** Metode bayar di payment gateway; null berarti dikonfirmasi manual (transfer langsung). */
+  /** Kode metode bayar (mis. bca_va, qris); null selama belum lunas. */
   @Column({
     name: 'payment_method',
     type: 'varchar',
     length: 30,
     nullable: true,
   })
-  paymentMethod: PaymentMethod | null;
+  paymentMethod: string | null;
 
   /** Potongan payment gateway (sudah termasuk PPN). Dana bersih = amount - gatewayFee. */
   @Column({

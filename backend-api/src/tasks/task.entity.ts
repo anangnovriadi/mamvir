@@ -11,7 +11,7 @@ import { TimestampedEntity } from '../database/timestamped.entity.js';
 import { Order } from '../orders/order.entity.js';
 import { TaskStatus } from './task-status.enum.js';
 
-/** Pekerjaan admin (mentor) untuk pesanan yang sudah lunas. */
+/** Pekerjaan admin (mentor) untuk pesanan yang sudah dibayar; tampil ke user sebagai progres. */
 @Entity('tasks')
 @Index('IDX_tasks_order_id', ['orderId'])
 @Index('IDX_tasks_status_due_date', ['status', 'dueDate'])

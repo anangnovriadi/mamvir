@@ -22,28 +22,39 @@ export function SummaryCards() {
     )
   }
 
-  const { unpaid, paid } = data
-  const totalCount = unpaid.count + paid.count
-  const totalAmount = unpaid.amount + paid.amount
+  const { unpaid, partial, paid } = data
+  // tagihan dua tahap yang baru dibayar 50%: sisanya belum, Pembayaran Awal sudah masuk
+  const outstanding = unpaid.amount + partial.amount
+  const received = paid.amount + partial.received
+  const totalCount = unpaid.count + partial.count + paid.count
+  const totalAmount = outstanding + received
   const paidPercent = totalAmount
-    ? Math.round((paid.amount / totalAmount) * 100)
+    ? Math.round((received / totalAmount) * 100)
     : 0
 
   return (
     <div className='grid gap-4 sm:grid-cols-3'>
       <StatCard
         title='Belum Dibayar'
-        value={formatRupiah(unpaid.amount)}
+        value={formatRupiah(outstanding)}
         icon={Clock01Icon}
         tone='amber'
-        caption={`${unpaid.count} tagihan menunggu pembayaran`}
+        caption={
+          partial.count
+            ? `${unpaid.count} belum bayar, ${partial.count} menunggu Pembayaran Akhir`
+            : `${unpaid.count} tagihan menunggu pembayaran`
+        }
       />
       <StatCard
-        title='Sudah Lunas'
-        value={formatRupiah(paid.amount)}
+        title='Sudah Diterima'
+        value={formatRupiah(received)}
         icon={CheckmarkCircle02Icon}
         tone='emerald'
-        caption={`${paid.count} tagihan lunas`}
+        caption={
+          partial.count
+            ? `${paid.count} lunas, ${partial.count} Pembayaran Awal`
+            : `${paid.count} tagihan lunas`
+        }
       />
       <StatCard
         title='Total Tagihan'

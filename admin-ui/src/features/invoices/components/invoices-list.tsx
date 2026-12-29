@@ -9,8 +9,6 @@ import {
 } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { id as localeId } from 'date-fns/locale'
-import { toast } from 'sonner'
-import { getApiErrorMessage } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
@@ -31,14 +29,12 @@ import {
 } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
-import { ConfirmDialog } from '@/components/confirm-dialog'
 import { PaginationBar } from '@/components/pagination-bar'
 import { formatRupiah } from '@/features/orders/data/labels'
 import {
   type Invoice,
   type InvoiceStatus,
   useInvoices,
-  useUpdateInvoice,
 } from '../data/invoices-api'
 import { INVOICE_STATUSES, INVOICE_STATUS_LABELS } from '../data/labels'
 import { AmountDialog } from './amount-dialog'
@@ -49,6 +45,21 @@ export type InvoicesListState = {
   pageSize: number
   search: string
   status?: InvoiceStatus
+}
+
+const day = (value: string) =>
+  format(new Date(value), 'd MMM yyyy', { locale: localeId })
+
+/** Keterangan singkat di bawah nama: kapan lunas, atau tahap pembayaran yang berjalan. */
+function invoiceNote(invoice: Invoice) {
+  const { installment, initialAmount, initialPaidAt } = invoice.payment
+  if (invoice.status === 'paid' && invoice.paidAt) {
+    return `Lunas ${day(invoice.paidAt)}${invoice.paymentMethodLabel ? ` via ${invoice.paymentMethodLabel}` : ''}`
+  }
+  if (invoice.status === 'partial' && initialPaidAt) {
+    return `Awal ${formatRupiah(initialAmount)} diterima ${day(initialPaidAt)}${invoice.order.deliveredAt ? ', menunggu Pembayaran Akhir' : ', hasil belum dikirim'}`
+  }
+  return `${installment ? 'Dua tahap, ' : ''}dibuat ${day(invoice.createdAt)}`
 }
 
 type Props = InvoicesListState & {
@@ -63,12 +74,7 @@ export function InvoicesList({
   onChange,
 }: Props) {
   const [keyword, setKeyword] = useState(search)
-  const [confirming, setConfirming] = useState<{
-    invoice: Invoice
-    status: 'paid' | 'unpaid'
-  } | null>(null)
   const [editing, setEditing] = useState<Invoice | null>(null)
-  const update = useUpdateInvoice()
 
   // cari setelah berhenti mengetik, dan kembali ke halaman pertama
   useEffect(() => {
@@ -87,22 +93,6 @@ export function InvoicesList({
   const invoices = data?.data ?? []
   const total = data?.meta.total ?? 0
   const filtered = Boolean(search || status)
-
-  async function changeStatus() {
-    if (!confirming) return
-    const { invoice, status: next } = confirming
-    try {
-      await update.mutateAsync({ id: invoice.id, status: next })
-      toast.success(
-        next === 'paid'
-          ? `${invoice.code} ditandai lunas.`
-          : `${invoice.code} ditandai belum bayar.`
-      )
-      setConfirming(null)
-    } catch (error) {
-      toast.error(getApiErrorMessage(error, 'Gagal mengubah status tagihan.'))
-    }
-  }
 
   return (
     <div className='overflow-hidden rounded-sm border bg-card'>
@@ -229,9 +219,7 @@ export function InvoicesList({
                 </span>
                 <span className='truncate text-xs text-muted-foreground'>
                   {invoice.code} · {invoice.order.serviceName} ·{' '}
-                  {invoice.status === 'paid' && invoice.paidAt
-                    ? `Lunas ${format(new Date(invoice.paidAt), 'd MMM yyyy', { locale: localeId })}`
-                    : `Dibuat ${format(new Date(invoice.createdAt), 'd MMM yyyy', { locale: localeId })}`}
+                  {invoiceNote(invoice)}
                 </span>
               </span>
               <span
@@ -259,28 +247,12 @@ export function InvoicesList({
                 <DropdownMenuContent align='end' className='w-48'>
                   {invoice.status === 'unpaid' && (
                     <>
-                      <DropdownMenuItem
-                        onClick={() =>
-                          setConfirming({ invoice, status: 'paid' })
-                        }
-                      >
-                        Tandai Lunas
-                      </DropdownMenuItem>
                       <DropdownMenuItem onClick={() => setEditing(invoice)}>
                         Ubah Nominal
                       </DropdownMenuItem>
+                      <DropdownMenuSeparator />
                     </>
                   )}
-                  {invoice.status === 'paid' && (
-                    <DropdownMenuItem
-                      onClick={() =>
-                        setConfirming({ invoice, status: 'unpaid' })
-                      }
-                    >
-                      Tandai Belum Bayar
-                    </DropdownMenuItem>
-                  )}
-                  {invoice.status !== 'void' && <DropdownMenuSeparator />}
                   <DropdownMenuItem asChild>
                     <Link
                       to='/orders/$orderId'
@@ -306,26 +278,6 @@ export function InvoicesList({
         />
       )}
 
-      <ConfirmDialog
-        open={!!confirming}
-        onOpenChange={(open) => !open && setConfirming(null)}
-        title={
-          confirming?.status === 'paid' ? 'Tandai Lunas' : 'Tandai Belum Bayar'
-        }
-        desc={
-          confirming
-            ? confirming.status === 'paid'
-              ? `Pastikan pembayaran ${formatRupiah(confirming.invoice.amount)} dari ${confirming.invoice.customer.name} sudah diterima.`
-              : `Status ${confirming.invoice.code} akan kembali menjadi belum bayar.`
-            : ''
-        }
-        confirmText={
-          confirming?.status === 'paid' ? 'Tandai Lunas' : 'Ya, Ubah'
-        }
-        isLoading={update.isPending}
-        handleConfirm={changeStatus}
-        className='sm:max-w-sm'
-      />
       {editing && (
         <AmountDialog
           key={editing.id}

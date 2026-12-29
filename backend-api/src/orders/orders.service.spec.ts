@@ -54,6 +54,7 @@ describe('OrdersService', () => {
   const repo = {
     findOne: vi.fn(),
     create: vi.fn(),
+    findUnpaid: vi.fn().mockResolvedValue([]),
     findPage: vi.fn(),
     updateStatus: vi.fn(),
     listMessages: vi.fn(),
@@ -74,7 +75,7 @@ describe('OrdersService', () => {
     ordersService = moduleRef.get(OrdersService);
   });
 
-  it('mahasiswa hanya melihat pesanannya sendiri, admin melihat semua', async () => {
+  it('user hanya melihat pesanannya sendiri, admin melihat semua', async () => {
     repo.findPage.mockResolvedValue([[], 0]);
     await ordersService.list(student, { page: 1, limit: 10 });
     expect(repo.findPage).toHaveBeenLastCalledWith(
@@ -116,6 +117,8 @@ describe('OrdersService', () => {
       notes: 'Topik stres',
       // tagihan awal memakai harga mulai layanan
       amount: 100000,
+      // Tutoring dibayar sekaligus, bukan dua tahap
+      installment: false,
     });
     expect(result).toMatchObject({
       code: 'MV-ABC234',
@@ -140,6 +143,28 @@ describe('OrdersService', () => {
         title: 'Status pesanan: Berjalan',
       }),
     );
+  });
+
+  it('tidak bisa memesan layanan yang sama selama tagihannya belum dibayar', async () => {
+    services.findOneBy.mockResolvedValue(service);
+    repo.findUnpaid.mockResolvedValueOnce([{ id: 'o-0', code: 'MV-OLD123' }]);
+    await expect(
+      ordersService.create(student, { serviceId: 6 }),
+    ).rejects.toThrow('MV-OLD123');
+    expect(repo.findUnpaid).toHaveBeenCalledWith('u-1', 6);
+    expect(repo.create).not.toHaveBeenCalled();
+  });
+
+  it('diskusi terkunci selama tagihan belum lunas', async () => {
+    repo.findOne.mockResolvedValue(
+      Object.assign(order(OrderStatus.Pending), {
+        invoice: { status: 'unpaid' },
+      }),
+    );
+    await expect(
+      ordersService.addMessage(student, 'o-1', { body: 'Halo' }),
+    ).rejects.toThrow('setelah tagihan');
+    expect(repo.addMessage).not.toHaveBeenCalled();
   });
 
   it('diskusi ditutup untuk pesanan yang dibatalkan', async () => {

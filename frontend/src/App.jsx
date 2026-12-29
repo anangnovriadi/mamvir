@@ -9,7 +9,6 @@ import mentorArt from './assets/koboyo/whiteboard-diagram.svg'
 import mentorPeep from './assets/peeps/peep-63.svg'
 import studentPeep from './assets/peeps/peep-46.svg'
 import graduateArt from './assets/koboyo/person-graduating.svg'
-import soonArt from './assets/koboyo/hourglass.svg'
 import consultArt from './assets/koboyo/student-raising-hand.svg'
 import {
   navLinks,
@@ -20,6 +19,7 @@ import {
   socials,
   whatsapp,
   authLinks,
+  orderLink,
 } from './data/content'
 import './App.css'
 
@@ -420,38 +420,7 @@ function ConsultModal({ onClose }) {
   )
 }
 
-// Fitur yang belum dibuka (pemesanan layanan): tampilkan info segera hadir
-function SoonModal({ children, onClose }) {
-  useModal(onClose)
-
-  return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div
-        className="modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="soon-title"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button type="button" className="icon-btn modal-close" aria-label="Tutup" onClick={onClose}>
-          <Icon name="close" size={20} />
-        </button>
-        <div className="modal-art" aria-hidden="true">
-          <img src={soonArt} alt="" />
-        </div>
-        <h3 id="soon-title">Segera Hadir</h3>
-        <p>{children}</p>
-        <button type="button" className="btn btn-primary" onClick={onClose} autoFocus>
-          Mengerti
-        </button>
-      </div>
-    </div>
-  )
-}
-
 function Programs() {
-  const [selected, setSelected] = useState(null)
-
   return (
     <section id="layanan" className="section programs">
       <div className="container">
@@ -486,13 +455,12 @@ function Programs() {
                   <span className="price-num">{p.price.replace(/^Rp\s?/, '')}</span>
                   <span className="price-per">{p.unit}</span>
                 </p>
-                <button
-                  type="button"
+                <a
+                  href={orderLink(p.category)}
                   className={`btn ${p.popular ? 'btn-primary' : 'btn-soft'}`}
-                  onClick={() => setSelected(p.title)}
                 >
                   Pilih Layanan
-                </button>
+                </a>
               </div>
               <div className="program-features">
                 <p className="features-label">Yang termasuk</p>
@@ -514,12 +482,6 @@ function Programs() {
           ))}
         </div>
       </div>
-      {selected && (
-        <SoonModal onClose={() => setSelected(null)}>
-          Pemesanan layanan <strong>{selected}</strong> sedang kami siapkan. Nantikan informasi
-          selengkapnya dalam waktu dekat.
-        </SoonModal>
-      )}
     </section>
   )
 }

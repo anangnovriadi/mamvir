@@ -40,19 +40,19 @@ describe('Auth dan Users (e2e)', () => {
 
     const registered = await request(server)
       .post('/api/auth/register')
-      .send({ name: 'E2E', email, password: 'rahasia123' })
+      .send({ name: 'E2E', email, password: 'Senja#Biru27' })
       .expect(201);
     expect(registered.body.user).toMatchObject({ email, role: 'user' });
     expect(registered.body.expiresIn).toBe(12 * 60 * 60);
 
     await request(server)
       .post('/api/auth/register')
-      .send({ name: 'E2E', email, password: 'rahasia123' })
+      .send({ name: 'E2E', email, password: 'Senja#Biru27' })
       .expect(409);
 
     const login = await request(server)
       .post('/api/auth/login')
-      .send({ email: email.toUpperCase(), password: 'rahasia123' })
+      .send({ email: email.toUpperCase(), password: 'Senja#Biru27' })
       .expect(200);
 
     const token = login.body.accessToken as string;
@@ -91,7 +91,7 @@ describe('Auth dan Users (e2e)', () => {
       .send({
         name: 'X',
         email: `x-${email}`,
-        password: 'rahasia123',
+        password: 'Senja#Biru27',
         role: 'admin',
       })
       .expect(400);

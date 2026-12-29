@@ -86,7 +86,8 @@ export function OtpForm({ className, ...props }: OtpFormProps) {
         />
         <Button
           className='mt-1 h-10 auth-primary'
-          disabled={otp.length < 6 || isLoading}
+          disabled={otp.length < 6}
+          loading={isLoading}
         >
           Verifikasi
         </Button>

@@ -1,10 +1,12 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { usesInstallment, WORK_STARTED } from '../invoices/invoice-payments.js';
 import { NotificationType } from '../notifications/notification-type.enum.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { RoleName } from '../roles/role-name.enum.js';
@@ -34,7 +36,7 @@ const STATUS_MESSAGE: Record<OrderStatus, (service: string) => string> = {
   [OrderStatus.InProgress]: (service) =>
     `${service} mulai dikerjakan bersama mentor.`,
   [OrderStatus.Completed]: (service) =>
-    `${service} sudah selesai. Terima kasih!`,
+    `${service} sudah selesai. Terima kasih! Bagikan pengalaman Anda lewat ulasan.`,
   [OrderStatus.Cancelled]: (service) => `${service} dibatalkan.`,
 };
 
@@ -58,17 +60,35 @@ export class OrdersService {
     return order;
   }
 
+  /** Layanan yang sedang menunggu pembayaran, agar form pesan bisa menandainya. */
+  async unpaidServices(user: User) {
+    const rows = await this.orders.findUnpaid(user.id);
+    return rows.map((order) => ({
+      serviceId: order.serviceId,
+      orderId: order.id,
+      code: order.code,
+    }));
+  }
+
   async create(user: User, { serviceId, notes }: CreateOrderDto) {
     const service = await this.services.findOneBy({
       id: serviceId,
       isActive: true,
     });
     if (!service) throw new BadRequestException('Layanan tidak tersedia');
+    // satu layanan tidak bisa dipesan lagi selama pesanan sebelumnya belum dibayar
+    const [unpaid] = await this.orders.findUnpaid(user.id, serviceId);
+    if (unpaid) {
+      throw new ConflictException(
+        `Anda masih punya pesanan ${service.name} (${unpaid.code}) yang belum dibayar. Selesaikan pembayarannya dulu sebelum memesan lagi.`,
+      );
+    }
     const order = await this.orders.create({
       userId: user.id,
       serviceId,
       notes: notes ?? null,
       amount: service.price,
+      installment: usesInstallment(service.category),
     });
     await this.notifications.notifyAdmins({
       type: NotificationType.OrderCreated,
@@ -117,6 +137,19 @@ export class OrdersService {
     return OrderResponseDto.from(order);
   }
 
+  /** Progres pengerjaan: langkah kerja dari menu Tugas, untuk pemilik pesanan dan admin. */
+  async progress(user: User, orderId: string) {
+    await this.findVisible(user, orderId);
+    const tasks = await this.orders.tasksFor(orderId);
+    return tasks.map((task) => ({
+      id: task.id,
+      title: task.title,
+      status: task.status,
+      dueDate: task.dueDate,
+      completedAt: task.completedAt?.toISOString() ?? null,
+    }));
+  }
+
   async listMessages(user: User, orderId: string) {
     await this.findVisible(user, orderId);
     const messages = await this.orders.listMessages(orderId);
@@ -128,6 +161,12 @@ export class OrdersService {
     if (order.status === OrderStatus.Cancelled) {
       throw new BadRequestException(
         'Pesanan sudah dibatalkan, diskusi ditutup',
+      );
+    }
+    // diskusi dibuka setelah tagihan dibayar (penuh atau Pembayaran Awal)
+    if (!order.invoice || !WORK_STARTED.includes(order.invoice.status)) {
+      throw new BadRequestException(
+        'Diskusi dibuka setelah tagihan pesanan ini dibayar',
       );
     }
     const message = await this.orders.addMessage({

@@ -8,14 +8,24 @@ import {
   BubbleChatIcon,
   Calendar03Icon,
   CreditCardIcon,
+  FileDownloadIcon,
+  Invoice01Icon,
   PackageIcon,
   PackageProcessIcon,
+  StarIcon,
 } from '@hugeicons/core-free-icons'
 import { type IconSvgElement } from '@hugeicons/react'
 import { api } from '@/lib/api'
 
 export type NotificationType =
-  'order_created' | 'message' | 'order_status' | 'invoice_paid' | 'schedule'
+  | 'order_created'
+  | 'message'
+  | 'order_status'
+  | 'invoice_paid'
+  | 'schedule'
+  | 'payment_confirmation'
+  | 'review'
+  | 'deliverable'
 
 export type AppNotification = {
   id: string
@@ -41,6 +51,9 @@ export const NOTIFICATION_ICONS: Record<NotificationType, IconSvgElement> = {
   order_status: PackageProcessIcon,
   invoice_paid: CreditCardIcon,
   schedule: Calendar03Icon,
+  payment_confirmation: Invoice01Icon,
+  review: StarIcon,
+  deliverable: FileDownloadIcon,
 }
 
 // notifikasi baru dicek berkala, cukup ringan karena hanya angka

@@ -1,5 +1,10 @@
 import { useState } from 'react'
-import { format, formatDistanceToNow, isToday, isYesterday } from 'date-fns'
+import {
+  format,
+  formatDistanceToNowStrict,
+  isToday,
+  isYesterday,
+} from 'date-fns'
 import { Notification01Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { id as localeId } from 'date-fns/locale'
@@ -75,7 +80,8 @@ export function Notifications() {
           <Button
             variant='outline'
             size='sm'
-            disabled={unreadCount === 0 || markAllRead.isPending}
+            disabled={unreadCount === 0}
+            loading={markAllRead.isPending}
             onClick={() => markAllRead.mutate()}
           >
             Tandai semua sudah dibaca
@@ -209,10 +215,13 @@ export function Notifications() {
                                 }
                               )}
                             >
-                              {formatDistanceToNow(new Date(n.createdAt), {
-                                addSuffix: true,
-                                locale: localeId,
-                              })}
+                              {formatDistanceToNowStrict(
+                                new Date(n.createdAt),
+                                {
+                                  addSuffix: true,
+                                  locale: localeId,
+                                }
+                              )}
                             </span>
                             <span
                               className={cn(

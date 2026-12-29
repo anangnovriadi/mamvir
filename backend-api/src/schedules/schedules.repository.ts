@@ -6,7 +6,7 @@ import { OrderStatus } from '../orders/order-status.enum.js';
 import { Order } from '../orders/order.entity.js';
 import { ServiceCategory } from '../service-items/service-category.enum.js';
 import type { ScheduleRange } from './dto/list-schedules-query.dto.js';
-import { ScheduleStatus } from './schedule.enums.js';
+import { ScheduleMode, ScheduleStatus } from './schedule.enums.js';
 import { Schedule } from './schedule.entity.js';
 
 @Injectable()
@@ -100,6 +100,35 @@ export class SchedulesRepository {
       .getCount();
   }
 
+  /** Pesanan Tutoring user yang masih berjalan tapi belum punya sesi terjadwal. */
+  unscheduledTutoring(userId: string) {
+    return this.orders
+      .createQueryBuilder('order')
+      .innerJoinAndSelect('order.service', 'service')
+      .leftJoinAndSelect('order.invoice', 'invoice')
+      .where('order.userId = :userId', { userId })
+      .andWhere('service.category = :tutoring', {
+        tutoring: ServiceCategory.Tutoring,
+      })
+      .andWhere('order.status NOT IN (:...closed)', {
+        closed: [OrderStatus.Completed, OrderStatus.Cancelled],
+      })
+      .andWhere(
+        'NOT EXISTS (SELECT 1 FROM schedules s WHERE s.order_id = order.id AND s.status = :scheduled)',
+        { scheduled: ScheduleStatus.Scheduled },
+      )
+      .orderBy('order.createdAt', 'DESC')
+      .getMany();
+  }
+
+  /** Semua sesi di pesanan milik satu user, urut waktu. */
+  forUser(userId: string) {
+    return this.baseQuery()
+      .where('order.userId = :userId', { userId })
+      .orderBy('schedule.startsAt', 'ASC')
+      .getMany();
+  }
+
   forOrder(orderId: string) {
     return this.baseQuery()
       .where('schedule.orderId = :orderId', { orderId })
@@ -152,6 +181,19 @@ export class SchedulesRepository {
     return this.orders.findOneBy(
       userId ? { id: orderId, userId } : { id: orderId },
     );
+  }
+
+  /** Sesi online mendatang yang belum punya link (untuk dibuatkan link Meet). */
+  upcomingWithoutLink() {
+    return this.baseQuery()
+      .where('schedule.status = :scheduled', {
+        scheduled: ScheduleStatus.Scheduled,
+      })
+      .andWhere('schedule.mode = :online', { online: ScheduleMode.Online })
+      .andWhere('schedule.location IS NULL')
+      .andWhere('schedule.startsAt > :now', { now: new Date() })
+      .orderBy('schedule.startsAt', 'ASC')
+      .getMany();
   }
 
   async create(
