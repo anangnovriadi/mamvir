@@ -5,11 +5,14 @@ import mamvirLogo3x from './assets/mamvir-logo@3x.png'
 import whatsappLogo from './assets/social/whatsapp.svg'
 import Icon from './components/Icon'
 import { ChartLineUp, GraduationCap, Layers, TargetArrow } from 'pulsoicon-react'
-import mentorArt from './assets/koboyo/whiteboard-diagram.svg'
-import mentorPeep from './assets/peeps/peep-63.svg'
-import studentPeep from './assets/peeps/peep-46.svg'
+import shotHome from './assets/images/dashboard-home.webp'
+import shotJadwal from './assets/images/dashboard-jadwal.webp'
+import shotDetail from './assets/images/dashboard-detail.webp'
+import shotOlah from './assets/images/dashboard-olah.webp'
+import shotLayanan from './assets/images/dashboard-layanan.webp'
 import graduateArt from './assets/koboyo/person-graduating.svg'
 import consultArt from './assets/koboyo/student-raising-hand.svg'
+import aboutDiskusi from './assets/images/about-diskusi.webp'
 import {
   navLinks,
   highlights,
@@ -19,6 +22,7 @@ import {
   socials,
   whatsapp,
   authLinks,
+  aboutValues,
   orderLink,
 } from './data/content'
 import './App.css'
@@ -91,8 +95,8 @@ function Header() {
   // tandai menu aktif sesuai bagian halaman yang sedang dilihat
   const [active, setActive] = useState('')
   useEffect(() => {
-    if (window.location.pathname.replace(/\/$/, '') === '/jadi-mentor') {
-      setActive('/jadi-mentor')
+    if (isAboutPage()) {
+      setActive('/tentang-kami')
       return
     }
     const onScroll = () => {
@@ -225,58 +229,115 @@ function Header() {
   )
 }
 
+// screenshot dashboard user untuk carousel hero
+const heroShots = [
+  {
+    src: shotHome,
+    label: 'Dashboard',
+    desc: 'Pilih layanan skripsi psikologi',
+    alt: 'Dashboard user Mamvir dengan pilihan layanan skripsi psikologi',
+  },
+  {
+    src: shotJadwal,
+    label: 'Jadwal',
+    desc: 'Sesi bimbingan via Google Meet',
+    alt: 'Jadwal sesi bimbingan di dashboard Mamvir, lengkap dengan tombol Gabung Google Meet',
+  },
+  {
+    src: shotDetail,
+    label: 'Diskusi',
+    desc: 'Ngobrol langsung dengan admin',
+    alt: 'Diskusi pesanan dengan Admin Mamvir beserta lampiran file dan jadwal sesi',
+  },
+  {
+    src: shotOlah,
+    label: 'Progres',
+    desc: 'Pantau pengerjaan dan pembayaran',
+    alt: 'Progres pengerjaan olah data dengan Pembayaran Awal dan Pembayaran Akhir',
+  },
+  {
+    src: shotLayanan,
+    label: 'Pesanan',
+    desc: 'Semua pesanan di satu tempat',
+    alt: 'Daftar layanan yang dipesan beserta status pembayaran dan pengerjaan',
+  },
+]
 function HeroVisual() {
-  return (
-    <div className="hero-visual" aria-hidden="true">
-      <div className="meet">
-        <div className="meet-stage">
-          <div className="meet-tile speaking">
-            <img src={mentorPeep} alt="" className="stage-peep" />
-            <span className="audio-bars">
-              <i />
-              <i />
-              <i />
-            </span>
-            <span className="meet-name">Rina, M.Psi · Mentor</span>
-          </div>
-          <div className="meet-self">
-            <img src={studentPeep} alt="" />
-            <span className="meet-name">Anda</span>
-          </div>
-        </div>
+  const trackRef = useRef(null)
+  const [active, setActive] = useState(0)
+  const [paused, setPaused] = useState(false)
 
-        <div className="meet-bar">
-          <span className="meet-info">
-            24.15 <i /> Sesi Revisi
-          </span>
-          <div className="meet-controls">
-            <span className="ctrl">
-              <Icon name="mic" size={18} />
-            </span>
-            <span className="ctrl">
-              <Icon name="video" size={18} />
-            </span>
-            <span className="ctrl hide-sm">
-              <Icon name="caption" size={18} />
-            </span>
-            <span className="ctrl hide-sm">
-              <Icon name="smile" size={18} />
-            </span>
-            <span className="ctrl">
-              <Icon name="share" size={18} />
-            </span>
-            <span className="ctrl">
-              <Icon name="more" size={18} />
-            </span>
-            <span className="ctrl end">
-              <Icon name="callEnd" size={18} />
-            </span>
-          </div>
-          <div className="meet-side">
-            <Icon name="info" size={18} />
-            <Icon name="people" size={18} />
-            <Icon name="chat" size={18} />
-          </div>
+  const goTo = useCallback((index) => {
+    const track = trackRef.current
+    if (!track) return
+    track.scrollTo({ left: index * track.clientWidth, behavior: 'smooth' })
+  }, [])
+
+  // slide aktif mengikuti posisi geser (swipe, trackpad, atau titik navigasi)
+  const onScroll = () => {
+    const track = trackRef.current
+    if (track) setActive(Math.round(track.scrollLeft / track.clientWidth))
+  }
+
+  // berganti otomatis saat titik aktif terisi penuh (lihat .hero-dot-fill)
+  const next = () => goTo((active + 1) % heroShots.length)
+
+  return (
+    <div
+      className={paused ? 'hero-visual paused' : 'hero-visual'}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onTouchStart={() => setPaused(true)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
+      <div className="hero-shots">
+        <div
+          ref={trackRef}
+          className="hero-track"
+          onScroll={onScroll}
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Tampilan dashboard Mamvir"
+        >
+          {heroShots.map((shot, index) => (
+            <img
+              key={shot.label}
+              src={shot.src}
+              alt={shot.alt}
+              width="1600"
+              height="1079"
+              loading={index === 0 ? 'eager' : 'lazy'}
+              fetchPriority={index === 0 ? 'high' : undefined}
+              aria-hidden={index !== active}
+            />
+          ))}
+        </div>
+        {/* label slide di atas gambar, hanya tampil di mobile */}
+        <span className="hero-shot-tag" aria-hidden="true">
+          {heroShots[active].label}
+        </span>
+      </div>
+      <div className="hero-dots">
+        <p className="hero-dots-label" aria-live="polite">
+          <strong>{heroShots[active].label}</strong>
+          <span className="hero-dots-desc">{heroShots[active].desc}</span>
+        </p>
+        <div className="hero-dots-list">
+          {heroShots.map((shot, index) => (
+            <button
+              key={shot.label}
+              type="button"
+              className={index === active ? 'active' : undefined}
+              aria-label={shot.label}
+              aria-current={index === active ? 'true' : undefined}
+              onClick={() => goTo(index)}
+            >
+              {index === active && (
+                <span className="hero-dot-fill" onAnimationEnd={next} />
+              )}
+            </button>
+          ))}
         </div>
       </div>
     </div>
@@ -576,7 +637,7 @@ function Cta() {
               <a href={authLinks.register} className="btn btn-light btn-lg">
                 Daftar Sekarang <Icon name="arrow" size={18} />
               </a>
-              <a href="#layanan" className="btn btn-ghost-light btn-lg">
+              <a href="/#layanan" className="btn btn-ghost-light btn-lg">
                 Lihat Layanan
               </a>
             </div>
@@ -667,11 +728,21 @@ function waLink(message) {
 }
 
 // tombol WhatsApp mengambang: klik membuka kotak sapaan dulu, WhatsApp baru dibuka dari tombol di dalamnya
+const OPEN_WA_CHAT = 'mamvir:open-wa-chat'
+const openWaChat = () => window.dispatchEvent(new Event(OPEN_WA_CHAT))
+
 function WhatsAppButton() {
   const [open, setOpen] = useState(false)
   const [typing, setTyping] = useState(true)
   const ref = useRef(null)
   const { title, text, button } = whatsapp.greeting
+
+  // tombol lain di halaman (mis. CTA Tentang Kami) membuka kotak sapaan ini
+  useEffect(() => {
+    const show = () => setOpen(true)
+    window.addEventListener(OPEN_WA_CHAT, show)
+    return () => window.removeEventListener(OPEN_WA_CHAT, show)
+  }, [])
 
   // tampilkan "sedang mengetik" sebentar sebelum pesan sapaan muncul
   useEffect(() => {
@@ -757,43 +828,90 @@ function WhatsAppButton() {
   )
 }
 
-// Halaman "Jadi Mentor" (sementara coming soon)
-function MentorComingSoon() {
+const isAboutPage = () => window.location.pathname.replace(/\/$/, '') === '/tentang-kami'
+
+function About() {
   useEffect(() => {
-    document.title = 'Jadi Mentor - Segera Hadir | Mamvir'
+    document.title = 'Tentang Kami | Mamvir'
   }, [])
 
   return (
-    <section className="soon">
-      <div className="container soon-inner">
-        <div className="soon-art" aria-hidden="true">
-          <img src={mentorArt} alt="" />
+    <>
+      <section className="about-hero">
+        <div className="container about-hero-grid">
+          <div>
+            <p className="about-eyebrow">Tentang Mamvir</p>
+            <h1>
+              Teman Skripsi untuk <span className="gradient-text">Pejuang Psikologi</span>
+            </h1>
+            <p className="lead">
+              Mamvir mendampingi skripsi psikologi Anda, dari mencari judul, menyusun alat ukur,
+              sampai mengolah data dan bersiap sidang. Semua dengan arahan yang jelas, bahasa yang
+              mudah dipahami, dan tim yang paham riset psikologi.
+            </p>
+          </div>
+          <div className="about-hero-media">
+            <img
+              src={aboutDiskusi}
+              alt="Tiga orang berdiskusi dengan laptop di meja kerja"
+              className="about-photo-main"
+              width="1400"
+              height="1050"
+              fetchPriority="high"
+            />
+          </div>
         </div>
-        <h1>
-          Jadi <span className="gradient-text">Mentor</span> di Mamvir
-        </h1>
-        <p>
-          Kami sedang menyiapkan program untuk Anda yang ingin berbagi ilmu dan membimbing mahasiswa
-          psikologi menyelesaikan skripsinya. Nantikan informasi selengkapnya.
-        </p>
-        <a href="/" className="btn btn-primary btn-lg soon-btn">
-          Kembali ke Beranda
-        </a>
-      </div>
-    </section>
+      </section>
+
+      <section className="section about-values">
+        <div className="container">
+          <div className="value-grid">
+            {aboutValues.map((value) => (
+              <div key={value.title} className="value-card">
+                <span className="path-icon">
+                  <Icon name={value.icon} size={22} />
+                </span>
+                <h3>{value.title}</h3>
+                <p>{value.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="about-cta">
+        <div className="container">
+          <div className="about-cta-card reveal">
+            <h2>Mulai Bersama Mamvir</h2>
+            <p>
+              Ceritakan kendala skripsi Anda, mulai dari judul, alat ukur, sampai olah data. Tim
+              kami siap membantu menentukan langkah berikutnya, agar skripsi Anda kembali berjalan
+              dan selesai tepat waktu.
+            </p>
+            <div className="about-cta-actions">
+              <a href={authLinks.register} className="btn btn-primary btn-lg">
+                Daftar Sekarang <Icon name="arrow" size={18} />
+              </a>
+              <button type="button" className="btn btn-outline btn-lg" onClick={openWaChat}>
+                <Icon name="chat" size={20} /> Tanya via WhatsApp
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
   )
 }
 
 export default function App() {
   useReveal()
-  const isMentorPage = window.location.pathname.replace(/\/$/, '') === '/jadi-mentor'
 
   return (
     <>
       <Header />
       <main>
-        {isMentorPage ? (
-          <MentorComingSoon />
+        {isAboutPage() ? (
+          <About />
         ) : (
           <>
             <Hero />

@@ -8,6 +8,7 @@ import {
   BubbleChatIcon,
   Calendar03Icon,
   CreditCardIcon,
+  FileClockIcon,
   FileDownloadIcon,
   Invoice01Icon,
   PackageIcon,
@@ -26,6 +27,7 @@ export type NotificationType =
   | 'payment_confirmation'
   | 'review'
   | 'deliverable'
+  | 'files_expiring'
 
 export type AppNotification = {
   id: string
@@ -54,6 +56,7 @@ export const NOTIFICATION_ICONS: Record<NotificationType, IconSvgElement> = {
   payment_confirmation: Invoice01Icon,
   review: StarIcon,
   deliverable: FileDownloadIcon,
+  files_expiring: FileClockIcon,
 }
 
 // notifikasi baru dicek berkala, cukup ringan karena hanya angka

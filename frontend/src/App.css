@@ -562,211 +562,166 @@
   color: var(--fg-subtle);
 }
 
-/* Hero visual — gaya Google Meet */
+/* Hero visual: screenshot dashboard (Jadwal Saya) dalam jendela macOS */
 
 .hero-visual {
   position: relative;
   padding: 0;
 }
 
-.meet {
+.hero-shots {
   position: relative;
-  padding: 12px 12px 0;
   border-radius: var(--radius);
-  background: #fff;
-  border: 1px solid var(--border);
+  overflow: hidden;
   box-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.08),
     0 30px 60px -28px rgba(76, 29, 149, 0.35),
     0 2px 6px rgba(15, 23, 42, 0.04);
-  overflow: hidden;
 }
 
-.meet-stage {
-  position: relative;
+.hero-shot-tag {
+  display: none;
 }
 
-.meet-tile {
-  position: relative;
-  height: 360px;
-  border-radius: var(--radius);
-  background:
-    radial-gradient(60% 70% at 50% 100%, #e9dcff, transparent 70%),
-    linear-gradient(180deg, #f8f5ff, #efe7ff);
-  overflow: hidden;
+/* geser per slide: swipe di HP, trackpad di laptop */
+.hero-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
 }
 
-/* bingkai tipis saat mentor bicara, seperti Meet */
-.meet-tile.speaking::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border: 2px solid var(--brand);
-  border-radius: var(--radius);
-  animation: speak 2.4s ease-in-out infinite;
-  pointer-events: none;
+.hero-track::-webkit-scrollbar {
+  display: none;
 }
 
-@keyframes speak {
-  50% {
-    opacity: 0.35;
-  }
+.hero-track img {
+  flex: 0 0 100%;
+  width: 100%;
+  height: auto;
+  scroll-snap-align: start;
+  display: block;
 }
 
-.stage-peep {
-  position: absolute;
-  left: 50%;
-  bottom: -70px;
-  height: 400px;
-  width: auto;
-  transform: translateX(-50%);
-}
-
-.audio-bars {
-  position: absolute;
-  top: 12px;
-  right: 12px;
+/* label slide di kiri, titik di kanan; titik aktif terisi selama slide tampil */
+.hero-dots {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 2px;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--brand);
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 18px;
+  padding: 0 2px;
 }
 
-.audio-bars i {
-  width: 3px;
-  height: 6px;
-  border-radius: 2px;
-  background: #fff;
-  animation: bar 1s ease-in-out infinite;
-}
-
-.audio-bars i:nth-child(2) {
-  animation-delay: 0.2s;
-}
-
-.audio-bars i:nth-child(3) {
-  animation-delay: 0.4s;
-}
-
-@keyframes bar {
-  50% {
-    height: 12px;
-  }
-}
-
-.meet-name {
-  position: absolute;
-  left: 12px;
-  bottom: 10px;
-  color: #fff;
-  font-size: 13px;
-  font-weight: 500;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
-}
-
-.meet-tile .meet-name {
-  padding: 3px 8px;
-  border-radius: var(--radius);
-  background: rgba(15, 23, 42, 0.6);
-  text-shadow: none;
-}
-
-.meet-self {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  width: 156px;
-  height: 110px;
-  border-radius: var(--radius);
-  background: linear-gradient(180deg, #ffffff, #f3ecff);
-  border: 2px solid #fff;
-  box-shadow: 0 8px 20px -8px rgba(15, 23, 42, 0.35);
-  overflow: hidden;
-}
-
-.meet-self img {
-  position: absolute;
-  left: 50%;
-  bottom: -8px;
-  height: 116px;
-  width: auto;
-  transform: translateX(-50%);
-}
-
-.meet-self .meet-name {
-  left: 8px;
-  bottom: 6px;
-  padding: 1px 6px;
-  border-radius: var(--radius);
-  background: rgba(15, 23, 42, 0.6);
-  font-size: 11px;
-  text-shadow: none;
-}
-
-.meet-bar {
+.hero-dots-label {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 4px;
+  gap: 2px;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.hero-dots-label strong {
+  font-size: 15px;
+  font-weight: 600;
   color: var(--fg);
 }
 
-.meet-info {
+.hero-dots-desc {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  color: var(--fg-muted);
+}
+
+.hero-dots-list {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
-  white-space: nowrap;
 }
 
-.meet-info i {
-  width: 1px;
-  height: 14px;
-  background: var(--border);
-}
-
-.meet-controls {
-  display: flex;
-  gap: 8px;
-}
-
-.ctrl {
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: #f4f1fa;
-  color: var(--fg-subtle);
-}
-
-.ctrl:hover {
-  background: #ece6f7;
-}
-
-.ctrl.end {
-  width: 52px;
+.hero-dots button {
+  position: relative;
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border: 0;
   border-radius: 999px;
-  background: #ef4444;
-  color: #fff;
+  background: color-mix(in srgb, var(--fg-muted) 22%, transparent);
+  cursor: pointer;
+  transition:
+    width 0.35s ease,
+    background 0.2s ease;
 }
 
-.ctrl.end:hover {
-  background: #dc2626;
+/* area klik lebih besar dari titiknya */
+.hero-dots button::after {
+  content: '';
+  position: absolute;
+  inset: -9px -4px;
 }
 
-.meet-side {
-  display: flex;
-  justify-content: flex-end;
-  gap: 14px;
-  padding-right: 6px;
-  color: var(--fg-muted);
+.hero-dots button:hover {
+  background: color-mix(in srgb, var(--fg-muted) 45%, transparent);
+}
+
+.hero-dots button.active {
+  width: 22px;
+  background: color-mix(in srgb, var(--brand) 16%, transparent);
+}
+
+.hero-dot-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--brand);
+  animation: hero-progress 5s linear forwards;
+}
+
+.hero-visual.paused .hero-dot-fill {
+  animation-play-state: paused;
+}
+
+/* mobile: nama slide jadi label di atas gambar, titik navigasi di tengah */
+@media (max-width: 640px) {
+  .hero-shot-tag {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    display: inline-flex;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(15, 23, 42, 0.7);
+    backdrop-filter: blur(6px);
+    font-size: 11px;
+    font-weight: 600;
+    color: #fff;
+    pointer-events: none;
+  }
+
+  .hero-dots {
+    justify-content: center;
+    margin-top: 16px;
+  }
+
+  .hero-dots-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@keyframes hero-progress {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
 }
 
 /* efek muncul saat discroll */
@@ -784,8 +739,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .audio-bars i,
-  .meet-tile.speaking::after,
+  .hero-dot-fill {
+    animation: none;
+    width: 100%;
+  }
+
   .ready .btn-shake,
   .nav-mobile,
   .nav-backdrop,
@@ -1349,63 +1307,6 @@
   width: auto;
 }
 
-/* ---------- Halaman coming soon ---------- */
-
-.soon {
-  position: relative;
-  display: flex;
-  align-items: center;
-  /* isi berada di tengah layar, navbar transparan di atas latar putih */
-  min-height: calc(100vh - 1px);
-  margin-top: -65px;
-  /* jarak atas (di bawah navbar) dan bawah dibuat sama agar isi benar-benar di tengah */
-  padding: calc(65px + 56px) 0 56px;
-  background: #fff;
-}
-
-.soon-inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  max-width: 560px;
-  text-align: center;
-}
-
-.soon-art {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 240px;
-  height: 160px;
-  margin-bottom: 36px;
-  border-radius: var(--radius);
-  background: var(--brand-soft);
-}
-
-.soon-art img {
-  width: 150px;
-  height: auto;
-}
-
-.soon h1 {
-  font-size: 44px;
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.8px;
-}
-
-.soon p {
-  max-width: 480px;
-  margin-top: 16px;
-  font-size: 17px;
-  line-height: 1.6;
-  color: var(--fg-subtle);
-}
-
-.soon-btn {
-  margin-top: 32px;
-}
-
 /* ---------- Modal layanan segera hadir ---------- */
 
 .modal-backdrop {
@@ -1767,33 +1668,15 @@
   color: #b388ff;
 }
 
-[data-theme='dark'] .meet,
+[data-theme='dark'] .hero-shots {
+  box-shadow:
+    0 0 0 1px #2a2533,
+    0 30px 60px -30px rgba(145, 71, 255, 0.3);
+}
+
 [data-theme='dark'] .highlights {
   background: #111014;
   box-shadow: 0 30px 60px -30px rgba(145, 71, 255, 0.3);
-}
-
-[data-theme='dark'] .meet-tile {
-  background:
-    radial-gradient(60% 70% at 50% 100%, #3a2463, transparent 70%),
-    linear-gradient(180deg, #1a1524, #221833);
-}
-
-[data-theme='dark'] .meet-self {
-  background: linear-gradient(180deg, #221b2e, #2c2040);
-  border-color: #2a2533;
-}
-
-[data-theme='dark'] .ctrl {
-  background: #1f1c26;
-}
-
-[data-theme='dark'] .ctrl:hover {
-  background: #2a2633;
-}
-
-[data-theme='dark'] .ctrl.end {
-  background: #ef4444;
 }
 
 [data-theme='dark'] .path-card {
@@ -1802,7 +1685,6 @@
 
 /* ilustrasi garis hitam dibalik jadi putih */
 [data-theme='dark'] .path-art,
-[data-theme='dark'] .soon-art img,
 [data-theme='dark'] .modal-art img {
   filter: invert(1);
 }
@@ -1857,10 +1739,6 @@
 [data-theme='dark'] .btn-soft:hover {
   background: var(--brand);
   color: #fff;
-}
-
-[data-theme='dark'] .soon {
-  background: #000;
 }
 
 [data-theme='dark'] .wa-chat {
@@ -2401,49 +2279,6 @@
     gap: 32px;
   }
 
-  .meet {
-    padding: 8px 8px 0;
-  }
-
-  .meet-tile {
-    height: 220px;
-  }
-
-  .stage-peep {
-    height: 240px;
-  }
-
-  .meet-self {
-    width: 92px;
-    height: 70px;
-  }
-
-  .meet-self img {
-    left: 60%;
-    height: 74px;
-  }
-
-  .meet-bar {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    padding: 10px 0;
-  }
-
-  .meet-info,
-  .meet-side,
-  .hide-sm {
-    display: none;
-  }
-
-  .ctrl {
-    width: 36px;
-    height: 36px;
-  }
-
-  .ctrl.end {
-    width: 48px;
-  }
-
   /* 2x2: ikon di atas, teks di bawah, dipisah garis tipis */
   .highlights {
     grid-template-columns: 1fr 1fr;
@@ -2578,31 +2413,6 @@
     bottom: calc(80px + env(safe-area-inset-bottom));
   }
 
-  .soon {
-    margin-top: -61px;
-    padding: calc(61px + 40px) 0 40px;
-  }
-
-  .soon-art {
-    width: 210px;
-    height: 140px;
-  }
-
-  .soon-art img {
-    width: 130px;
-  }
-
-  .soon h1 {
-    font-size: 32px;
-  }
-
-  .soon p {
-    font-size: 15px;
-  }
-
-  .soon-btn {
-    width: 100%;
-  }
 }
 
 /* HP kecil: keterangan pembayaran tetap satu baris */
@@ -2614,5 +2424,175 @@
 
   .payments .container {
     padding: 0 12px;
+  }
+}
+
+/* ---------- Halaman Tentang Kami ---------- */
+
+.about-hero {
+  /* ditarik ke belakang navbar seperti hero beranda */
+  margin-top: -65px;
+  padding: 145px 0 72px;
+  background:
+    radial-gradient(45% 60% at 8% 60%, rgba(145, 71, 255, 0.14), transparent 70%),
+    radial-gradient(40% 50% at 95% 10%, rgba(124, 92, 255, 0.12), transparent 70%),
+    radial-gradient(55% 50% at 60% 110%, rgba(167, 120, 255, 0.18), transparent 70%), #fbf9ff;
+}
+
+.about-hero-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 56px;
+  align-items: center;
+}
+
+.about-eyebrow {
+  display: inline-block;
+  margin-bottom: 18px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--brand-soft);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--brand);
+}
+
+.about-hero h1 {
+  font-size: 52px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -1.2px;
+}
+
+.about-hero .lead {
+  margin-bottom: 0;
+  max-width: 560px;
+}
+
+.about-hero-media {
+  position: relative;
+}
+
+.about-photo-main {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius);
+  box-shadow: 0 30px 60px -28px rgba(76, 29, 149, 0.35);
+}
+
+/* CTA halaman Tentang Kami: kartu terang di tengah, berbeda dari CTA ungu beranda */
+.about-cta {
+  padding: 0 0 96px;
+}
+
+.about-cta-card {
+  padding: 56px 32px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(60% 80% at 50% 0%, rgba(145, 71, 255, 0.12), transparent 70%),
+    var(--brand-soft);
+  text-align: center;
+}
+
+.about-cta-card h2 {
+  font-size: 36px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.6px;
+}
+
+.about-cta-card p {
+  max-width: 640px;
+  margin: 12px auto 28px;
+  color: var(--fg-subtle);
+}
+
+.about-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.value-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.value-card {
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.value-card h3 {
+  margin-bottom: 8px;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.value-card p {
+  font-size: 15px;
+  color: var(--fg-subtle);
+}
+
+[data-theme='dark'] .about-hero {
+  background:
+    radial-gradient(55% 70% at 85% 60%, rgba(145, 71, 255, 0.24), transparent 70%),
+    radial-gradient(38% 45% at 8% 0%, rgba(145, 71, 255, 0.12), transparent 70%), #000;
+}
+
+@media (max-width: 1024px) {
+  .about-hero-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .about-hero-media {
+    max-width: 560px;
+  }
+
+  .value-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .about-hero {
+    margin-top: -61px;
+    padding: 113px 0 48px;
+  }
+
+  .about-hero h1 {
+    font-size: 34px;
+    letter-spacing: -0.8px;
+  }
+
+  .about-cta-card h2 {
+    font-size: 28px;
+    letter-spacing: -0.4px;
+  }
+
+  .about-cta {
+    padding: 0 0 72px;
+  }
+
+  .about-cta-card {
+    padding: 40px 20px;
+  }
+
+  .about-cta-actions .btn {
+    width: 100%;
+  }
+
+  .value-grid {
+    grid-template-columns: 1fr;
   }
 }

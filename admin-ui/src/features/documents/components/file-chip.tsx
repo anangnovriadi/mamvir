@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 import { type DocumentFile, useDocumentBlob } from '../data/documents-api'
+import { DeletedBadge } from './deleted-badge'
 import { FileIcon } from './file-icon'
 import { FilePreviewDialog } from './file-preview-dialog'
 import { LockedBadge } from './locked-badge'
@@ -34,8 +35,9 @@ export function FileChip({
   const kind = previewKind(file.name)
   const canPreview = kind !== null
 
-  // file hasil sebelum Pembayaran Akhir: nama dan ukuran saja, tanpa pratinjau atau unduhan
-  if (file.locked) {
+  // file hasil sebelum Pembayaran Akhir, atau file yang masa simpannya berakhir:
+  // nama dan ukuran saja, tanpa pratinjau atau unduhan
+  if (file.locked || file.deleted) {
     return (
       <div
         className={cn(
@@ -50,7 +52,7 @@ export function FileChip({
             {fileExtension(file.name) || 'File'} · {formatBytes(file.size)}
           </span>
         </span>
-        <LockedBadge />
+        {file.deleted ? <DeletedBadge /> : <LockedBadge />}
       </div>
     )
   }

@@ -10,6 +10,8 @@ export class DocumentFileDto {
   size: number;
   /** File hasil yang belum bisa dibuka user karena Pembayaran Akhir belum diterima. */
   locked: boolean;
+  /** Isi file sudah dihapus otomatis karena masa simpan berakhir. */
+  deleted: boolean;
 
   static from(document: Document, locked = false): DocumentFileDto {
     return {
@@ -18,6 +20,7 @@ export class DocumentFileDto {
       mimeType: document.mimeType,
       size: document.size,
       locked,
+      deleted: !!document.fileDeletedAt,
     };
   }
 }
@@ -39,6 +42,7 @@ export class DocumentResponseDto extends DocumentFileDto {
       mimeType: document.mimeType,
       size: document.size,
       locked,
+      deleted: !!document.fileDeletedAt,
       source: document.source,
       uploader: {
         id: document.uploader.id,

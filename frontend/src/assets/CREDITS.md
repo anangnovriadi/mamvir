@@ -1,8 +1,5 @@
 # Sumber aset
 
-## Ilustrasi orang — Open Peeps (CC0) — https://www.openpeeps.com/
-- peeps/peep-63.svg, peeps/peep-46.svg (hero, video call)
-
 ## Foto & background — Pixabay (Pixabay Content License) — https://pixabay.com/
 - images/judul.jpg — https://pixabay.com/photos/books-library-reading-education-2606859/ (saat ini tidak dipakai)
 - images/proposal.jpg — https://pixabay.com/photos/man-writing-laptop-computer-write-2562325/ (saat ini tidak dipakai)
@@ -19,7 +16,7 @@
 - koboyo/lecturer-podium.svg — https://koboyo.com/icons/lecturer-podium (kartu Seminar dan Sidang)
 - koboyo/explaining-whiteboard.svg — https://koboyo.com/icons/explaining-whiteboard (saat ini tidak dipakai)
 - koboyo/hourglass.svg — https://koboyo.com/icons/hourglass (popup Segera Hadir)
-- koboyo/whiteboard-diagram.svg — https://koboyo.com/icons/whiteboard-diagram (halaman Jadi Mentor)
+- koboyo/whiteboard-diagram.svg — https://koboyo.com/icons/whiteboard-diagram (saat ini tidak dipakai)
 - koboyo/person-graduating.svg — https://koboyo.com/icons/person-graduating (banner CTA, warna diubah putih)
 
 ## Logo sosial media — theSVG — https://thesvg.org/
@@ -33,3 +30,6 @@
 
 ## Ikon beranimasi — PulsoIcon (ISC, berbasis Lucide) — https://pulsoicon.com/icons
 - paket npm `pulsoicon-react` (+ peer `motion`): TargetArrow, Layers, ChartLineUp, GraduationCap di strip highlight hero
+
+## Foto halaman Tentang Kami — Unsplash (Unsplash License) — https://unsplash.com/license
+- images/about-diskusi.webp — https://images.unsplash.com/photo-1522202176988-66273c2fd55f

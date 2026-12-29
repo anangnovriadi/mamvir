@@ -136,19 +136,6 @@ export class OrdersService {
     return OrderResponseDto.from(order);
   }
 
-  /** Progres pengerjaan: langkah kerja dari menu Tugas, untuk pemilik pesanan dan admin. */
-  async progress(user: User, orderId: string) {
-    await this.findVisible(user, orderId);
-    const tasks = await this.orders.tasksFor(orderId);
-    return tasks.map((task) => ({
-      id: task.id,
-      title: task.title,
-      status: task.status,
-      dueDate: task.dueDate,
-      completedAt: task.completedAt?.toISOString() ?? null,
-    }));
-  }
-
   async listMessages(user: User, orderId: string) {
     await this.findVisible(user, orderId);
     const messages = await this.orders.listMessages(orderId);

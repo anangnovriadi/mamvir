@@ -1,4 +1,4 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { TaskStatus } from './task-status.enum.js';
 import type { Task } from './task.entity.js';
@@ -26,9 +26,7 @@ describe('TasksService', () => {
   const repo = {
     findOne: vi.fn(),
     update: vi.fn(),
-    create: vi.fn(),
     delete: vi.fn(),
-    isPaidOrder: vi.fn(),
   };
 
   beforeEach(async () => {
@@ -37,29 +35,6 @@ describe('TasksService', () => {
       providers: [TasksService, { provide: TasksRepository, useValue: repo }],
     }).compile();
     service = moduleRef.get(TasksService);
-  });
-
-  it('tugas hanya bisa dibuat untuk pesanan yang lunas', async () => {
-    repo.isPaidOrder.mockResolvedValue(false);
-    await expect(
-      service.create({ orderId: 'o-1', title: 'Review draf' }),
-    ).rejects.toBeInstanceOf(BadRequestException);
-    expect(repo.create).not.toHaveBeenCalled();
-  });
-
-  it('membuat tugas untuk pesanan lunas', async () => {
-    repo.isPaidOrder.mockResolvedValue(true);
-    repo.create.mockResolvedValue(task());
-    await service.create({
-      orderId: 'o-1',
-      title: 'Review metode',
-      dueDate: '2027-01-05',
-    });
-    expect(repo.create).toHaveBeenCalledWith({
-      orderId: 'o-1',
-      title: 'Review metode',
-      dueDate: '2027-01-05',
-    });
   });
 
   it('menandai selesai mengisi waktu selesai, membuka lagi mengosongkannya', async () => {

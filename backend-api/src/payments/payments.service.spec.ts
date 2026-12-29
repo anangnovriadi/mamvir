@@ -402,7 +402,7 @@ describe('PaymentsService', () => {
       });
       expect(orderUpdate).toHaveBeenCalledWith(
         { id: 'o-1', status: 'pending' },
-        { status: 'cancelled' },
+        { status: 'cancelled', closedAt: expect.any(Date) },
       );
       expect(invoiceUpdate).toHaveBeenCalledWith(
         { id: 'i-1', status: InvoiceStatus.Unpaid },

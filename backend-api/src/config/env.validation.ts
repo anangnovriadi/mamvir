@@ -36,6 +36,23 @@ class EnvironmentVariables {
   @IsString()
   UPLOAD_DIR?: string;
 
+  /** Cloudflare R2 untuk file dokumen; kosongkan untuk menyimpan di UPLOAD_DIR. */
+  @IsOptional()
+  @IsString()
+  R2_ACCOUNT_ID?: string;
+
+  @IsOptional()
+  @IsString()
+  R2_ACCESS_KEY_ID?: string;
+
+  @IsOptional()
+  @IsString()
+  R2_SECRET_ACCESS_KEY?: string;
+
+  @IsOptional()
+  @IsString()
+  R2_BUCKET?: string;
+
   /** Google Meet otomatis; kosongkan untuk mengisi link Meet manual. */
   @IsOptional()
   @IsString()

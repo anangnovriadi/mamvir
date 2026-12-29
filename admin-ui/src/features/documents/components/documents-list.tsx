@@ -46,6 +46,7 @@ import {
   useDocuments,
 } from '../data/documents-api'
 import { SOURCE_LABELS } from '../data/labels'
+import { DeletedBadge } from './deleted-badge'
 import { FileIcon } from './file-icon'
 import { FilePreviewDialog } from './file-preview-dialog'
 import { LockedBadge } from './locked-badge'
@@ -273,7 +274,7 @@ export function DocumentsList({
                       <div className='min-w-0'>
                         <button
                           type='button'
-                          disabled={document.locked}
+                          disabled={document.locked || document.deleted}
                           onClick={() => setPreviewing(document)}
                           className='block max-w-64 truncate text-start font-medium enabled:hover:underline disabled:cursor-default'
                         >
@@ -322,7 +323,9 @@ export function DocumentsList({
                   </TableCell>
                   <TableCell className='py-3 pe-4'>
                     <div className='flex justify-end gap-1'>
-                      {document.locked ? (
+                      {document.deleted ? (
+                        <DeletedBadge />
+                      ) : document.locked ? (
                         <LockedBadge />
                       ) : (
                         <>

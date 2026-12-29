@@ -8,7 +8,10 @@ import { InvoicesRepository } from './invoices.repository.js';
 import { InvoicesService } from './invoices.service.js';
 import { ReceiptService } from './receipt.service.js';
 
-const invoice = (status = InvoiceStatus.Unpaid) =>
+const TUTORING = { name: 'Bimbingan 1-on-1', category: 'tutoring' };
+const EDITORIAL = { name: 'Proofreading', category: 'editorial' };
+
+const invoice = (status = InvoiceStatus.Unpaid, service = TUTORING) =>
   ({
     id: 'i-1',
     orderId: 'o-1',
@@ -22,7 +25,7 @@ const invoice = (status = InvoiceStatus.Unpaid) =>
       id: 'o-1',
       code: 'MV-ABC234',
       status: 'pending',
-      service: { name: 'Bimbingan 1-on-1' },
+      service,
       userId: 'u-1',
       user: { id: 'u-1', name: 'Rina', email: 'rina@mail.com' },
     },
@@ -79,10 +82,8 @@ describe('InvoicesService', () => {
       paymentMethod: 'BC',
       gatewayFee: 4000,
     });
-    expect(repo.ensureInitialTask).toHaveBeenCalledWith(
-      'o-1',
-      'Kerjakan Bimbingan 1-on-1',
-    );
+    // Tutoring dikerjakan lewat sesi, tanpa tugas otomatis
+    expect(repo.ensureInitialTask).not.toHaveBeenCalled();
     expect(notifications.notify).toHaveBeenCalledWith(
       ['u-1'],
       expect.objectContaining({ title: 'Pembayaran diterima' }),
@@ -105,8 +106,23 @@ describe('InvoicesService', () => {
     expect(notifications.notify).not.toHaveBeenCalled();
   });
 
-  it('Pembayaran Awal: tagihan jadi sebagian dibayar dan pesanan mulai dikerjakan', async () => {
-    repo.findOne.mockResolvedValue(invoice());
+  it('layanan selain Tutoring yang dibayar penuh mendapat tugas otomatis', async () => {
+    repo.findOne.mockResolvedValue(invoice(InvoiceStatus.Unpaid, EDITORIAL));
+    repo.update.mockResolvedValue(true);
+    await service.markPaid('i-1', {
+      stage: 'full',
+      amount: 100000,
+      paymentMethod: 'qris',
+      gatewayFee: 0,
+    });
+    expect(repo.ensureInitialTask).toHaveBeenCalledWith(
+      'o-1',
+      'Kerjakan Proofreading',
+    );
+  });
+
+  it('Pembayaran Awal: tagihan jadi sebagian dibayar, pesanan mulai dikerjakan, tugas admin dibuat', async () => {
+    repo.findOne.mockResolvedValue(invoice(InvoiceStatus.Unpaid, EDITORIAL));
     repo.update.mockResolvedValue(true);
     await service.markPaid('i-1', {
       stage: 'initial',
@@ -121,8 +137,10 @@ describe('InvoicesService', () => {
       paymentMethod: 'qris',
       gatewayFee: 0,
     });
-    // progres dua tahap diisi admin sendiri, tanpa tugas otomatis
-    expect(repo.ensureInitialTask).not.toHaveBeenCalled();
+    expect(repo.ensureInitialTask).toHaveBeenCalledWith(
+      'o-1',
+      'Kerjakan Proofreading',
+    );
     expect(repo.moveOrder).toHaveBeenCalledWith(
       'o-1',
       [OrderStatus.Pending],

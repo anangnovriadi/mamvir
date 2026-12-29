@@ -40,6 +40,8 @@ export type Order = {
   } | null
   /** Pertama kali file hasil dikirim admin. */
   deliveredAt: string | null
+  /** Kapan file pesanan dihapus otomatis; null selama pesanan berjalan. */
+  filesExpireAt: string | null
   createdAt: string
   updatedAt: string
 }
@@ -89,25 +91,6 @@ export function useOrders(query: OrdersQuery) {
         })
       ).data,
     placeholderData: keepPreviousData,
-  })
-}
-
-export type ProgressStep = {
-  id: string
-  title: string
-  status: 'todo' | 'in_progress' | 'done'
-  dueDate: string | null
-  completedAt: string | null
-}
-
-/** Langkah kerja pesanan dari menu Tugas, untuk timeline progres. */
-export function useOrderProgress(orderId: string, enabled = true) {
-  return useQuery({
-    queryKey: ['orders', 'progress', orderId],
-    queryFn: async () =>
-      (await api.get<ProgressStep[]>(`/orders/${orderId}/progress`)).data,
-    enabled,
-    refetchInterval: 30000,
   })
 }
 

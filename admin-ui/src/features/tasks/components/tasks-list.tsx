@@ -273,7 +273,7 @@ export function TasksList({
               ? 'Periksa koneksi ke server, lalu coba lagi.'
               : filtered
                 ? 'Ubah kata kunci atau filter status.'
-                : 'Tugas muncul otomatis saat tagihan pesanan ditandai lunas.'}
+                : 'Tugas dibuat otomatis saat pesanan selain Tutoring dan Asistensi dibayar.'}
           </p>
           {isError && (
             <Button

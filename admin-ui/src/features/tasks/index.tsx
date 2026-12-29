@@ -1,8 +1,5 @@
 import { useCallback, useState } from 'react'
 import { getRouteApi } from '@tanstack/react-router'
-import { Add01Icon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { Button } from '@/components/ui/button'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
 import { PageHeader } from '@/components/layout/page-header'
@@ -12,12 +9,12 @@ import { type Task } from './data/tasks-api'
 
 const route = getRouteApi('/_authenticated/tasks/')
 
-/** Menu Tugas (admin, sekaligus mentor): pekerjaan dari pesanan yang sudah lunas. */
+/** Menu Tugas (admin): dibuat otomatis dari pesanan selain Tutoring yang sudah dibayar. */
 export function Tasks() {
   const search = route.useSearch()
   const navigate = route.useNavigate()
-  // null: tambah baru, Task: ubah, undefined: dialog tertutup
-  const [dialog, setDialog] = useState<Task | null | undefined>(undefined)
+  // tugas yang sedang diubah; null berarti dialog tertutup
+  const [editing, setEditing] = useState<Task | null>(null)
 
   const state: TasksListState = {
     page: search.page ?? 1,
@@ -54,27 +51,15 @@ export function Tasks() {
   return (
     <>
       <Header />
-      <PageHeader
-        title='Tugas'
-        actions={
-          <Button size='sm' onClick={() => setDialog(null)}>
-            <HugeiconsIcon icon={Add01Icon} className='size-4' />
-            Tambah Tugas
-          </Button>
-        }
-      />
+      <PageHeader title='Tugas' />
       <Main>
-        <TasksList
-          {...state}
-          onChange={onChange}
-          onEdit={(task) => setDialog(task)}
-        />
+        <TasksList {...state} onChange={onChange} onEdit={setEditing} />
       </Main>
-      {dialog !== undefined && (
+      {editing && (
         <TaskDialog
-          key={dialog?.id ?? 'new'}
-          task={dialog}
-          onClose={() => setDialog(undefined)}
+          key={editing.id}
+          task={editing}
+          onClose={() => setEditing(null)}
         />
       )}
     </>

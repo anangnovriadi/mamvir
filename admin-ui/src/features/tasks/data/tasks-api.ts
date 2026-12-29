@@ -27,13 +27,6 @@ export type TasksPage = {
 
 export type TasksSummary = { todo: number; inProgress: number; done: number }
 
-export type PaidOrder = {
-  id: string
-  code: string
-  serviceName: string
-  customerName: string
-}
-
 export type TaskSortField = 'title' | 'customer' | 'dueDate' | 'status'
 
 export type TasksQuery = {
@@ -65,31 +58,9 @@ export function useTasksSummary() {
   })
 }
 
-/** Pesanan lunas yang masih berjalan, untuk pilihan saat menambah tugas. */
-export function usePaidOrders(enabled: boolean) {
-  return useQuery({
-    queryKey: ['tasks', 'orders'],
-    queryFn: async () => (await api.get<PaidOrder[]>('/tasks/orders')).data,
-    enabled,
-  })
-}
-
 function useInvalidateTasks() {
   const queryClient = useQueryClient()
   return () => queryClient.invalidateQueries({ queryKey: ['tasks'] })
-}
-
-export function useCreateTask() {
-  const invalidate = useInvalidateTasks()
-  return useMutation({
-    mutationFn: async (body: {
-      orderId: string
-      title: string
-      dueDate: string | null
-    }) => (await api.post<Task>('/tasks', body)).data,
-    onSuccess: invalidate,
-    onError: () => {},
-  })
 }
 
 export function useUpdateTask() {

@@ -12,7 +12,7 @@ export const navLinks = [
   { label: 'Layanan', href: '/#layanan' },
   { label: 'Kendala Skripsi', href: '/#kendala' },
   { label: 'Harga', href: '/#harga' },
-  { label: 'Jadi Mentor', href: '/jadi-mentor' },
+  { label: 'Tentang Kami', href: '/tentang-kami' },
 ]
 
 export const highlights = [
@@ -100,8 +100,7 @@ export const footerColumns = [
       { label: 'Layanan', href: '/#layanan' },
       { label: 'Kendala Skripsi', href: '/#kendala' },
       { label: 'Harga', href: '/#harga' },
-      { label: 'Jadi Mentor', href: '/jadi-mentor' },
-      { label: 'Kontak', href: '#' },
+      { label: 'Tentang Kami', href: '/tentang-kami' },
     ],
   },
   {
@@ -149,3 +148,11 @@ export const authLinks = {
 
 // Pilih Layanan: buka form pesan di dashboard user; yang belum login diarahkan masuk dulu
 export const orderLink = (category) => `${adminUrl}/?pesan=${category}`
+
+// Halaman Tentang Kami
+export const aboutValues = [
+  { icon: 'book', title: 'Khusus Psikologi', desc: 'Alat ukur, expert judgement, dan statistik riset psikologi.' },
+  { icon: 'chat', title: 'Personal', desc: 'Setiap pesanan punya ruang diskusi sendiri.' },
+  { icon: 'shield', title: 'Berintegritas', desc: 'Penelitian tetap milik Anda, kami membantu Anda memahaminya.' },
+  { icon: 'check', title: 'Transparan', desc: 'Harga jelas sejak awal, bayar 50% di depan.' },
+]

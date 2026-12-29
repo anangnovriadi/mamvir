@@ -1,9 +1,4 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
-import { CreateTaskDto } from './dto/create-task.dto.js';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { ListTasksQueryDto } from './dto/list-tasks-query.dto.js';
 import { TaskResponseDto } from './dto/task-response.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
@@ -38,27 +33,6 @@ export class TasksService {
 
   summary() {
     return this.tasks.summary();
-  }
-
-  async paidOrders() {
-    const orders = await this.tasks.paidOrders();
-    return orders.map((order) => ({
-      id: order.id,
-      code: order.code,
-      serviceName: order.service.name,
-      customerName: order.user.name,
-    }));
-  }
-
-  async create({ orderId, title, dueDate }: CreateTaskDto) {
-    if (!(await this.tasks.isPaidOrder(orderId))) {
-      throw new BadRequestException(
-        'Tugas hanya untuk pesanan yang sudah dibayar',
-      );
-    }
-    return TaskResponseDto.from(
-      await this.tasks.create({ orderId, title, dueDate: dueDate ?? null }),
-    );
   }
 
   async update(id: string, { title, status, dueDate }: UpdateTaskDto) {

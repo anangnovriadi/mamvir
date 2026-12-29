@@ -27,7 +27,8 @@
     "migration:revert": "npm run build && npm run typeorm -- migration:revert",
     "migration:show": "npm run build && npm run typeorm -- migration:show",
     "seed": "npm run build && node dist/database/seeds/run-seeds.js",
-    "google:token": "node scripts/google-token.mjs"
+    "google:token": "node scripts/google-token.mjs",
+    "storage:upload-r2": "node scripts/upload-to-r2.mjs"
   },
   "dependencies": {
     "@nestjs/authentication": "^1.1.0",
@@ -36,6 +37,8 @@
     "@nestjs/config": "^12.1.2",
     "@nestjs/core": "^12.0.1",
     "@nestjs/platform-express": "^12.0.1",
+    "@nestjs/schedule": "^12.0.5",
+    "@nestjs/storage": "^1.0.0",
     "@nestjs/typeorm": "^12.0.4",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",

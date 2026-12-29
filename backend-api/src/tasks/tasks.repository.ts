@@ -3,7 +3,6 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { type SortOrder, sqlDirection } from '../database/sort.js';
 import { WORK_STARTED } from '../invoices/invoice-payments.js';
-import { Order } from '../orders/order.entity.js';
 import type { TaskSortField } from './dto/list-tasks-query.dto.js';
 import { TaskStatus } from './task-status.enum.js';
 import { Task } from './task.entity.js';
@@ -13,7 +12,6 @@ import { Task } from './task.entity.js';
 export class TasksRepository {
   constructor(
     @InjectRepository(Task) private readonly tasks: Repository<Task>,
-    @InjectRepository(Order) private readonly orders: Repository<Order>,
   ) {}
 
   private baseQuery() {
@@ -119,55 +117,6 @@ export class TasksRepository {
       inProgress: count(TaskStatus.InProgress),
       done: count(TaskStatus.Done),
     };
-  }
-
-  /** Pesanan yang sudah dibayar, belum selesai atau dibatalkan, untuk pilihan saat menambah tugas. */
-  paidOrders() {
-    return this.orders
-      .createQueryBuilder('order')
-      .innerJoinAndSelect('order.service', 'service')
-      .innerJoinAndSelect('order.user', 'user')
-      .innerJoin(
-        'order.invoice',
-        'invoice',
-        'invoice.status IN (:...started)',
-        {
-          started: WORK_STARTED,
-        },
-      )
-      .where('order.status NOT IN (:...closed)', {
-        closed: ['completed', 'cancelled'],
-      })
-      .orderBy('order.createdAt', 'DESC')
-      .getMany();
-  }
-
-  async isPaidOrder(orderId: string) {
-    return (
-      (await this.orders
-        .createQueryBuilder('order')
-        .innerJoin(
-          'order.invoice',
-          'invoice',
-          'invoice.status IN (:...started)',
-          {
-            started: WORK_STARTED,
-          },
-        )
-        .where('order.id = :orderId', { orderId })
-        .getCount()) > 0
-    );
-  }
-
-  async create(data: {
-    orderId: string;
-    title: string;
-    dueDate: string | null;
-  }) {
-    const { id } = await this.tasks.save(
-      this.tasks.create({ ...data, status: TaskStatus.Todo }),
-    );
-    return (await this.findOne(id))!;
   }
 
   async update(

@@ -328,7 +328,7 @@ export class PaymentsService {
         .getRepository(Order)
         .update(
           { id: orderId, status: OrderStatus.Pending },
-          { status: OrderStatus.Cancelled },
+          { status: OrderStatus.Cancelled, closedAt: new Date() },
         );
       if (!result.affected) return false;
       await manager

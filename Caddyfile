@@ -1,0 +1,27 @@
+# Sertifikat HTTPS dibuat dan diperpanjang otomatis oleh Caddy (Let's Encrypt).
+# Pastikan DNS APP_DOMAIN dan API_DOMAIN sudah mengarah ke IP VPS sebelum menyalakan.
+
+{$APP_DOMAIN} {
+	encode zstd gzip
+	root * /srv
+
+	# file hasil build punya nama ber-hash, aman disimpan lama di browser;
+	# selain itu (index.html) selalu dicek ulang agar versi baru langsung terpakai
+	@assets path /assets/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+	@pages not path /assets/*
+	header @pages Cache-Control "no-cache"
+
+	# rute dashboard (TanStack Router) dilayani index.html
+	try_files {path} /index.html
+	file_server
+}
+
+{$API_DOMAIN} {
+	encode zstd gzip
+	# batas upload dokumen 10 MB, sisakan ruang untuk isian form
+	request_body {
+		max_size 12MB
+	}
+	reverse_proxy api:3000
+}

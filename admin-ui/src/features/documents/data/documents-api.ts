@@ -14,6 +14,8 @@ export type DocumentFile = {
   size: number
   /** File hasil yang terkunci sampai Pembayaran Akhir diterima. */
   locked?: boolean
+  /** Isi file sudah dihapus otomatis karena masa simpan berakhir. */
+  deleted?: boolean
 }
 
 export type OrderDocument = DocumentFile & {

@@ -5,10 +5,9 @@ import { isDuplicateEntry, randomCode } from '../database/db-utils.js';
 import { InvoiceStatus } from '../invoices/invoice-status.enum.js';
 import { type SortOrder, sqlDirection } from '../database/sort.js';
 import { Invoice } from '../invoices/invoice.entity.js';
-import { Task } from '../tasks/task.entity.js';
 import { OrderMessage } from './order-message.entity.js';
 import type { OrderSortField } from './dto/list-orders-query.dto.js';
-import { OrderStatus } from './order-status.enum.js';
+import { closedAtFor, OrderStatus } from './order-status.enum.js';
 import { Order } from './order.entity.js';
 
 type Scope = { userId?: string };
@@ -153,7 +152,10 @@ export class OrdersRepository {
     return this.dataSource.transaction(async (manager) => {
       const result = await manager
         .getRepository(Order)
-        .update({ id }, { status });
+        .update(
+          { id },
+          { status, closedAt: closedAtFor(status), filesRemindedAt: null },
+        );
       if (!result.affected) return false;
       const invoices = manager.getRepository(Invoice);
       if (status === OrderStatus.Cancelled) {
@@ -184,14 +186,6 @@ export class OrdersRepository {
     return this.messages.findOneOrFail({
       where: { id },
       relations: { sender: { role: true }, attachments: true },
-    });
-  }
-
-  /** Langkah kerja (tugas) satu pesanan, urut dibuat; untuk progres yang dilihat user. */
-  tasksFor(orderId: string) {
-    return this.dataSource.getRepository(Task).find({
-      where: { orderId },
-      order: { createdAt: 'ASC', id: 'ASC' },
     });
   }
 }

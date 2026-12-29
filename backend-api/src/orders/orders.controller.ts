@@ -60,13 +60,6 @@ export class OrdersController {
     return this.ordersService.updateStatus(id, body.status);
   }
 
-  /** Progres pengerjaan pesanan (langkah kerja dari menu Tugas). */
-  @Get(':id/progress')
-  @Can.Anyone()
-  progress(@CurrentUser() user: User, @Param('id', ParseUUIDPipe) id: string) {
-    return this.ordersService.progress(user, id);
-  }
-
   @Get(':id/messages')
   @Can.Anyone()
   listMessages(

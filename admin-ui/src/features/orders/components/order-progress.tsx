@@ -3,8 +3,7 @@ import { Tick02Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { id as localeId } from 'date-fns/locale'
 import { cn } from '@/lib/utils'
-import { Skeleton } from '@/components/ui/skeleton'
-import { type Order, useOrderProgress } from '../data/orders-api'
+import { type Order } from '../data/orders-api'
 
 type StepState = 'done' | 'current' | 'todo'
 
@@ -12,13 +11,12 @@ const date = (value: string) =>
   format(new Date(value), 'd MMM yyyy, HH:mm', { locale: localeId })
 
 /**
- * Timeline pesanan dua tahap: dari pemesanan, Pembayaran Awal, pengerjaan (langkah dari
- * menu Tugas), hasil dikirim, Pembayaran Akhir, sampai selesai.
+ * Timeline pesanan dua tahap: dari pemesanan, Pembayaran Awal, pengerjaan, hasil dikirim,
+ * Pembayaran Akhir, sampai selesai.
  */
 export function OrderProgress({ order }: { order: Order }) {
   const invoice = order.invoice
   const started = !!invoice?.payment.initialPaidAt
-  const { data: tasks, isLoading } = useOrderProgress(order.id, started)
   if (!invoice) return null
 
   const delivered = !!order.deliveredAt
@@ -31,7 +29,6 @@ export function OrderProgress({ order }: { order: Order }) {
     label: string
     at?: string | null
     state: StepState
-    children?: React.ReactNode
   }[] = [
     { label: 'Pesanan dibuat', at: order.createdAt, state: 'done' },
     {
@@ -40,50 +37,8 @@ export function OrderProgress({ order }: { order: Order }) {
       state: state(started, !started),
     },
     {
-      label: 'Dikerjakan',
+      label: delivered ? 'Dikerjakan' : 'Sedang dikerjakan',
       state: state(delivered, started && !delivered),
-      children: started ? (
-        isLoading ? (
-          <Skeleton className='h-10 w-full' />
-        ) : tasks?.length ? (
-          <ul className='grid gap-1.5'>
-            {tasks.map((task) => (
-              <li key={task.id} className='flex items-start gap-2 text-xs'>
-                <span
-                  className={cn(
-                    'mt-0.5 flex size-3.5 shrink-0 items-center justify-center rounded-sm border',
-                    task.status === 'done'
-                      ? 'border-emerald-500 bg-emerald-500 text-white'
-                      : task.status === 'in_progress'
-                        ? 'border-sky-400 bg-sky-50 dark:bg-sky-950'
-                        : 'bg-background'
-                  )}
-                >
-                  {task.status === 'done' && (
-                    <HugeiconsIcon icon={Tick02Icon} className='size-2.5' />
-                  )}
-                </span>
-                <span
-                  className={cn(
-                    'min-w-0 flex-1',
-                    task.status === 'done' &&
-                      'text-muted-foreground line-through'
-                  )}
-                >
-                  {task.title}
-                </span>
-                {task.dueDate && task.status !== 'done' && (
-                  <span className='shrink-0 text-muted-foreground'>
-                    {format(new Date(task.dueDate), 'd MMM', {
-                      locale: localeId,
-                    })}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
-        ) : undefined
-      ) : undefined,
     },
     {
       label: 'Hasil dikirim',
@@ -128,21 +83,18 @@ export function OrderProgress({ order }: { order: Order }) {
               <span className='size-1.5 rounded-full bg-sky-500' />
             )}
           </span>
-          <div className='grid min-w-0 flex-1 gap-1.5'>
-            <div>
-              <p
-                className={cn(
-                  'text-sm font-medium',
-                  step.state === 'todo' && 'text-muted-foreground'
-                )}
-              >
-                {step.label}
-              </p>
-              {step.at && (
-                <p className='text-xs text-muted-foreground'>{date(step.at)}</p>
+          <div className='min-w-0 flex-1'>
+            <p
+              className={cn(
+                'text-sm font-medium',
+                step.state === 'todo' && 'text-muted-foreground'
               )}
-            </div>
-            {step.children}
+            >
+              {step.label}
+            </p>
+            {step.at && (
+              <p className='text-xs text-muted-foreground'>{date(step.at)}</p>
+            )}
           </div>
         </li>
       ))}

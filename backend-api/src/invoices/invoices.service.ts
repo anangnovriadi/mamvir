@@ -9,6 +9,7 @@ import { InvoiceResponseDto } from './dto/invoice-response.dto.js';
 import { ListInvoicesQueryDto } from './dto/list-invoices-query.dto.js';
 import { UpdateInvoiceDto } from './dto/update-invoice.dto.js';
 import { OrderStatus } from '../orders/order-status.enum.js';
+import { ServiceCategory } from '../service-items/service-category.enum.js';
 import { type PaymentStage, WORK_STARTED } from './invoice-payments.js';
 import { ReceiptService } from './receipt.service.js';
 import { RoleName } from '../roles/role-name.enum.js';
@@ -186,8 +187,9 @@ export class InvoicesService {
     );
     if (!paid) return false;
 
-    // pesanan dua tahap: langkah kerja diisi admin sendiri dan tampil sebagai progres ke user
-    if (!initial) {
+    // layanan selain Tutoring & Asistensi: satu tugas otomatis untuk admin saat pembayaran
+    // pertama masuk; Tutoring dikerjakan lewat sesi di Jadwal
+    if (order.service.category !== ServiceCategory.Tutoring) {
       await this.invoices.ensureInitialTask(
         existing.orderId,
         `Kerjakan ${order.service.name}`,

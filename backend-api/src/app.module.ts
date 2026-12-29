@@ -2,18 +2,24 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, type ConfigType } from '@nestjs/config';
 import { AuthenticationModule } from '@nestjs/authentication';
 import { AuthorizationModule } from '@nestjs/authorization';
+import { ScheduleModule } from '@nestjs/schedule';
+import { StorageModule } from '@nestjs/storage';
 import { AuthModule } from './auth/auth.module.js';
 import { appConfig } from './config/app.config.js';
 import { authConfig } from './config/auth.config.js';
 import { databaseConfig } from './config/database.config.js';
 import { midtransConfig } from './config/midtrans.config.js';
 import { googleConfig } from './config/google.config.js';
-import { storageConfig } from './config/storage.config.js';
+import {
+  createStorageOptions,
+  storageConfig,
+} from './config/storage.config.js';
 import { validateEnv } from './config/env.validation.js';
 import { DashboardModule } from './dashboard/dashboard.module.js';
 import { DocumentsModule } from './documents/documents.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { FinanceModule } from './finance/finance.module.js';
+import { HealthModule } from './health/health.module.js';
 import { ReviewsModule } from './reviews/reviews.module.js';
 import { PaymentsModule } from './payments/payments.module.js';
 import { InvoicesModule } from './invoices/invoices.module.js';
@@ -49,6 +55,12 @@ import './auth/authentication.types.js';
       }),
     }),
     AuthorizationModule.forRoot(),
+    ScheduleModule.forRoot(),
+    StorageModule.forRootAsync({
+      inject: [storageConfig.KEY],
+      useFactory: createStorageOptions,
+    }),
+    HealthModule,
     UsersModule,
     AuthModule,
     ServiceItemsModule,

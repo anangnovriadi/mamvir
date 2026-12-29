@@ -1,4 +1,5 @@
 import { DocumentFileDto } from '../../documents/dto/document-response.dto.js';
+import { filesExpireAt } from '../../documents/file-retention.js';
 import {
   paymentInfo,
   type PaymentInfo,
@@ -27,6 +28,8 @@ export class OrderResponseDto {
   } | null;
   /** Pertama kali file hasil dikirim admin. */
   deliveredAt: string | null;
+  /** Kapan file pesanan dihapus otomatis; null selama pesanan berjalan. */
+  filesExpireAt: string | null;
   createdAt: string;
   updatedAt: string;
 
@@ -54,6 +57,7 @@ export class OrderResponseDto {
           }
         : null,
       deliveredAt: order.deliveredAt?.toISOString() ?? null,
+      filesExpireAt: filesExpireAt(order)?.toISOString() ?? null,
       createdAt: order.createdAt.toISOString(),
       updatedAt: order.updatedAt.toISOString(),
     };

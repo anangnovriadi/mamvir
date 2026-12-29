@@ -12,53 +12,27 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
 import { Spinner } from '@/components/ui/spinner'
 import { DatePicker } from '@/components/date-picker'
-import {
-  type Task,
-  useCreateTask,
-  usePaidOrders,
-  useUpdateTask,
-} from '../data/tasks-api'
+import { type Task, useUpdateTask } from '../data/tasks-api'
 
-/** Tambah tugas baru (task kosong) atau ubah tugas yang ada. Pakai key agar state segar. */
-type Props = { task: Task | null; onClose: () => void }
+/** Ubah judul dan tenggat tugas. Pakai key agar state segar. */
+type Props = { task: Task; onClose: () => void }
 
 export function TaskDialog({ task, onClose }: Props) {
-  const isEdit = task !== null
-  const { data: orders = [], isLoading } = usePaidOrders(!isEdit)
-  const createTask = useCreateTask()
   const updateTask = useUpdateTask()
-  const [orderId, setOrderId] = useState(task?.order.id ?? '')
-  const [title, setTitle] = useState(task?.title ?? '')
-  const [dueDate, setDueDate] = useState(task?.dueDate ?? '')
-  const saving = createTask.isPending || updateTask.isPending
+  const [title, setTitle] = useState(task.title)
+  const [dueDate, setDueDate] = useState(task.dueDate ?? '')
 
   async function submit(event: React.FormEvent) {
     event.preventDefault()
     try {
-      if (isEdit) {
-        await updateTask.mutateAsync({
-          id: task.id,
-          title: title.trim(),
-          dueDate: dueDate || null,
-        })
-        toast.success('Tugas diperbarui.')
-      } else {
-        await createTask.mutateAsync({
-          orderId,
-          title: title.trim(),
-          dueDate: dueDate || null,
-        })
-        toast.success('Tugas ditambahkan.')
-      }
+      await updateTask.mutateAsync({
+        id: task.id,
+        title: title.trim(),
+        dueDate: dueDate || null,
+      })
+      toast.success('Tugas diperbarui.')
       onClose()
     } catch (error) {
       toast.error(getApiErrorMessage(error, 'Gagal menyimpan tugas.'))
@@ -70,41 +44,11 @@ export function TaskDialog({ task, onClose }: Props) {
       <DialogContent className='sm:max-w-md'>
         <form onSubmit={submit} className='grid gap-5'>
           <DialogHeader>
-            <DialogTitle>{isEdit ? 'Ubah Tugas' : 'Tambah Tugas'}</DialogTitle>
+            <DialogTitle>Ubah Tugas</DialogTitle>
             <DialogDescription>
-              {isEdit
-                ? `${task.order.code} untuk ${task.customer.name}.`
-                : 'Tugas hanya untuk pesanan yang tagihannya sudah lunas.'}
+              {task.order.code} untuk {task.customer.name}.
             </DialogDescription>
           </DialogHeader>
-
-          {!isEdit && (
-            <div className='grid gap-2'>
-              <label htmlFor='task-order' className='text-sm font-medium'>
-                Pesanan
-              </label>
-              <Select value={orderId} onValueChange={setOrderId}>
-                <SelectTrigger id='task-order' className='w-full'>
-                  <SelectValue
-                    placeholder={
-                      isLoading
-                        ? 'Memuat pesanan...'
-                        : orders.length === 0
-                          ? 'Belum ada pesanan lunas'
-                          : 'Pilih pesanan'
-                    }
-                  />
-                </SelectTrigger>
-                <SelectContent>
-                  {orders.map((order) => (
-                    <SelectItem key={order.id} value={order.id}>
-                      {order.code} · {order.serviceName} · {order.customerName}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          )}
 
           <div className='grid gap-2'>
             <label htmlFor='task-title' className='text-sm font-medium'>
@@ -143,10 +87,10 @@ export function TaskDialog({ task, onClose }: Props) {
             </Button>
             <Button
               type='submit'
-              disabled={!title.trim() || (!isEdit && !orderId) || saving}
+              disabled={!title.trim() || updateTask.isPending}
             >
-              {saving && <Spinner />}
-              {isEdit ? 'Simpan' : 'Tambah Tugas'}
+              {updateTask.isPending && <Spinner />}
+              Simpan
             </Button>
           </DialogFooter>
         </form>

@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ForbiddenException,
+  GoneException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -25,6 +26,7 @@ import { DocumentSource } from './document-source.enum.js';
 import { DocumentStorage } from './document-storage.service.js';
 import { Document } from './document.entity.js';
 import { DocumentsRepository } from './documents.repository.js';
+import { filesExpireAt } from './file-retention.js';
 import {
   DocumentFileDto,
   DocumentResponseDto,
@@ -82,6 +84,12 @@ export class DocumentsService {
     if (order.status === OrderStatus.Cancelled) {
       throw new BadRequestException('Pesanan sudah dibatalkan');
     }
+    const expireAt = filesExpireAt(order);
+    if (expireAt && expireAt <= new Date()) {
+      throw new BadRequestException(
+        'Masa simpan file pesanan ini sudah berakhir',
+      );
+    }
     const started =
       !!order.invoice && WORK_STARTED.includes(order.invoice.status);
     if (source === DocumentSource.Discussion && !started) {
@@ -107,7 +115,12 @@ export class DocumentsService {
     const originalName = Buffer.from(file.originalname, 'latin1')
       .toString('utf8')
       .slice(0, 255);
-    const storedName = await this.storage.save(file.buffer, originalName);
+    const mimeType = file.mimetype.slice(0, 150) || 'application/octet-stream';
+    const storedName = await this.storage.save(
+      file.buffer,
+      originalName,
+      mimeType,
+    );
 
     try {
       const { documentId, messageId } = await this.dataSource.transaction(
@@ -132,8 +145,7 @@ export class DocumentsService {
               source,
               originalName,
               storedName,
-              mimeType:
-                file.mimetype.slice(0, 150) || 'application/octet-stream',
+              mimeType,
               size: file.size,
             }),
           );
@@ -167,7 +179,7 @@ export class DocumentsService {
         message: OrderMessageResponseDto.from(message),
       };
     } catch (error) {
-      // database gagal: jangan tinggalkan file yatim di disk
+      // database gagal: jangan tinggalkan file yatim di penyimpanan
       await this.storage.remove(storedName);
       throw error;
     }
@@ -219,6 +231,7 @@ export class DocumentsService {
       size: document.size,
       source: document.source,
       locked: DocumentsService.locked(document, order.invoice?.status, user),
+      deleted: !!document.fileDeletedAt,
       createdAt: document.createdAt.toISOString(),
     }));
   }
@@ -269,6 +282,11 @@ export class DocumentsService {
     ) {
       throw new NotFoundException('File tidak ditemukan');
     }
+    if (document.fileDeletedAt) {
+      throw new GoneException(
+        'File sudah dihapus otomatis karena masa simpannya berakhir',
+      );
+    }
     if (
       DocumentsService.locked(document, document.order.invoice?.status, user)
     ) {
@@ -276,6 +294,6 @@ export class DocumentsService {
         'File hasil terbuka setelah Pembayaran Akhir diterima',
       );
     }
-    return { document, stream: this.storage.read(document.storedName) };
+    return { document, stream: await this.storage.read(document.storedName) };
   }
 }

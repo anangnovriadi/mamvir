@@ -5,6 +5,7 @@ import {
   Add01Icon,
   Calendar03Icon,
   CalendarAdd01Icon,
+  Clock01Icon,
   Copy01Icon,
   MoreHorizontalIcon,
 } from '@hugeicons/core-free-icons'
@@ -236,14 +237,23 @@ function SessionRow({ schedule }: { schedule: Schedule }) {
   }
 
   return (
-    <li className='flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-start sm:gap-5'>
-      {/* jam sesi */}
-      <div className='flex shrink-0 items-baseline gap-2 tabular-nums sm:w-28 sm:flex-col sm:gap-0.5'>
-        <p className={cn('font-semibold', closed && 'text-muted-foreground')}>
+    <li className='flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:gap-5'>
+      {/* jam sesi: zona waktu menempel di jam, durasi di bawahnya */}
+      <div className='flex shrink-0 items-center gap-3 tabular-nums sm:w-36 sm:flex-col sm:items-start sm:gap-1'>
+        <p
+          className={cn(
+            'flex items-baseline gap-1.5 font-semibold',
+            closed && 'text-muted-foreground'
+          )}
+        >
           {timeRange(schedule)}
+          <span className='text-[11px] font-medium text-muted-foreground'>
+            WIB
+          </span>
         </p>
-        <p className='text-xs text-muted-foreground'>
-          {schedule.durationMinutes} menit · WIB
+        <p className='flex items-center gap-1 text-xs text-muted-foreground'>
+          <HugeiconsIcon icon={Clock01Icon} className='size-3.5' />
+          {schedule.durationMinutes} menit
         </p>
       </div>
 

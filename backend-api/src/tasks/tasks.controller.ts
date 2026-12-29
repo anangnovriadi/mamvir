@@ -7,17 +7,15 @@ import {
   Param,
   ParseUUIDPipe,
   Patch,
-  Post,
   Query,
 } from '@nestjs/common';
 import { Can } from '@nestjs/authorization';
-import { CreateTaskDto } from './dto/create-task.dto.js';
 import { ListTasksQueryDto } from './dto/list-tasks-query.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
 import { TasksPolicy } from './tasks.policy.js';
 import { TasksService } from './tasks.service.js';
 
-/** Tugas admin (mentor) dari pesanan yang sudah lunas. */
+/** Tugas admin, dibuat otomatis dari pesanan selain Tutoring yang sudah dibayar. */
 @Controller('tasks')
 @Can(TasksPolicy, 'manage')
 export class TasksController {
@@ -31,17 +29,6 @@ export class TasksController {
   @Get('summary')
   summary() {
     return this.tasksService.summary();
-  }
-
-  /** Pesanan lunas yang bisa diberi tugas. */
-  @Get('orders')
-  paidOrders() {
-    return this.tasksService.paidOrders();
-  }
-
-  @Post()
-  create(@Body() body: CreateTaskDto) {
-    return this.tasksService.create(body);
   }
 
   @Patch(':id')

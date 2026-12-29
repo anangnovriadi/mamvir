@@ -2,6 +2,7 @@ import { NotificationsService } from '../notifications/notifications.service.js'
 import {
   BadRequestException,
   ForbiddenException,
+  GoneException,
   NotFoundException,
 } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
@@ -114,6 +115,18 @@ describe('DocumentsService', () => {
     });
     await expect(service.download(student, 'd-1')).rejects.toBeInstanceOf(
       NotFoundException,
+    );
+    expect(storage.read).not.toHaveBeenCalled();
+  });
+
+  it('file yang sudah dihapus otomatis tidak bisa diunduh, termasuk oleh admin', async () => {
+    documents.findOne.mockResolvedValue({
+      order: { userId: 'u-1', invoice: { status: 'paid' } },
+      storedName: 'x.pdf',
+      fileDeletedAt: new Date(),
+    });
+    await expect(service.download(admin, 'd-1')).rejects.toBeInstanceOf(
+      GoneException,
     );
     expect(storage.read).not.toHaveBeenCalled();
   });

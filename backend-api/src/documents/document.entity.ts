@@ -74,6 +74,15 @@ export class Document {
   @Column({ type: 'int', unsigned: true })
   size: number;
 
+  /** Isi file dihapus otomatis setelah masa simpan berakhir; datanya tetap ada. */
+  @Column({
+    name: 'file_deleted_at',
+    type: 'datetime',
+    precision: 6,
+    nullable: true,
+  })
+  fileDeletedAt: Date | null;
+
   @CreateDateColumn({ name: 'created_at', type: 'datetime', precision: 6 })
   createdAt: Date;
 }

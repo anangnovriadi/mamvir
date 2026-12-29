@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
-import { OrderStatus } from '../orders/order-status.enum.js';
+import { closedAtFor, OrderStatus } from '../orders/order-status.enum.js';
 import { Order } from '../orders/order.entity.js';
 import { TaskStatus } from '../tasks/task-status.enum.js';
 import { Task } from '../tasks/task.entity.js';
@@ -132,7 +132,10 @@ export class InvoicesRepository {
 
   /** Ubah status pesanan hanya dari status tertentu (mis. Menunggu ke Dikerjakan). */
   async moveOrder(orderId: string, from: OrderStatus[], to: OrderStatus) {
-    await this.orders.update({ id: orderId, status: In(from) }, { status: to });
+    await this.orders.update(
+      { id: orderId, status: In(from) },
+      { status: to, closedAt: closedAtFor(to), filesRemindedAt: null },
+    );
   }
 
   /** Pesanan yang baru lunas mendapat satu tugas awal untuk admin, jika belum punya tugas. */

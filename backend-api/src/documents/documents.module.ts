@@ -8,6 +8,7 @@ import { Document } from './document.entity.js';
 import { DocumentsController } from './documents.controller.js';
 import { DocumentsRepository } from './documents.repository.js';
 import { DocumentsService } from './documents.service.js';
+import { FileRetentionService } from './file-retention.service.js';
 
 @Module({
   imports: [
@@ -17,6 +18,11 @@ import { DocumentsService } from './documents.service.js';
   controllers: [DocumentsController],
   // dipakai modul pembayaran untuk menyimpan bukti transfer dan gambar QRIS
   exports: [DocumentStorage],
-  providers: [DocumentsRepository, DocumentsService, DocumentStorage],
+  providers: [
+    DocumentsRepository,
+    DocumentsService,
+    DocumentStorage,
+    FileRetentionService,
+  ],
 })
 export class DocumentsModule {}
