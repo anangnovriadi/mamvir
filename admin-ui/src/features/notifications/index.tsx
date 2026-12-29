@@ -110,7 +110,14 @@ export function Notifications() {
                 )}
               >
                 {tab.label}
-                <span className='rounded-sm bg-background px-1.5 text-xs text-muted-foreground tabular-nums'>
+                <span
+                  className={cn(
+                    'inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-medium tabular-nums',
+                    filter === tab.value
+                      ? 'bg-background text-foreground shadow-xs'
+                      : 'bg-muted text-muted-foreground'
+                  )}
+                >
                   {tab.count}
                 </span>
               </Button>

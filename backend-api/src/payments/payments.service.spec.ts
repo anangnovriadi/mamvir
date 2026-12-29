@@ -6,7 +6,8 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { getRepositoryToken } from '@nestjs/typeorm';
+import { getDataSourceToken, getRepositoryToken } from '@nestjs/typeorm';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { InvoiceStatus } from '../invoices/invoice-status.enum.js';
 import { Invoice } from '../invoices/invoice.entity.js';
 import { InvoicesService } from '../invoices/invoices.service.js';
@@ -66,6 +67,7 @@ describe('PaymentsService', () => {
     save: vi.fn(),
     create: vi.fn((v) => v),
     update: vi.fn(),
+    find: vi.fn(),
   };
   const invoices = {
     findOne: vi.fn(),
@@ -81,9 +83,24 @@ describe('PaymentsService', () => {
     isValidNotification: vi.fn(),
   };
 
+  const notifications = { notifyAdmins: vi.fn() };
+  const orderUpdate = vi.fn();
+  const invoiceUpdate = vi.fn();
+  const dataSource = {
+    transaction: (run: (manager: unknown) => unknown) =>
+      run({
+        getRepository: (entity: unknown) =>
+          entity === Invoice
+            ? { update: invoiceUpdate }
+            : { update: orderUpdate },
+      }),
+  };
+
   beforeEach(async () => {
     vi.clearAllMocks();
     midtrans.configured = true;
+    transactions.find.mockResolvedValue([]);
+    orderUpdate.mockResolvedValue({ affected: 1 });
     const moduleRef = await Test.createTestingModule({
       providers: [
         PaymentsService,
@@ -94,6 +111,8 @@ describe('PaymentsService', () => {
         { provide: getRepositoryToken(Invoice), useValue: invoices },
         { provide: InvoicesService, useValue: invoicesService },
         { provide: MidtransClient, useValue: midtrans },
+        { provide: NotificationsService, useValue: notifications },
+        { provide: getDataSourceToken(), useValue: dataSource },
       ],
     }).compile();
     service = moduleRef.get(PaymentsService);
@@ -365,5 +384,85 @@ describe('PaymentsService', () => {
       status: InvoiceStatus.Unpaid,
     });
     expect(transactions.update).not.toHaveBeenCalled();
+  });
+
+  describe('user membatalkan pesanan', () => {
+    const pendingOrder = (
+      invoiceStatus = InvoiceStatus.Unpaid,
+      status = 'pending',
+    ) => ({
+      ...invoice(invoiceStatus),
+      order: { ...invoice().order, status, code: 'MV-ABC234' },
+    });
+
+    it('belum dibayar: pesanan dibatalkan dan admin diberi tahu', async () => {
+      invoices.findOne.mockResolvedValue(pendingOrder());
+      await expect(service.cancelOrder(student, 'o-1')).resolves.toEqual({
+        status: 'cancelled',
+      });
+      expect(orderUpdate).toHaveBeenCalledWith(
+        { id: 'o-1', status: 'pending' },
+        { status: 'cancelled' },
+      );
+      expect(invoiceUpdate).toHaveBeenCalledWith(
+        { id: 'i-1', status: InvoiceStatus.Unpaid },
+        { status: InvoiceStatus.Void },
+      );
+      expect(notifications.notifyAdmins).toHaveBeenCalled();
+    });
+
+    it('sudah dibayar: harus lewat admin', async () => {
+      invoices.findOne.mockResolvedValue(pendingOrder(InvoiceStatus.Partial));
+      await expect(service.cancelOrder(student, 'o-1')).rejects.toThrow(
+        'Hubungi admin',
+      );
+      expect(orderUpdate).not.toHaveBeenCalled();
+    });
+
+    it('sudah diproses admin: tidak bisa dibatalkan sendiri', async () => {
+      invoices.findOne.mockResolvedValue(
+        pendingOrder(InvoiceStatus.Unpaid, 'in_progress'),
+      );
+      await expect(service.cancelOrder(student, 'o-1')).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+    });
+
+    it('VA atau QR masih aktif: ditahan agar tidak terlanjur dibayar', async () => {
+      invoices.findOne.mockResolvedValue(pendingOrder());
+      transactions.find.mockResolvedValue([pending]);
+      midtrans.status.mockResolvedValue({
+        state: 'pending',
+        amount: 100000,
+        method: 'bca_va',
+      });
+      await expect(service.cancelOrder(student, 'o-1')).rejects.toThrow(
+        'pembayaran yang berjalan',
+      );
+      expect(orderUpdate).not.toHaveBeenCalled();
+    });
+
+    it('halaman bayar dibuka tanpa memilih metode: boleh dibatalkan', async () => {
+      invoices.findOne.mockResolvedValue(pendingOrder());
+      transactions.find.mockResolvedValue([pending]);
+      midtrans.status.mockResolvedValue({
+        state: 'pending',
+        amount: 0,
+        method: null,
+      });
+      await service.cancelOrder(student, 'o-1');
+      expect(transactions.update).toHaveBeenCalledWith(
+        { invoiceId: 'i-1', status: TransactionStatus.Pending },
+        { status: TransactionStatus.Failed },
+      );
+      expect(orderUpdate).toHaveBeenCalled();
+    });
+
+    it('pesanan orang lain tidak terlihat', async () => {
+      invoices.findOne.mockResolvedValue(pendingOrder());
+      await expect(service.cancelOrder(other, 'o-1')).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+    });
   });
 });

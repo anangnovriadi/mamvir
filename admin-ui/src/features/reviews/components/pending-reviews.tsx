@@ -23,7 +23,7 @@ export function PendingReviews({ orders }: { orders: Pending[] }) {
         <p className='text-sm text-muted-foreground'>
           {orders.length > 1
             ? `Ada ${orders.length} pesanan selesai yang belum Anda ulas.`
-            : 'Pesanan Anda sudah selesai. Beri ulasan singkat untuk mentor.'}
+            : 'Pesanan Anda sudah selesai. Beri ulasan singkat tentang layanan kami.'}
         </p>
       </div>
       <Button size='sm' onClick={() => setReviewing(orders[0])}>

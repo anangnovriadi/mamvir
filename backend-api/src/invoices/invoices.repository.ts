@@ -33,12 +33,16 @@ export class InvoicesRepository {
     limit: number;
     status?: InvoiceStatus;
     search?: string;
+    /** Isi untuk user: hanya tagihan dari pesanannya. */
+    userId?: string;
   }) {
     const query = this.baseQuery()
       .orderBy('invoice.createdAt', 'DESC')
       .addOrderBy('invoice.id', 'ASC')
       .skip((options.page - 1) * options.limit)
       .take(options.limit);
+    if (options.userId)
+      query.andWhere('order.userId = :userId', { userId: options.userId });
     if (options.status)
       query.andWhere('invoice.status = :status', { status: options.status });
     if (options.search) {
@@ -54,9 +58,10 @@ export class InvoicesRepository {
    * Jumlah dan nominal per status. Untuk Pembayaran Awal, nominalnya sisa yang belum
    * dibayar (Pembayaran Akhir).
    */
-  async summary() {
-    const rows = await this.invoices
+  async summary(userId?: string) {
+    const query = this.invoices
       .createQueryBuilder('invoice')
+      .innerJoin('invoice.order', 'order')
       .select('invoice.status', 'status')
       .addSelect('COUNT(*)', 'count')
       .addSelect('COALESCE(SUM(invoice.amount), 0)', 'amount')
@@ -65,14 +70,15 @@ export class InvoicesRepository {
         'remaining',
       )
       .addSelect('COALESCE(SUM(invoice.initialAmount), 0)', 'received')
-      .groupBy('invoice.status')
-      .getRawMany<{
-        status: InvoiceStatus;
-        count: string;
-        amount: string;
-        remaining: string;
-        received: string;
-      }>();
+      .groupBy('invoice.status');
+    if (userId) query.where('order.userId = :userId', { userId });
+    const rows = await query.getRawMany<{
+      status: InvoiceStatus;
+      count: string;
+      amount: string;
+      remaining: string;
+      received: string;
+    }>();
     const pick = (status: InvoiceStatus, field: 'amount' | 'remaining') => {
       const row = rows.find((r) => r.status === status);
       // COUNT dan SUM dari MariaDB datang sebagai string
@@ -91,6 +97,7 @@ export class InvoicesRepository {
         ),
       },
       paid: pick(InvoiceStatus.Paid, 'amount'),
+      void: pick(InvoiceStatus.Void, 'amount'),
     };
   }
 

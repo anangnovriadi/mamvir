@@ -16,7 +16,7 @@ export const SERVICE_CATEGORIES: {
   {
     value: 'tutoring',
     icon: Mortarboard01Icon,
-    desc: 'Bimbingan langsung bersama mentor psikologi.',
+    desc: 'Bimbingan langsung secara personal.',
     notesHint:
       'Contoh: skripsi tentang stres akademik, butuh bimbingan bagian metode penelitian.',
   },

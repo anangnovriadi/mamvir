@@ -37,7 +37,7 @@ export function BookSessionDialog({ order, onClose }: Props) {
         startsAt,
         notes: notes.trim() || undefined,
       })
-      toast.success('Sesi terjadwal. Mentor akan menambahkan link Google Meet.')
+      toast.success('Sesi terjadwal. Link Google Meet muncul di Jadwal Saya.')
       onClose()
     } catch (error) {
       toast.error(getApiErrorMessage(error, 'Gagal memilih jadwal sesi.'))

@@ -158,6 +158,21 @@ export function useCreateOrder() {
   })
 }
 
+/** User membatalkan pesanannya sendiri (belum dikonfirmasi dan belum dibayar). */
+export function useCancelOrder(orderId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async () => {
+      await api.post(`/orders/${orderId}/cancel`)
+    },
+    onSuccess: () => {
+      for (const key of ['orders', 'invoices', 'dashboard', 'schedules'])
+        void queryClient.invalidateQueries({ queryKey: [key] })
+    },
+    onError: () => {},
+  })
+}
+
 export function useUpdateOrderStatus(orderId: string) {
   const queryClient = useQueryClient()
   return useMutation({

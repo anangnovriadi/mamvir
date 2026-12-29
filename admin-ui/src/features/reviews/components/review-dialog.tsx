@@ -103,7 +103,7 @@ export function ReviewDialog({ order, review, onClose }: Props) {
               maxLength={1000}
               value={comment}
               onChange={(event) => setComment(event.target.value)}
-              placeholder='Contoh: mentor sabar menjelaskan analisis data, revisi jadi lebih terarah.'
+              placeholder='Contoh: penjelasan analisis data jelas, revisi jadi lebih terarah.'
               className='resize-none'
             />
           </div>

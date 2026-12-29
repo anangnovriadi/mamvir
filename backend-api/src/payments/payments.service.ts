@@ -7,8 +7,8 @@ import {
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { MoreThan, Not, Repository } from 'typeorm';
+import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
+import { DataSource, MoreThan, Not, Repository } from 'typeorm';
 import {
   amountDue,
   nextStage,
@@ -17,6 +17,10 @@ import {
 import { InvoiceStatus } from '../invoices/invoice-status.enum.js';
 import { Invoice } from '../invoices/invoice.entity.js';
 import { InvoicesService } from '../invoices/invoices.service.js';
+import { NotificationType } from '../notifications/notification-type.enum.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
+import { OrderStatus } from '../orders/order-status.enum.js';
+import { Order } from '../orders/order.entity.js';
 import { RoleName } from '../roles/role-name.enum.js';
 import type { User } from '../users/user.entity.js';
 import {
@@ -54,6 +58,8 @@ export class PaymentsService {
     @InjectRepository(Invoice) private readonly invoices: Repository<Invoice>,
     private readonly invoicesService: InvoicesService,
     private readonly midtrans: MidtransClient,
+    private readonly notifications: NotificationsService,
+    @InjectDataSource() private readonly dataSource: DataSource,
   ) {}
 
   /** Tagihan yang boleh diakses: admin semua, user hanya miliknya (selain itu 404). */
@@ -249,5 +255,99 @@ export class PaymentsService {
       this.logger.warn(`Cek status Midtrans gagal: ${String(error)}`);
     }
     return result();
+  }
+
+  /**
+   * Tutup halaman bayar yang belum dipakai. False bila masih ada pembayaran yang berjalan
+   * (nomor VA atau QR sudah dibuat) atau ternyata sudah dibayar, agar tagihan tidak
+   * dibatalkan saat uang mungkin masuk.
+   */
+  private async releasePendingPayments(invoiceId: string) {
+    const pending = await this.transactions.find({
+      where: { invoiceId, status: TransactionStatus.Pending },
+    });
+    for (const transaction of pending) {
+      if (!this.midtrans.configured) {
+        if (transaction.expiresAt > new Date()) return false;
+        continue;
+      }
+      const status = await this.midtrans.status(transaction.merchantOrderId);
+      if (status.state === 'paid') {
+        await this.apply(transaction, status);
+        return false;
+      }
+      // metode sudah dipilih (VA atau QR terbit) dan belum kedaluwarsa
+      if (status.state === 'pending' && status.method) return false;
+    }
+    if (pending.length) {
+      await this.transactions.update(
+        { invoiceId, status: TransactionStatus.Pending },
+        { status: TransactionStatus.Failed },
+      );
+    }
+    return true;
+  }
+
+  /** User membatalkan pesanannya sendiri selama belum dikonfirmasi dan belum dibayar. */
+  async cancelOrder(user: User, orderId: string) {
+    const invoice = await this.invoices.findOne({
+      where: { orderId },
+      relations: { order: { service: true, user: true } },
+    });
+    if (!invoice || invoice.order.userId !== user.id) {
+      throw new NotFoundException('Pesanan tidak ditemukan');
+    }
+    const { order } = invoice;
+    if (order.status !== OrderStatus.Pending) {
+      throw new BadRequestException(
+        'Pesanan yang sudah diproses tidak bisa dibatalkan sendiri. Hubungi admin.',
+      );
+    }
+    if (invoice.status !== InvoiceStatus.Unpaid) {
+      throw new BadRequestException(
+        'Pesanan yang sudah dibayar tidak bisa dibatalkan sendiri. Hubungi admin untuk pengembalian dana.',
+      );
+    }
+    let released: boolean;
+    try {
+      released = await this.releasePendingPayments(invoice.id);
+    } catch (error) {
+      this.logger.warn(`Cek pembayaran sebelum batal gagal: ${String(error)}`);
+      throw new BadGatewayException(
+        'Status pembayaran belum bisa dicek. Coba lagi sebentar lagi.',
+      );
+    }
+    if (!released) {
+      throw new BadRequestException(
+        'Masih ada pembayaran yang berjalan untuk pesanan ini. Tunggu sampai kedaluwarsa atau hubungi admin.',
+      );
+    }
+
+    const cancelled = await this.dataSource.transaction(async (manager) => {
+      const result = await manager
+        .getRepository(Order)
+        .update(
+          { id: orderId, status: OrderStatus.Pending },
+          { status: OrderStatus.Cancelled },
+        );
+      if (!result.affected) return false;
+      await manager
+        .getRepository(Invoice)
+        .update(
+          { id: invoice.id, status: InvoiceStatus.Unpaid },
+          { status: InvoiceStatus.Void },
+        );
+      return true;
+    });
+    if (!cancelled) {
+      throw new BadRequestException('Pesanan ini sudah tidak bisa dibatalkan.');
+    }
+    await this.notifications.notifyAdmins({
+      type: NotificationType.OrderStatus,
+      title: `${order.user.name} membatalkan pesanan`,
+      body: `${order.code} - ${order.service.name} dibatalkan sebelum dibayar.`,
+      orderId,
+    });
+    return { status: OrderStatus.Cancelled };
   }
 }

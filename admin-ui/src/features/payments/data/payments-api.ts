@@ -59,7 +59,13 @@ export function usePaymentWatcher(
         `/invoices/${invoiceId}/payment-status`
       )
       if (data.status !== status) {
-        for (const key of ['orders', 'documents', 'dashboard', 'notifications'])
+        for (const key of [
+          'orders',
+          'invoices',
+          'documents',
+          'dashboard',
+          'notifications',
+        ])
           void queryClient.invalidateQueries({ queryKey: [key] })
       }
       return data

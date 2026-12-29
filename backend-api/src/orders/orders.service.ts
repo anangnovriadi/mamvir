@@ -33,8 +33,7 @@ const STATUS_TEXT: Record<OrderStatus, string> = {
 const STATUS_MESSAGE: Record<OrderStatus, (service: string) => string> = {
   [OrderStatus.Pending]: (service) =>
     `${service} kembali menunggu konfirmasi admin.`,
-  [OrderStatus.InProgress]: (service) =>
-    `${service} mulai dikerjakan bersama mentor.`,
+  [OrderStatus.InProgress]: (service) => `${service} mulai dikerjakan.`,
   [OrderStatus.Completed]: (service) =>
     `${service} sudah selesai. Terima kasih! Bagikan pengalaman Anda lewat ulasan.`,
   [OrderStatus.Cancelled]: (service) => `${service} dibatalkan.`,

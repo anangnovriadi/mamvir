@@ -149,10 +149,10 @@ export function OrderChat({ orderId, closed, lockedNotice, contact }: Props) {
               {lockedNotice
                 ? me?.role === 'admin'
                   ? 'Diskusi terbuka setelah user melunasi tagihan.'
-                  : 'Setelah tagihan dibayar, Anda bisa berdiskusi dan mengirim file kepada mentor di sini.'
+                  : 'Setelah tagihan dibayar, Anda bisa berdiskusi dan mengirim file kepada admin di sini.'
                 : me?.role === 'admin'
                   ? 'Sapa user untuk memulai pengerjaan.'
-                  : 'Ceritakan kebutuhan Anda, mentor akan membalas di sini.'}
+                  : 'Ceritakan kebutuhan Anda, admin akan membalas di sini.'}
             </p>
           </div>
         ) : (

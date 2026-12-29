@@ -30,6 +30,7 @@ import { Route as AuthenticatedErrorsErrorRouteImport } from './routes/_authenti
 import { Route as AuthenticatedFinanceIndexRouteImport } from './routes/_authenticated/finance/index'
 import { Route as AuthenticatedHelpCenterIndexRouteImport } from './routes/_authenticated/help-center/index'
 import { Route as AuthenticatedInvoicesIndexRouteImport } from './routes/_authenticated/invoices/index'
+import { Route as AuthenticatedMyInvoicesIndexRouteImport } from './routes/_authenticated/my-invoices/index'
 import { Route as AuthenticatedMySchedulesIndexRouteImport } from './routes/_authenticated/my-schedules/index'
 import { Route as AuthenticatedMyServicesIndexRouteImport } from './routes/_authenticated/my-services/index'
 import { Route as AuthenticatedMyServicesOrderIdRouteImport } from './routes/_authenticated/my-services/$orderId'
@@ -155,6 +156,12 @@ const AuthenticatedInvoicesIndexRoute =
   AuthenticatedInvoicesIndexRouteImport.update({
     id: '/invoices/',
     path: '/invoices/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedMyInvoicesIndexRoute =
+  AuthenticatedMyInvoicesIndexRouteImport.update({
+    id: '/my-invoices/',
+    path: '/my-invoices/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedMySchedulesIndexRoute =
@@ -290,6 +297,7 @@ export interface FileRoutesByFullPath {
   '/finance/': typeof AuthenticatedFinanceIndexRoute
   '/help-center/': typeof AuthenticatedHelpCenterIndexRoute
   '/invoices/': typeof AuthenticatedInvoicesIndexRoute
+  '/my-invoices/': typeof AuthenticatedMyInvoicesIndexRoute
   '/my-schedules/': typeof AuthenticatedMySchedulesIndexRoute
   '/my-services/': typeof AuthenticatedMyServicesIndexRoute
   '/notifications/': typeof AuthenticatedNotificationsIndexRoute
@@ -327,6 +335,7 @@ export interface FileRoutesByTo {
   '/finance': typeof AuthenticatedFinanceIndexRoute
   '/help-center': typeof AuthenticatedHelpCenterIndexRoute
   '/invoices': typeof AuthenticatedInvoicesIndexRoute
+  '/my-invoices': typeof AuthenticatedMyInvoicesIndexRoute
   '/my-schedules': typeof AuthenticatedMySchedulesIndexRoute
   '/my-services': typeof AuthenticatedMyServicesIndexRoute
   '/notifications': typeof AuthenticatedNotificationsIndexRoute
@@ -369,6 +378,7 @@ export interface FileRoutesById {
   '/_authenticated/finance/': typeof AuthenticatedFinanceIndexRoute
   '/_authenticated/help-center/': typeof AuthenticatedHelpCenterIndexRoute
   '/_authenticated/invoices/': typeof AuthenticatedInvoicesIndexRoute
+  '/_authenticated/my-invoices/': typeof AuthenticatedMyInvoicesIndexRoute
   '/_authenticated/my-schedules/': typeof AuthenticatedMySchedulesIndexRoute
   '/_authenticated/my-services/': typeof AuthenticatedMyServicesIndexRoute
   '/_authenticated/notifications/': typeof AuthenticatedNotificationsIndexRoute
@@ -409,6 +419,7 @@ export interface FileRouteTypes {
     | '/finance/'
     | '/help-center/'
     | '/invoices/'
+    | '/my-invoices/'
     | '/my-schedules/'
     | '/my-services/'
     | '/notifications/'
@@ -446,6 +457,7 @@ export interface FileRouteTypes {
     | '/finance'
     | '/help-center'
     | '/invoices'
+    | '/my-invoices'
     | '/my-schedules'
     | '/my-services'
     | '/notifications'
@@ -487,6 +499,7 @@ export interface FileRouteTypes {
     | '/_authenticated/finance/'
     | '/_authenticated/help-center/'
     | '/_authenticated/invoices/'
+    | '/_authenticated/my-invoices/'
     | '/_authenticated/my-schedules/'
     | '/_authenticated/my-services/'
     | '/_authenticated/notifications/'
@@ -662,6 +675,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedInvoicesIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/my-invoices/': {
+      id: '/_authenticated/my-invoices/'
+      path: '/my-invoices'
+      fullPath: '/my-invoices/'
+      preLoaderRoute: typeof AuthenticatedMyInvoicesIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/my-schedules/': {
       id: '/_authenticated/my-schedules/'
       path: '/my-schedules'
@@ -824,6 +844,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedFinanceIndexRoute: typeof AuthenticatedFinanceIndexRoute
   AuthenticatedHelpCenterIndexRoute: typeof AuthenticatedHelpCenterIndexRoute
   AuthenticatedInvoicesIndexRoute: typeof AuthenticatedInvoicesIndexRoute
+  AuthenticatedMyInvoicesIndexRoute: typeof AuthenticatedMyInvoicesIndexRoute
   AuthenticatedMySchedulesIndexRoute: typeof AuthenticatedMySchedulesIndexRoute
   AuthenticatedMyServicesIndexRoute: typeof AuthenticatedMyServicesIndexRoute
   AuthenticatedNotificationsIndexRoute: typeof AuthenticatedNotificationsIndexRoute
@@ -844,6 +865,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedFinanceIndexRoute: AuthenticatedFinanceIndexRoute,
   AuthenticatedHelpCenterIndexRoute: AuthenticatedHelpCenterIndexRoute,
   AuthenticatedInvoicesIndexRoute: AuthenticatedInvoicesIndexRoute,
+  AuthenticatedMyInvoicesIndexRoute: AuthenticatedMyInvoicesIndexRoute,
   AuthenticatedMySchedulesIndexRoute: AuthenticatedMySchedulesIndexRoute,
   AuthenticatedMyServicesIndexRoute: AuthenticatedMyServicesIndexRoute,
   AuthenticatedNotificationsIndexRoute: AuthenticatedNotificationsIndexRoute,

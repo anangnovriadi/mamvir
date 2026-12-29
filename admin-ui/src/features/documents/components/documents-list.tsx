@@ -216,7 +216,7 @@ export function DocumentsList({
                 ? 'Ubah kata kunci atau filter sumber.'
                 : isAdmin
                   ? 'File yang dilampirkan saat memesan atau dikirim lewat diskusi akan muncul di sini.'
-                  : 'Lampiran pesanan Anda dan file dari mentor di diskusi akan muncul di sini.'}
+                  : 'Lampiran pesanan Anda dan file dari admin di diskusi akan muncul di sini.'}
           </p>
           {isError && (
             <Button
@@ -252,19 +252,13 @@ export function DocumentsList({
                   {...sortProps}
                 />
                 <SortableHead field='source' title='Sumber' {...sortProps} />
-                <SortableHead
-                  field='size'
-                  title='Ukuran'
-                  align='end'
-                  className='text-end'
-                  {...sortProps}
-                />
-                <SortableHead
-                  field='createdAt'
-                  title='Diunggah'
-                  className='hidden lg:table-cell'
-                  {...sortProps}
-                />
+                {/* ukuran dan tanggal unggah cukup ditampilkan, tanpa urutan */}
+                <TableHead className='h-11 bg-muted/40 text-end font-medium'>
+                  Ukuran
+                </TableHead>
+                <TableHead className='hidden h-11 bg-muted/40 font-medium lg:table-cell'>
+                  Diunggah
+                </TableHead>
                 <TableHead className='h-11 w-14 bg-muted/40 pe-4'>
                   <span className='sr-only'>Aksi</span>
                 </TableHead>
@@ -298,7 +292,7 @@ export function DocumentsList({
                         : document.uploader.name}
                     </div>
                     <div className='text-xs text-muted-foreground'>
-                      {document.uploader.role === 'admin' ? 'Mentor' : 'User'}
+                      {document.uploader.role === 'admin' ? 'Admin' : 'User'}
                     </div>
                   </TableCell>
                   <TableCell className='py-3'>

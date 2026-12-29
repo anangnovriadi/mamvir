@@ -94,7 +94,7 @@ export function RescheduleReview({ schedule }: { schedule: Schedule }) {
             maxLength={500}
             value={note}
             onChange={(event) => setNote(event.target.value)}
-            placeholder='Contoh: mentor tidak tersedia di jam itu, bisa pilih hari Rabu?'
+            placeholder='Contoh: jam itu tidak tersedia, bisa pilih hari Rabu?'
             className='resize-none'
           />
           <DialogFooter>

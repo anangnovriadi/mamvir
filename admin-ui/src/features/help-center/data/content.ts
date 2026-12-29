@@ -19,7 +19,7 @@ export const FAQ_CATEGORIES: {
   {
     value: 'pemesanan',
     label: 'Pemesanan',
-    desc: 'Cara memesan, status pesanan, dan diskusi dengan mentor.',
+    desc: 'Cara memesan, status pesanan, dan diskusi dengan admin.',
     icon: ShoppingBag01Icon,
   },
   {
@@ -37,7 +37,7 @@ export const FAQ_CATEGORIES: {
   {
     value: 'dokumen',
     label: 'Dokumen',
-    desc: 'Mengunggah file dan melihat file dari mentor.',
+    desc: 'Mengunggah file dan melihat file dari admin.',
     icon: Folder01Icon,
   },
   {
@@ -58,7 +58,7 @@ export const FAQS: { category: FaqCategory; q: string; a: string }[] = [
   {
     category: 'pemesanan',
     q: 'Layanan apa saja yang tersedia?',
-    a: 'Ada tiga kelompok: Tutoring & Asistensi (bimbingan langsung bersama mentor psikologi), Expert Judgement (penilaian ahli untuk validitas isi skala psikologi), serta Editorial & Konversi (proofreading, format APA, input dan olah data penelitian).',
+    a: 'Ada tiga kelompok: Tutoring & Asistensi (bimbingan langsung secara personal), Expert Judgement (penilaian ahli untuk validitas isi skala psikologi), serta Editorial & Konversi (proofreading, format APA, input dan olah data penelitian).',
   },
   {
     category: 'pemesanan',
@@ -67,18 +67,18 @@ export const FAQS: { category: FaqCategory; q: string; a: string }[] = [
   },
   {
     category: 'pemesanan',
-    q: 'Kenapa diskusi dengan mentor belum bisa dipakai?',
-    a: 'Diskusi dibuka setelah tagihan pesanan lunas. Begitu pembayaran Anda diterima, Anda bisa langsung berdiskusi dan mengirim file kepada mentor.',
+    q: 'Kenapa diskusi pesanan belum bisa dipakai?',
+    a: 'Diskusi dibuka setelah tagihan pesanan dibayar. Begitu pembayaran Anda diterima, Anda bisa langsung berdiskusi dan mengirim file kepada admin.',
   },
   {
     category: 'pemesanan',
-    q: 'Berapa lama mentor membalas pesanan?',
-    a: 'Setelah tagihan dibayar, mentor membalas di diskusi pesanan pada jam kerja. Anda mendapat notifikasi setiap ada pesan baru, jadi tidak perlu membuka halaman terus menerus.',
+    q: 'Berapa lama admin membalas pesan?',
+    a: 'Setelah tagihan dibayar, admin membalas di diskusi pesanan pada jam kerja. Anda mendapat notifikasi setiap ada pesan baru, jadi tidak perlu membuka halaman terus menerus.',
   },
   {
     category: 'pemesanan',
     q: 'Apa arti status pesanan?',
-    a: 'Menunggu Konfirmasi berarti pesanan sedang ditinjau mentor. Berjalan berarti sedang dikerjakan. Selesai berarti layanan sudah tuntas. Dibatalkan berarti pesanan tidak dilanjutkan.',
+    a: 'Menunggu Konfirmasi berarti pesanan sedang ditinjau admin. Berjalan berarti sedang dikerjakan. Selesai berarti layanan sudah tuntas. Dibatalkan berarti pesanan tidak dilanjutkan.',
   },
   {
     category: 'pemesanan',
@@ -98,13 +98,18 @@ export const FAQS: { category: FaqCategory; q: string; a: string }[] = [
   },
   {
     category: 'pembayaran',
+    q: 'Di mana melihat semua tagihan dan kwitansi?',
+    a: 'Buka menu Tagihan Saya. Di sana ada semua tagihan beserta statusnya, tombol bayar untuk tahap yang sedang berjalan, dan tombol Kwitansi untuk mengunduh bukti pembayaran dalam bentuk PDF.',
+  },
+  {
+    category: 'pembayaran',
     q: 'Kenapa file hasil saya terkunci?',
     a: 'File hasil terbuka setelah Pembayaran Akhir diterima. Buka detail pesanan, lalu tekan Bayar Pembayaran Akhir. Begitu pembayaran berhasil, file bisa dilihat dan diunduh.',
   },
   {
     category: 'pembayaran',
     q: 'Bagaimana memantau progres pesanan?',
-    a: 'Buka detail pesanan di Layanan Saya. Bagian Progres Pengerjaan menampilkan tahapan pesanan beserta langkah pengerjaan dari mentor, sampai hasil dikirim.',
+    a: 'Buka detail pesanan di Layanan Saya. Bagian Progres Pengerjaan menampilkan tahapan pesanan beserta langkah pengerjaan dari admin, sampai hasil dikirim.',
   },
   {
     category: 'pembayaran',
@@ -130,12 +135,12 @@ export const FAQS: { category: FaqCategory; q: string; a: string }[] = [
   {
     category: 'jadwal',
     q: 'Bagaimana cara menjadwalkan sesi Tutoring & Asistensi?',
-    a: 'Setelah pembayaran lunas, buka Jadwal Saya lalu tekan Pilih Jadwal pada pesanan Anda. Pilih tanggal, lalu salah satu jam yang tersedia (paling cepat 24 jam dari sekarang, paling jauh 30 hari ke depan). Mentor akan menambahkan link Google Meet.',
+    a: 'Setelah pembayaran lunas, buka Jadwal Saya lalu tekan Pilih Jadwal pada pesanan Anda. Pilih tanggal, lalu salah satu jam yang tersedia (paling cepat 24 jam dari sekarang, paling jauh 30 hari ke depan). Link Google Meet dibuat otomatis dan muncul di Jadwal Saya.',
   },
   {
     category: 'jadwal',
     q: 'Kenapa jam yang saya inginkan tidak bisa dipilih?',
-    a: 'Jam yang bisa dipilih mengikuti jadwal mentor. Jam bertanda Terisi sudah dipilih user lain, jadi silakan pilih jam lain. Jika tidak ada jam yang cocok, tanyakan lewat diskusi pesanan.',
+    a: 'Jam yang bisa dipilih mengikuti jadwal yang dibuka admin. Jam bertanda Terisi sudah dipilih user lain, jadi silakan pilih jam lain. Jika tidak ada jam yang cocok, tanyakan lewat diskusi pesanan.',
   },
   {
     category: 'jadwal',
@@ -145,12 +150,12 @@ export const FAQS: { category: FaqCategory; q: string; a: string }[] = [
   {
     category: 'jadwal',
     q: 'Bisakah saya mengganti jadwal sesi?',
-    a: 'Bisa. Tekan Ganti Jadwal pada sesi di Jadwal Saya, pilih tanggal dan jam lain yang tersedia, lalu kirim. Ganti jadwal paling lambat 24 jam sebelum sesi dimulai. Jam yang Anda usulkan ditahan untuk Anda sampai mentor menyetujui atau menolak permintaan Anda.',
+    a: 'Bisa. Tekan Ganti Jadwal pada sesi di Jadwal Saya, pilih tanggal dan jam lain yang tersedia, lalu kirim. Ganti jadwal paling lambat 24 jam sebelum sesi dimulai. Jam yang Anda usulkan ditahan untuk Anda sampai admin menyetujui atau menolak permintaan Anda.',
   },
   {
     category: 'jadwal',
     q: 'Link Google Meet belum muncul, bagaimana?',
-    a: 'Link akan diisi mentor sebelum sesi dimulai. Jika sudah dekat waktu sesi dan link belum ada, tanyakan lewat diskusi pesanan atau WhatsApp admin.',
+    a: 'Link dibuat otomatis begitu jadwal tersimpan. Jika sudah dekat waktu sesi dan link belum ada, tanyakan lewat diskusi pesanan atau WhatsApp admin.',
   },
   // dokumen
   {
@@ -160,8 +165,8 @@ export const FAQS: { category: FaqCategory; q: string; a: string }[] = [
   },
   {
     category: 'dokumen',
-    q: 'Di mana saya melihat file dari mentor?',
-    a: 'File yang dikirim mentor ada di diskusi pesanan dan di menu Dokumen. Sebagian besar file bisa dipratinjau langsung tanpa diunduh.',
+    q: 'Di mana saya melihat file dari admin?',
+    a: 'File yang dikirim admin ada di diskusi pesanan dan di menu Dokumen. Sebagian besar file bisa dipratinjau langsung tanpa diunduh.',
   },
   // akun
   {

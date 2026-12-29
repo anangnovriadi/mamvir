@@ -39,6 +39,7 @@ import {
   useOrder,
   useUpdateOrderStatus,
 } from '../data/orders-api'
+import { CancelOrder } from './cancel-order'
 import { OrderChat } from './order-chat'
 import { OrderDeliverables } from './order-deliverables'
 import { OrderProgress } from './order-progress'
@@ -365,6 +366,18 @@ export function OrderDetail({ orderId, mode }: Props) {
                 <PaymentAction
                   invoice={order.invoice}
                   deliveredAt={order.deliveredAt}
+                />
+              )}
+            {/* user bisa membatalkan sendiri selama belum dikonfirmasi dan belum dibayar */}
+            {mode === 'user' &&
+              order.status === 'pending' &&
+              order.invoice?.status === 'unpaid' && (
+                <CancelOrder
+                  order={{
+                    id: order.id,
+                    code: order.code,
+                    serviceName: order.service.name,
+                  }}
                 />
               )}
             {mode === 'admin' && order.invoice && (

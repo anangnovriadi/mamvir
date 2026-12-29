@@ -9,7 +9,10 @@ import { InvoiceResponseDto } from './dto/invoice-response.dto.js';
 import { ListInvoicesQueryDto } from './dto/list-invoices-query.dto.js';
 import { UpdateInvoiceDto } from './dto/update-invoice.dto.js';
 import { OrderStatus } from '../orders/order-status.enum.js';
-import type { PaymentStage } from './invoice-payments.js';
+import { type PaymentStage, WORK_STARTED } from './invoice-payments.js';
+import { ReceiptService } from './receipt.service.js';
+import { RoleName } from '../roles/role-name.enum.js';
+import type { User } from '../users/user.entity.js';
 import { InvoiceStatus } from './invoice-status.enum.js';
 import { InvoicesRepository } from './invoices.repository.js';
 
@@ -20,6 +23,7 @@ export class InvoicesService {
   constructor(
     private readonly invoices: InvoicesRepository,
     private readonly notifications: NotificationsService,
+    private readonly receipts: ReceiptService,
   ) {}
 
   async list({ page, limit, status, search }: ListInvoicesQueryDto) {
@@ -37,6 +41,53 @@ export class InvoicesService {
 
   summary() {
     return this.invoices.summary();
+  }
+
+  /** Tagihan Saya: semua tagihan dari pesanan milik user. */
+  async listMine(user: User, { page, limit, status }: ListInvoicesQueryDto) {
+    const [rows, total] = await this.invoices.findPage({
+      page,
+      limit,
+      status,
+      userId: user.id,
+    });
+    return {
+      data: rows.map((invoice) => InvoiceResponseDto.from(invoice)),
+      meta: { page, limit, total, totalPages: Math.ceil(total / limit) },
+    };
+  }
+
+  /** Jumlah tagihan user per status, untuk angka di tab Tagihan Saya. */
+  async countsMine(user: User) {
+    const summary = await this.invoices.summary(user.id);
+    const { unpaid, partial, paid } = summary;
+    return {
+      // Semua juga mencakup tagihan dari pesanan yang dibatalkan
+      all: unpaid.count + partial.count + paid.count + summary.void.count,
+      unpaid: unpaid.count,
+      partial: partial.count,
+      paid: paid.count,
+    };
+  }
+
+  /** Kwitansi PDF: pemilik pesanan atau admin, setelah ada pembayaran yang diterima. */
+  async receipt(user: User, id: string) {
+    const invoice = await this.invoices.findOne(id);
+    if (
+      !invoice ||
+      (user.role.name !== RoleName.Admin && invoice.order.userId !== user.id)
+    ) {
+      throw new NotFoundException('Tagihan tidak ditemukan');
+    }
+    if (!WORK_STARTED.includes(invoice.status)) {
+      throw new BadRequestException(
+        'Kwitansi tersedia setelah pembayaran diterima',
+      );
+    }
+    return {
+      fileName: `Kwitansi ${invoice.code}.pdf`,
+      pdf: await this.receipts.generate(invoice),
+    };
   }
 
   private async findOrFail(id: string) {
@@ -155,7 +206,7 @@ export class InvoicesService {
       title: initial ? 'Pembayaran Awal diterima' : 'Pembayaran diterima',
       body: initial
         ? `${order.service.name} mulai dikerjakan. Pantau progresnya di detail pesanan.`
-        : `Tagihan ${order.service.name} sudah lunas. Mentor akan segera memulai.`,
+        : `Tagihan ${order.service.name} sudah lunas. Pesanan segera dikerjakan.`,
       orderId: existing.orderId,
     });
     await this.notifications.notifyAdmins({

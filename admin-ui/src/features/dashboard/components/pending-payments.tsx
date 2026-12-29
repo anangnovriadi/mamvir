@@ -13,7 +13,7 @@ type Props = { invoices: StudentDashboard['unpaidInvoices'] }
 /** Pengingat tagihan yang bisa dibayar sekarang, tampil di atas dashboard user. */
 export function PendingPayments({ invoices }: Props) {
   if (invoices.length === 0) return null
-  // daftar dibatasi 5; sisanya dibayar dari Layanan Saya
+  // daftar dibatasi 5; sisanya di Tagihan Saya
   const more = invoices.length >= 5
 
   return (
@@ -80,10 +80,10 @@ export function PendingPayments({ invoices }: Props) {
       </ul>
       {more && (
         <Link
-          to='/my-services'
+          to='/my-invoices'
           className='block border-t border-amber-200/70 bg-background/70 px-5 py-2.5 text-sm text-muted-foreground transition-colors hover:text-foreground dark:border-amber-900'
         >
-          Lihat tagihan lainnya di Layanan Saya
+          Lihat semua di Tagihan Saya
         </Link>
       )}
     </section>

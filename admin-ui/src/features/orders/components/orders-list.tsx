@@ -24,6 +24,7 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableHead,
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
@@ -196,7 +197,7 @@ export function OrdersList({
                 ? 'Ubah kata kunci atau filter status.'
                 : isAdmin
                   ? 'Pesanan dari user akan muncul di sini.'
-                  : 'Pesan layanan untuk mulai diskusi dengan mentor.'}
+                  : 'Pesan layanan untuk mulai diskusi dengan admin.'}
           </p>
           {isError ? (
             <Button
@@ -247,12 +248,10 @@ export function OrdersList({
                   className='hidden lg:table-cell'
                   {...sortProps}
                 />
-                <SortableHead
-                  field='status'
-                  title='Status'
-                  className='pe-4'
-                  {...sortProps}
-                />
+                {/* status sudah bisa difilter, jadi tidak perlu diurutkan */}
+                <TableHead className='h-11 bg-muted/40 pe-4 font-medium'>
+                  Status
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

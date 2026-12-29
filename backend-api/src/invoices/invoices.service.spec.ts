@@ -6,6 +6,7 @@ import { InvoiceStatus } from './invoice-status.enum.js';
 import type { Invoice } from './invoice.entity.js';
 import { InvoicesRepository } from './invoices.repository.js';
 import { InvoicesService } from './invoices.service.js';
+import { ReceiptService } from './receipt.service.js';
 
 const invoice = (status = InvoiceStatus.Unpaid) =>
   ({
@@ -33,6 +34,8 @@ const notifications = {
   notifyDiscussion: vi.fn(),
 };
 
+const receipts = { generate: vi.fn().mockResolvedValue(Buffer.from('%PDF')) };
+
 describe('InvoicesService', () => {
   let service: InvoicesService;
   const repo = {
@@ -51,6 +54,7 @@ describe('InvoicesService', () => {
         InvoicesService,
         { provide: NotificationsService, useValue: notifications },
         { provide: InvoicesRepository, useValue: repo },
+        { provide: ReceiptService, useValue: receipts },
       ],
     }).compile();
     service = moduleRef.get(InvoicesService);
@@ -183,5 +187,33 @@ describe('InvoicesService', () => {
     await expect(service.update('x', { amount: 1 })).rejects.toBeInstanceOf(
       NotFoundException,
     );
+  });
+
+  describe('kwitansi', () => {
+    const owner = { id: 'u-1', role: { name: 'user' } } as never;
+    const other = { id: 'u-2', role: { name: 'user' } } as never;
+
+    it('pemilik mengunduh kwitansi tagihan yang sudah dibayar', async () => {
+      repo.findOne.mockResolvedValue(invoice(InvoiceStatus.Partial));
+      await expect(service.receipt(owner, 'i-1')).resolves.toMatchObject({
+        fileName: 'Kwitansi INV-ABC234.pdf',
+      });
+      expect(receipts.generate).toHaveBeenCalled();
+    });
+
+    it('user lain tidak bisa mengunduh kwitansi', async () => {
+      repo.findOne.mockResolvedValue(invoice(InvoiceStatus.Paid));
+      await expect(service.receipt(other, 'i-1')).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+    });
+
+    it('belum ada pembayaran: kwitansi belum tersedia', async () => {
+      repo.findOne.mockResolvedValue(invoice(InvoiceStatus.Unpaid));
+      await expect(service.receipt(owner, 'i-1')).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+      expect(receipts.generate).not.toHaveBeenCalled();
+    });
   });
 });

@@ -38,6 +38,17 @@ export class PaymentsController {
     return this.payments.refreshStatus(user, invoiceId);
   }
 
+  /** User membatalkan pesanannya sendiri selama belum dikonfirmasi dan belum dibayar. */
+  @Post('orders/:orderId/cancel')
+  @Can.Anyone()
+  @HttpCode(200)
+  cancel(
+    @CurrentUser() user: User,
+    @Param('orderId', ParseUUIDPipe) orderId: string,
+  ) {
+    return this.payments.cancelOrder(user, orderId);
+  }
+
   /** Notifikasi HTTP (JSON) dari server Midtrans setiap status transaksi berubah. */
   @Post('payments/midtrans/notification')
   @Public()

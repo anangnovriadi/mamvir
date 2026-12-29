@@ -134,7 +134,7 @@ export function CreateOrderDialog({
             </DialogTitle>
             <DialogDescription>
               Pilih layanan dan ceritakan kebutuhan Anda. Setelah tagihan
-              dibayar, diskusi dengan mentor terbuka di halaman pesanan.
+              dibayar, diskusi dengan admin terbuka di halaman pesanan.
             </DialogDescription>
             {/* penanda langkah: dua bagian sama lebar dengan garis progres */}
             <ol className='mt-4 grid grid-cols-2 gap-3'>

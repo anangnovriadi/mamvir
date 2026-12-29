@@ -154,7 +154,7 @@ function StudentView({ data }: { data: StudentDashboard }) {
             </h2>
             <p className='text-sm text-muted-foreground'>
               Pesan layanan skripsi psikologi, lalu diskusikan langsung dengan
-              mentor.
+              admin Mamvir.
             </p>
           </div>
           <div className='flex flex-wrap gap-2'>

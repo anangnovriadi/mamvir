@@ -241,9 +241,7 @@ export class AvailabilityService {
     }
     const { date, weekday, time } = wibParts(startsAt);
     if (await this.closures.existsBy({ date })) {
-      throw new BadRequestException(
-        'Mentor libur di tanggal ini. Pilih tanggal lain.',
-      );
+      throw new BadRequestException('Tanggal ini libur. Pilih tanggal lain.');
     }
     const open = await this.availability.existsBy({ weekday, startTime: time });
     if (!open) {

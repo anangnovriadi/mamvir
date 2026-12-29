@@ -47,6 +47,12 @@ export const sidebarData: SidebarData = {
           roles: ['user'],
         },
         {
+          title: 'Tagihan Saya',
+          url: '/my-invoices',
+          icon: Invoice01Icon,
+          roles: ['user'],
+        },
+        {
           title: 'Pesanan',
           url: '/orders',
           icon: ShoppingBag01Icon,

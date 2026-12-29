@@ -41,7 +41,7 @@ export function RescheduleDialog({ schedule, onClose }: Props) {
         proposedStartsAt: proposed,
         reason: reason.trim() || undefined,
       })
-      toast.success('Permintaan ganti jadwal terkirim ke mentor.')
+      toast.success('Permintaan ganti jadwal terkirim ke admin.')
       onClose()
     } catch (error) {
       toast.error(getApiErrorMessage(error, 'Gagal mengajukan ganti jadwal.'))
@@ -58,7 +58,7 @@ export function RescheduleDialog({ schedule, onClose }: Props) {
           <DialogHeader>
             <DialogTitle>Ajukan Ganti Jadwal</DialogTitle>
             <DialogDescription>
-              Pilih jam lain yang tersedia. Mentor akan menyetujui atau menolak
+              Pilih jam lain yang tersedia. Admin akan menyetujui atau menolak
               usulan Anda.
             </DialogDescription>
           </DialogHeader>

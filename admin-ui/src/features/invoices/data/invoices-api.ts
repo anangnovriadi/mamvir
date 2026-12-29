@@ -5,6 +5,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { api } from '@/lib/api'
+import { saveBlob } from '@/lib/files'
 import { type OrderStatus } from '@/features/orders/data/orders-api'
 
 export type InvoiceStatus = 'unpaid' | 'partial' | 'paid' | 'void'
@@ -98,4 +99,44 @@ export function useUpdateInvoice() {
     },
     onError: () => {},
   })
+}
+
+export type MyInvoicesQuery = {
+  page: number
+  limit: number
+  status?: InvoiceStatus
+}
+
+/** Tagihan Saya: tagihan dari pesanan milik user. */
+export function useMyInvoices(query: MyInvoicesQuery) {
+  return useQuery({
+    queryKey: ['invoices', 'mine', query],
+    queryFn: async () =>
+      (await api.get<InvoicesPage>('/invoices/mine', { params: query })).data,
+    placeholderData: keepPreviousData,
+  })
+}
+
+export type MyInvoiceCounts = {
+  all: number
+  unpaid: number
+  partial: number
+  paid: number
+}
+
+/** Jumlah tagihan user per status, untuk angka di tab. */
+export function useMyInvoiceCounts() {
+  return useQuery({
+    queryKey: ['invoices', 'mine', 'counts'],
+    queryFn: async () =>
+      (await api.get<MyInvoiceCounts>('/invoices/mine/counts')).data,
+  })
+}
+
+/** Unduh kwitansi PDF (setelah pembayaran diterima). */
+export async function downloadReceipt(invoice: { id: string; code: string }) {
+  const { data } = await api.get<Blob>(`/invoices/${invoice.id}/receipt`, {
+    responseType: 'blob',
+  })
+  saveBlob(data, `Kwitansi ${invoice.code}.pdf`)
 }

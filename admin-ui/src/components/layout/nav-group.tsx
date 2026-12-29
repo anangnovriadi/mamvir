@@ -41,7 +41,10 @@ export function NavGroup({ title, items }: NavGroupProps) {
   return (
     // sidebar diciutkan: judul grup tersembunyi, jadi jarak antargrup ikut dirapatkan
     <SidebarGroup className='group-data-[collapsible=icon]:py-0.5'>
-      <SidebarGroupLabel>{title}</SidebarGroupLabel>
+      {/* diciutkan: judul tak terlihat tidak boleh menghalangi klik ikon di atasnya */}
+      <SidebarGroupLabel className='group-data-[collapsible=icon]:pointer-events-none'>
+        {title}
+      </SidebarGroupLabel>
       <SidebarMenu>
         {items.map((item) => {
           const key = `${item.title}-${item.url}`
