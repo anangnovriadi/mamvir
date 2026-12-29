@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { formatDistanceToNowStrict } from 'date-fns'
 import { Link } from '@tanstack/react-router'
 import { Notification01Icon } from '@hugeicons/core-free-icons'
@@ -25,7 +25,7 @@ import { useOpenNotification } from '@/features/notifications/data/use-open-noti
 export function NotificationsDropdown() {
   const [open, setOpen] = useState(false)
   const { data: counts } = useNotificationCounts()
-  // dropdown hanya menampilkan yang terbaru; sisanya di halaman Notifikasi
+  // lima terbaru di dropdown; lengkapnya di halaman Notifikasi
   const { data, isLoading } = useNotifications(
     { page: 1, limit: 5 },
     { enabled: open }
@@ -34,6 +34,21 @@ export function NotificationsDropdown() {
   const openNotification = useOpenNotification()
   const unreadCount = counts?.unread ?? 0
   const latest = data?.data ?? []
+  // lima notifikasi: tinggi dipotong tepat sesudah yang keempat sehingga yang kelima digulir;
+  // empat atau kurang tampil utuh tanpa gulir. Diukur setiap kali daftar dipasang
+  // (dropdown dibuka) atau isinya berubah, juga bila data sudah ada di cache.
+  const [maxHeight, setMaxHeight] = useState<number>()
+  const listRef = useCallback(
+    (list: HTMLUListElement | null) => {
+      if (!list) return
+      const fifth = list.children[4] as HTMLElement | undefined
+      // dikurangi 1px agar garis atas notifikasi kelima tidak menumpuk dengan garis tombol di bawah
+      setMaxHeight(fifth ? fifth.offsetTop - 1 : undefined)
+    },
+    // daftar berubah: ukur ulang
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [data]
+  )
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -49,7 +64,7 @@ export function NotificationsDropdown() {
           </span>
         </Button>
       </PopoverTrigger>
-      <PopoverContent align='end' className='w-80 p-0'>
+      <PopoverContent align='end' className='w-96 p-0'>
         <div className='flex items-center justify-between border-b px-4 py-3'>
           <p className='text-sm font-medium'>Notifikasi</p>
           {unreadCount > 0 && (
@@ -81,7 +96,11 @@ export function NotificationsDropdown() {
             Belum ada notifikasi
           </p>
         ) : (
-          <ul className='max-h-80 divide-y overflow-y-auto'>
+          <ul
+            ref={listRef}
+            style={{ maxHeight }}
+            className='relative divide-y overflow-y-auto'
+          >
             {latest.map((n) => (
               <li key={n.id}>
                 <button

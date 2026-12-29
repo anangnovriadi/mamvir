@@ -29,7 +29,7 @@ export type Order = {
   status: OrderStatus
   notes: string | null
   service: ServiceItem
-  customer: { id: string; name: string; email: string }
+  customer: { id: string; name: string; email: string; phone: string | null }
   invoice: {
     id: string
     code: string

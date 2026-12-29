@@ -19,7 +19,7 @@ export function useUpdateProfile() {
   const queryClient = useQueryClient()
   const setUser = useAuthStore((state) => state.auth.setUser)
   return useMutation({
-    mutationFn: async (changes: { name: string }) =>
+    mutationFn: async (changes: { name: string; phone: string }) =>
       (await api.patch<AuthUser>('/profile', changes)).data,
     onSuccess: (user) => {
       queryClient.setQueryData(PROFILE_KEY, user)

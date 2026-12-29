@@ -56,7 +56,10 @@ export class UsersRepository {
   }
 
   /** Ubah data profil (saat ini hanya nama). */
-  async updateProfile(id: string, changes: { name: string }) {
+  async updateProfile(
+    id: string,
+    changes: { name: string; phone?: string | null },
+  ) {
     await this.users.update({ id }, changes);
     return this.findById(id);
   }

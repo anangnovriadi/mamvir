@@ -16,7 +16,7 @@ export class OrderResponseDto {
   status: OrderStatus;
   notes: string | null;
   service: ServiceItemResponseDto;
-  customer: { id: string; name: string; email: string };
+  customer: { id: string; name: string; email: string; phone: string | null };
   invoice: {
     id: string;
     code: string;
@@ -41,6 +41,7 @@ export class OrderResponseDto {
         id: order.user.id,
         name: order.user.name,
         email: order.user.email,
+        phone: order.user.phone ?? null,
       },
       invoice: order.invoice
         ? {

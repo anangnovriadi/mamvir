@@ -61,13 +61,13 @@ export function ProfileDropdown({ user }: NavUserProps) {
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
             <DropdownMenuItem asChild>
-              <Link to='/settings'>
+              <Link to='/profile'>
                 <HugeiconsIcon icon={UserIcon} />
                 Profil
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
-              <Link to='/settings/appearance'>
+              <Link to='/settings'>
                 <HugeiconsIcon icon={Settings01Icon} />
                 Pengaturan
               </Link>

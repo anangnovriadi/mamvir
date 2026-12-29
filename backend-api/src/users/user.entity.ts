@@ -18,6 +18,10 @@ export class User extends TimestampedEntity {
   @Column({ type: 'varchar', length: 100 })
   name: string;
 
+  /** Nomor WhatsApp opsional, format 62xxx tanpa spasi. */
+  @Column({ type: 'varchar', length: 20, nullable: true })
+  phone: string | null;
+
   /** Selalu disimpan huruf kecil (lihat DTO), unik di database. */
   @Index('UQ_users_email', { unique: true })
   @Column({ type: 'varchar', length: 255 })

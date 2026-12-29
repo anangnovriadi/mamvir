@@ -1,6 +1,7 @@
-import { Body, Controller, Get, Patch } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Patch, Post } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
+import { ChangePasswordDto } from './dto/change-password.dto.js';
 import { UpdateProfileDto } from './dto/update-profile.dto.js';
 import { UserResponseDto } from './dto/user-response.dto.js';
 import { ProfileService } from './profile.service.js';
@@ -20,5 +21,14 @@ export class ProfileController {
   @Patch()
   update(@CurrentUser('id') userId: string, @Body() body: UpdateProfileDto) {
     return this.profileService.update(userId, body);
+  }
+
+  @Post('password')
+  @HttpCode(204)
+  async changePassword(
+    @CurrentUser('id') userId: string,
+    @Body() body: ChangePasswordDto,
+  ) {
+    await this.profileService.changePassword(userId, body);
   }
 }

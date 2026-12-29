@@ -338,6 +338,16 @@ export function OrderDetail({ orderId, mode }: Props) {
             <InfoRow label='User'>
               <p className='font-medium'>{order.customer.name}</p>
               <p className='text-muted-foreground'>{order.customer.email}</p>
+              {order.customer.phone && (
+                <a
+                  href={`https://wa.me/${order.customer.phone}`}
+                  target='_blank'
+                  rel='noreferrer'
+                  className='text-muted-foreground underline-offset-4 hover:text-foreground hover:underline'
+                >
+                  WhatsApp 0{order.customer.phone.replace(/^62/, '')}
+                </a>
+              )}
             </InfoRow>
           )}
           <InfoRow label='Pembayaran'>

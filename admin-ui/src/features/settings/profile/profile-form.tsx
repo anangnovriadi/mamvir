@@ -30,7 +30,19 @@ const profileSchema = z.object({
     .trim()
     .min(1, 'Silakan masukkan nama lengkap Anda.')
     .max(100, 'Nama maksimal 100 karakter.'),
+  // opsional; server merapikan menjadi format 62xxx
+  phone: z
+    .string()
+    .trim()
+    .refine(
+      (value) => !value || /^(\+?62|0)8[\d\s-]{7,15}$/.test(value),
+      'Nomor WhatsApp tidak valid. Contoh: 081234567890'
+    ),
 })
+
+/** 62812... ditampilkan sebagai 0812... agar mudah dikenali. */
+const localPhone = (phone?: string | null) =>
+  phone ? `0${phone.replace(/^62/, '')}` : ''
 
 type ProfileValues = z.infer<typeof profileSchema>
 
@@ -48,17 +60,20 @@ export function ProfileForm({ profile }: { profile: AuthUser }) {
 
   const form = useForm<ProfileValues>({
     resolver: zodResolver(profileSchema),
-    defaultValues: { name: profile.name },
+    defaultValues: { name: profile.name, phone: localPhone(profile.phone) },
   })
 
   // isi ulang saat data profil dari server berubah
   useEffect(() => {
-    form.reset({ name: profile.name })
-  }, [form, profile.name])
+    form.reset({ name: profile.name, phone: localPhone(profile.phone) })
+  }, [form, profile.name, profile.phone])
 
   async function onSubmit(values: ProfileValues) {
     try {
-      await updateProfile.mutateAsync({ name: values.name })
+      await updateProfile.mutateAsync({
+        name: values.name,
+        phone: values.phone,
+      })
       toast.success('Profil berhasil diperbarui.')
     } catch (error) {
       toast.error(getApiErrorMessage(error, 'Gagal menyimpan profil.'))
@@ -115,6 +130,36 @@ export function ProfileForm({ profile }: { profile: AuthUser }) {
                 <FormItem>
                   <FormControl>
                     <Input id='profile-name' autoComplete='name' {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </SettingRow>
+
+          <SettingRow
+            label='Nomor WhatsApp'
+            hint={
+              profile.role === 'admin'
+                ? 'Opsional.'
+                : 'Opsional, untuk dihubungi admin.'
+            }
+            htmlFor='profile-phone'
+          >
+            <FormField
+              control={form.control}
+              name='phone'
+              render={({ field }) => (
+                <FormItem>
+                  <FormControl>
+                    <Input
+                      id='profile-phone'
+                      type='tel'
+                      inputMode='tel'
+                      autoComplete='tel'
+                      placeholder='081234567890'
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

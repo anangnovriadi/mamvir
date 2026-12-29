@@ -6,6 +6,8 @@ export class UserResponseDto {
   id: string;
   name: string;
   email: string;
+  /** Nomor WhatsApp (62xxx), null bila belum diisi. */
+  phone: string | null;
   role: RoleName;
   createdAt: string;
 
@@ -14,6 +16,7 @@ export class UserResponseDto {
       id: user.id,
       name: user.name,
       email: user.email,
+      phone: user.phone ?? null,
       role: user.role.name,
       createdAt: user.createdAt.toISOString(),
     };
