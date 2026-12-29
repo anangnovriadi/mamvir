@@ -291,19 +291,27 @@ export function OrderDetail({ orderId, mode }: Props) {
         }
       />
 
-      <aside className='relative rounded-sm border bg-card lg:min-h-0 lg:[scrollbar-width:none] lg:overflow-y-auto lg:[&::-webkit-scrollbar]:hidden'>
-        <div className='flex items-start justify-between gap-3 border-b px-5 py-4'>
+      {/* kepala panel tetap di tempat; hanya isi di bawahnya yang digulir */}
+      <aside className='flex flex-col rounded-sm border bg-card lg:min-h-0 lg:overflow-hidden'>
+        {/* gaya sama dengan kepala diskusi di sebelahnya */}
+        <div className='flex shrink-0 items-center justify-between gap-3 rounded-t-sm border-b bg-muted/50 px-4 py-3'>
           <div className='min-w-0'>
-            <p className='text-xs text-muted-foreground'>{order.code}</p>
-            <h2 className='mt-0.5 font-semibold'>{order.service.name}</h2>
-            <p className='text-sm text-muted-foreground'>
-              {CATEGORY_LABELS[order.service.category]}
-            </p>
+            <h2 className='truncate text-sm font-semibold'>
+              {order.service.name}
+            </h2>
+            <div className='mt-0.5 flex min-w-0 items-center gap-2'>
+              <span className='truncate text-xs text-muted-foreground'>
+                {CATEGORY_LABELS[order.service.category]}
+              </span>
+              <span className='shrink-0 rounded-sm border bg-background px-1.5 py-px text-[11px] font-medium tracking-wide text-muted-foreground'>
+                {order.code}
+              </span>
+            </div>
           </div>
           <StatusBadge status={order.status} />
         </div>
 
-        <dl className='divide-y'>
+        <dl className='relative divide-y lg:min-h-0 lg:flex-1 lg:overflow-y-auto'>
           {mode === 'admin' && (
             <InfoRow label='Status'>
               <Select
