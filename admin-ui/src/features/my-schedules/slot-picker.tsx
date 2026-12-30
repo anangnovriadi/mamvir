@@ -5,6 +5,17 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { DatePicker } from '@/components/date-picker'
 import { useSlots } from '@/features/schedules/data/schedules-api'
 
+// lama satu sesi, sama dengan SLOT_MINUTES di backend
+const SESSION_MINUTES = 60
+
+/** "19:00" -> "19.00 - 20.00" */
+function slotRange(time: string) {
+  const [h, m] = time.split(':').map(Number)
+  const end = h * 60 + m + SESSION_MINUTES
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${pad(h)}.${pad(m)} - ${pad(Math.floor(end / 60) % 24)}.${pad(end % 60)}`
+}
+
 type Props = {
   /** startsAt (ISO) slot terpilih. */
   value: string | null
@@ -77,10 +88,10 @@ export function SlotPicker({ value, onChange, excludeScheduleId }: Props) {
           <p className='text-sm font-medium'>
             Jam{' '}
             <span className='font-normal text-muted-foreground'>
-              (WIB, 60 menit)
+              (WIB, {SESSION_MINUTES} menit)
             </span>
           </p>
-          <div className='grid grid-cols-3 gap-2 sm:grid-cols-4'>
+          <div className='grid grid-cols-2 gap-2 sm:grid-cols-3'>
             {selectedDay.slots.map((slot) => {
               const selected = value === slot.startsAt
               return (
@@ -100,7 +111,7 @@ export function SlotPicker({ value, onChange, excludeScheduleId }: Props) {
                   )}
                 >
                   <span className={cn(!slot.available && 'line-through')}>
-                    {slot.time.replace(':', '.')}
+                    {slotRange(slot.time)}
                   </span>
                   {!slot.available && (
                     <span className='text-[10px] leading-none'>Terisi</span>

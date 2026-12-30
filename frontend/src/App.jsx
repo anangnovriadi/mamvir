@@ -382,7 +382,7 @@ function Hero() {
             <br />
             <span className="gradient-text">Skripsi Psikologi</span>
             <br />
-            Sampai Lulus
+            Sampai Sidang
           </h1>
           <p className="tagline">
             Judul. Data. <span>Sidang.</span>
@@ -508,8 +508,8 @@ function Programs() {
               <span className="gradient-text">Layanan</span> Mamvir
             </h2>
             <p>
-              Tutoring, expert judgement, editorial, sampai olah data untuk skripsi dan tesis
-              psikologi, bersama pendamping yang kompeten.
+              Tutoring, expert judgement, editorial, sampai pendampingan olah data untuk skripsi dan
+              tesis psikologi. Kami mendampingi, naskah dan penelitian tetap Anda yang menulis.
             </p>
           </div>
         </div>
@@ -706,6 +706,10 @@ function Footer() {
                 <Icon name="mail" size={16} />
                 {contact.email}
               </a>
+              <a href={waLink(whatsapp.message)} target="_blank" rel="noopener noreferrer">
+                <Icon name="chat" size={16} />
+                {formatPhone(whatsapp.number)}
+              </a>
               <p>
                 <Icon name="pin" size={16} />
                 <span>{contact.address}</span>
@@ -719,6 +723,7 @@ function Footer() {
           <p>© {COPYRIGHT_YEAR} Mamvir. All rights reserved.</p>
           <div className="footer-legal">
             <a href={terms.path}>{terms.title}</a>
+            <a href={`${terms.path}#pengembalian-dana`}>Pengembalian Dana</a>
             <a href={privacy.path}>{privacy.title}</a>
           </div>
         </div>
@@ -755,6 +760,12 @@ function useReveal() {
 
 function waLink(message) {
   return `https://wa.me/${whatsapp.number}?text=${encodeURIComponent(message)}`
+}
+
+// 6285816203961 -> 0858-1620-3961
+function formatPhone(number) {
+  const local = `0${number.replace(/^62/, '')}`
+  return local.replace(/^(\d{4})(\d{4})(\d+)$/, '$1-$2-$3')
 }
 
 // tombol WhatsApp mengambang: klik membuka kotak sapaan dulu, WhatsApp baru dibuka dari tombol di dalamnya

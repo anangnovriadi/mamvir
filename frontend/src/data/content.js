@@ -18,7 +18,7 @@ export const navLinks = [
 export const highlights = [
   { icon: 'target', label: 'Bimbingan 1-on-1' },
   { icon: 'layers', label: 'Pendampingan Menyeluruh' },
-  { icon: 'chart', label: 'Bantuan Olah Data' },
+  { icon: 'chart', label: 'Pendampingan Olah Data' },
   { icon: 'graduation', label: 'Persiapan Sidang' },
 ]
 
@@ -36,7 +36,7 @@ export const paths = [
     icon: 'chart',
     title: 'Alat Ukur dan Data',
     art: penelitianArt,
-    desc: 'Expert judgement skala, uji validitas dan reliabilitas, sampai olah data dengan JASP dan Jamovi.',
+    desc: 'Expert judgement skala, uji validitas dan reliabilitas, sampai pendampingan olah data dengan JASP dan Jamovi.',
   },
   {
     id: 'sidang',
@@ -73,22 +73,22 @@ export const services = [
       { name: 'Bimbingan 1-on-1', note: 'Pendampingan bertahap per bagian skripsi' },
       { name: 'Simulasi Sidang', note: 'Seminar proposal, seminar hasil, dan sidang akhir' },
       { name: 'Pencarian Ide Judul', note: 'Topik psikologi untuk skripsi dan tesis' },
-      { name: 'Paket Seminar Proposal', note: 'Dari pendahuluan sampai metode penelitian' },
-      { name: 'Paket Sidang', note: 'Dari pendahuluan sampai kesimpulan' },
+      { name: 'Paket Seminar Proposal', note: 'Bimbingan bertahap dari pendahuluan sampai metode penelitian' },
+      { name: 'Paket Sidang', note: 'Bimbingan bertahap dari pendahuluan sampai kesimpulan' },
     ],
   },
   {
     title: 'Editorial & Konversi',
     category: 'editorial',
-    sub: 'Naskah dan data psikologi rapi dan siap pakai.',
+    sub: 'Rapikan naskah dan data penelitian Anda sesuai pedoman.',
     price: 'Rp5.000',
     unit: 'per halaman',
     items: [
       { name: 'Proofreading', note: 'Ejaan, tata bahasa, dan kejelasan kalimat' },
       { name: 'Template Formatting', note: 'Sesuai pedoman kampus dan gaya APA' },
-      { name: 'Data Entry', note: 'Input data skala dan kuesioner siap diolah' },
+      { name: 'Data Entry', note: 'Input data skala dan kuesioner dari responden Anda' },
       { name: 'Cleaning Data', note: 'Cek data kosong, tidak valid, dan outlier' },
-      { name: 'Olah Data Penelitian', note: 'JASP, Jamovi, dan RStudio' },
+      { name: 'Olah Data Penelitian', note: 'JASP, Jamovi, atau RStudio, beserta penjelasan hasilnya' },
     ],
   },
 ]
