@@ -113,10 +113,10 @@ export const footerColumns = [
   },
 ]
 
-// Kontak di footer. Alamat masih contoh, ganti dengan alamat resmi.
+// Kontak di footer. Alamat sama dengan yang didaftarkan ke Midtrans.
 export const contact = {
   email: 'admin@mamvir.id',
-  address: 'Jl. Nusantara Raya No. 18, Beji, Kota Depok, Jawa Barat 16421',
+  address: 'Dusun Krajan RT 024 RW 006, Desa Pagerwojo, Kec. Kesamben, Kab. Blitar, Jawa Timur',
 }
 
 // Ganti href dengan link akun asli.
