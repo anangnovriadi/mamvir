@@ -43,7 +43,10 @@ function Tab({
     <span
       className={cn(
         'flex w-full max-w-18 flex-col items-center gap-1 rounded-lg py-2 transition-colors',
-        active ? 'bg-foreground/8' : 'group-hover:bg-foreground/5'
+        // warna aktif sama dengan sidebar desktop
+        active
+          ? 'bg-sidebar-accent text-sidebar-accent-foreground'
+          : 'group-hover:bg-sidebar-accent/60'
       )}
     >
       <span className='relative'>
@@ -196,8 +199,9 @@ export function BottomNav() {
                     onClick={() => setMoreOpen(false)}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'flex h-12 items-center gap-3 rounded-sm px-3 text-sm transition-colors hover:bg-muted',
-                      active && 'bg-muted font-semibold'
+                      'flex h-12 items-center gap-3 rounded-sm px-3 text-sm transition-colors hover:bg-sidebar-accent',
+                      active &&
+                        'bg-sidebar-accent font-semibold text-sidebar-accent-foreground'
                     )}
                   >
                     {item.icon && (
