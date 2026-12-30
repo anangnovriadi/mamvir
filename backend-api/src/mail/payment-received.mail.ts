@@ -27,14 +27,22 @@ const CHECK_ATTACHMENT = {
 @Injectable()
 export class PaymentReceivedMail implements Mailable<PaymentReceived> {
   render(data: PaymentReceived) {
-    const row = (label: string, value: string) => html`
+    // garis tipis di antara baris rincian
+    const line = 'border-bottom:1px solid #e2e8f0';
+    const row = (label: string, value: string, last = false) => html`
       <tr>
-        <td style="padding:4px 0;font-size:14px;line-height:22px;color:#64748b">
+        <td
+          style="padding:10px 0;font-size:14px;line-height:22px;color:#64748b;${
+            last ? '' : line
+          }"
+        >
           ${label}
         </td>
         <td
           align="right"
-          style="padding:4px 0;font-size:14px;line-height:22px;color:#0f172a"
+          style="padding:10px 0;font-size:14px;line-height:22px;color:#0f172a;${
+            last ? '' : line
+          }"
         >
           ${value}
         </td>
@@ -71,11 +79,11 @@ export class PaymentReceivedMail implements Mailable<PaymentReceived> {
           width="100%"
           cellpadding="0"
           cellspacing="0"
-          style="margin:0 0 20px"
+          style="margin:0 0 20px;border-top:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0"
         >
           ${row('Kode pesanan', data.orderCode)}
           ${row('Nomor tagihan', data.invoiceCode)}
-          ${row('Waktu bayar', data.paidAt)} ${row('Jumlah', data.amount)}
+          ${row('Waktu bayar', data.paidAt)} ${row('Jumlah', data.amount, true)}
         </table>
         <p style="margin:0;font-size:13px;line-height:20px;color:#64748b">
           Kwitansi pembayaran terlampir di email ini.
