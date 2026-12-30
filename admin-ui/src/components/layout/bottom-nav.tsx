@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation } from '@tanstack/react-router'
 import { Menu01Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react'
+import { useAuthStore } from '@/stores/auth-store'
 import { cn } from '@/lib/utils'
 import {
   Sheet,
@@ -124,9 +125,12 @@ export function BottomNav() {
   const items = useNavGroups()
     .flatMap((group) => group.items)
     .filter((item): item is NavLink => !!item.url)
-  const main = items.filter((item) => item.bottomNav && !item.bottomNavFeatured)
-  // menu yang ditonjolkan diletakkan di tengah; Lainnya ikut dihitung di ujung kanan
-  const featured = items.find((item) => item.bottomNavFeatured)
+  const role = useAuthStore((state) => state.auth.user?.role)
+  // user: Layanan, admin: Beranda; diletakkan di tengah, Lainnya ikut dihitung di ujung kanan
+  const featured = items.find(
+    (item) => role && item.bottomNavFeatured?.includes(role)
+  )
+  const main = items.filter((item) => item.bottomNav && item !== featured)
   if (featured) main.splice(Math.floor((main.length + 1) / 2), 0, featured)
   const more = items.filter((item) => !item.bottomNav)
   const moreActive = more.some((item) => isActive(pathname, String(item.url)))

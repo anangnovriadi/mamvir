@@ -32,13 +32,14 @@ export const sidebarData: SidebarData = {
         {
           title: 'Dashboard',
           bottomNav: 'Beranda',
+          bottomNavFeatured: ['admin'],
           url: '/',
           icon: DashboardSquare01Icon,
         },
         {
           title: 'Layanan Saya',
           bottomNav: 'Layanan',
-          bottomNavFeatured: true,
+          bottomNavFeatured: ['user'],
           url: '/my-services',
           icon: Briefcase01Icon,
           roles: ['user'],
@@ -60,7 +61,6 @@ export const sidebarData: SidebarData = {
         {
           title: 'Pesanan',
           bottomNav: 'Pesanan',
-          bottomNavFeatured: true,
           url: '/orders',
           icon: ShoppingBag01Icon,
           roles: ['admin'],
