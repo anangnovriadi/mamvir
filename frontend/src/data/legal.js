@@ -2,7 +2,7 @@
 // Setiap bagian berisi paragraf (string) atau daftar ({ list: [...] }).
 // Catatan: teks ini draf awal; tinjau ulang bersama penasihat hukum sebelum peluncuran resmi.
 
-export const LEGAL_UPDATED = '30 Desember 2026'
+export const LEGAL_UPDATED = '31 Desember 2026'
 
 export const terms = {
   path: '/syarat-ketentuan',
@@ -40,7 +40,7 @@ export const terms = {
           list: [
             'Tutoring & Asistensi dibayar penuh di awal.',
             'Layanan lain dibayar 50% di awal, sisanya setelah hasil dikirim. File hasil terbuka setelah Pembayaran Akhir diterima.',
-            'Pesanan bisa dibatalkan selama belum dibayar. Untuk pesanan yang sudah dibayar, lihat ketentuan pengembalian dana di bawah.',
+            'Pesanan bisa dibatalkan selama belum dibayar. Pesanan yang sudah dibayar mengikuti ketentuan pengembalian dana di bawah.',
           ],
         },
       ],
@@ -51,10 +51,10 @@ export const terms = {
       body: [
         {
           list: [
-            'Dana kembali penuh bila pesanan dibatalkan sebelum pengerjaan atau sesi pertama dimulai.',
-            'Dana kembali penuh atau sebagian bila Mamvir tidak dapat menyelesaikan layanan, sesuai bagian yang belum dikerjakan.',
-            'Sesi tutoring yang sudah berlangsung dan hasil yang sudah dikirim tidak dapat dikembalikan dananya. Jadwal sesi yang belum berlangsung bisa dipindah.',
-            'Ajukan lewat email dengan menyertakan kode pesanan. Pengajuan yang disetujui diproses paling lambat 14 hari kerja ke rekening atas nama pemesan.',
+            'Pembayaran yang sudah masuk tidak dapat dikembalikan karena pembatalan dari pihak Anda.',
+            'Jadwal sesi yang belum berlangsung bisa dipindah ke waktu lain.',
+            'Dana dikembalikan bila Mamvir tidak dapat menyelesaikan layanan, sesuai bagian yang belum dikerjakan, atau bila terjadi pembayaran ganda.',
+            'Ajukan lewat email ke admin@mamvir.id dengan menyertakan kode pesanan. Pengajuan yang disetujui diproses paling lambat 14 hari kerja ke rekening bank atau e-wallet atas nama pemesan.',
           ],
         },
       ],

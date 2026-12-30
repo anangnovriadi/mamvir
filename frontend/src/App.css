@@ -2423,8 +2423,10 @@
     height: 200px;
   }
 
+  /* ruang bawah agar tombol WhatsApp mengambang tidak menutupi hak cipta */
   .footer {
     padding-top: 40px;
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
   }
 
   .footer-cols {
@@ -2458,8 +2460,16 @@
     font-size: 13px;
   }
 
+  /* tiap tautan utuh dalam satu baris; bila tidak muat, pindah baris dan tetap di tengah */
   .footer-legal {
-    gap: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 20px;
+    font-size: 13px;
+  }
+
+  .footer-legal a {
+    white-space: nowrap;
   }
 
   .wa-float {

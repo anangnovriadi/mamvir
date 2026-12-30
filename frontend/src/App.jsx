@@ -294,10 +294,14 @@ function HeroVisual() {
   return (
     <div
       className={paused ? 'hero-visual paused' : 'hero-visual'}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
+      // jeda hanya selama kursor di atas, jari menyentuh, atau fokus keyboard; di HP tidak
+      // ada mouseleave, jadi jeda karena sentuhan dilepas saat jari diangkat
+      onPointerEnter={(e) => e.pointerType === 'mouse' && setPaused(true)}
+      onPointerLeave={(e) => e.pointerType === 'mouse' && setPaused(false)}
       onTouchStart={() => setPaused(true)}
-      onFocus={() => setPaused(true)}
+      onTouchEnd={() => setPaused(false)}
+      onTouchCancel={() => setPaused(false)}
+      onFocus={(e) => e.target.matches(':focus-visible') && setPaused(true)}
       onBlur={() => setPaused(false)}
     >
       <div className="hero-shots">
