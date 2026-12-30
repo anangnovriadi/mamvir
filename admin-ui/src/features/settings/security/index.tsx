@@ -5,7 +5,7 @@ import { SecurityForm } from './security-form'
 export function SettingsSecurity() {
   const { data: profile } = useProfile()
   return (
-    <div className='h-full w-full overflow-y-auto pb-12'>
+    <div className='h-full w-full overflow-y-auto lg:pb-12'>
       {profile ? (
         <SecurityForm profile={profile} />
       ) : (

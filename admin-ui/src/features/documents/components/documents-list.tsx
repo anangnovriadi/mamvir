@@ -126,7 +126,7 @@ export function DocumentsList({
 
   return (
     <div className='overflow-hidden rounded-sm border bg-card'>
-      <div className='flex flex-wrap gap-1 border-b px-4 py-3'>
+      <div className='grid grid-cols-2 gap-1 border-b px-4 py-3 sm:flex sm:flex-wrap'>
         {tabs.map((tab) => {
           const active = source === tab.value
           return (

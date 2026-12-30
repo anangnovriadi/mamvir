@@ -175,7 +175,7 @@ export function TasksList({
   return (
     <div className='overflow-hidden rounded-sm border bg-card'>
       {/* filter status */}
-      <div className='flex flex-wrap gap-1 border-b px-4 pt-3 pb-3'>
+      <div className='grid grid-cols-2 gap-1 border-b px-4 py-3 sm:flex sm:flex-wrap'>
         {tabs.map((tab) => {
           const active = status === tab.value
           return (
@@ -186,7 +186,7 @@ export function TasksList({
               aria-pressed={active}
               onClick={() => onChange({ status: tab.value, page: 1 })}
               className={cn(
-                'gap-2 font-normal text-muted-foreground',
+                'justify-between gap-2 font-normal text-muted-foreground sm:justify-center',
                 active && 'bg-muted font-medium text-foreground hover:bg-muted'
               )}
             >

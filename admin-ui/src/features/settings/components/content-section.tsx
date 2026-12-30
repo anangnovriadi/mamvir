@@ -14,7 +14,7 @@ export function ContentSection({
   flush,
 }: ContentSectionProps) {
   return (
-    <div className='h-full w-full overflow-y-auto pb-12'>
+    <div className='h-full w-full overflow-y-auto lg:pb-12'>
       <div className='overflow-hidden rounded-sm border bg-card'>
         <div className='border-b px-6 py-5'>
           <h2 className='text-base font-semibold'>{title}</h2>

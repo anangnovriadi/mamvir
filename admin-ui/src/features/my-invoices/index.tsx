@@ -119,7 +119,7 @@ function InvoicesCard({
 
   return (
     <div className='overflow-hidden rounded-sm border bg-card'>
-      <div className='flex flex-wrap gap-1 border-b px-4 py-3'>
+      <div className='grid grid-cols-2 gap-1 border-b px-4 py-3 sm:flex sm:flex-wrap'>
         {TABS.map((tab) => (
           <Button
             key={tab.label}
@@ -127,7 +127,7 @@ function InvoicesCard({
             variant='ghost'
             aria-pressed={status === tab.value}
             className={cn(
-              'gap-2 font-normal text-muted-foreground',
+              'justify-between gap-2 font-normal text-muted-foreground sm:justify-center',
               status === tab.value &&
                 'bg-muted font-medium text-foreground hover:bg-muted'
             )}
