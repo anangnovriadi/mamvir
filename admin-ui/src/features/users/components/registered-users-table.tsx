@@ -60,7 +60,13 @@ const columns: ColumnDef<RegisteredUser>[] = [
             {initials(row.original.name)}
           </AvatarFallback>
         </Avatar>
-        <span className='font-medium'>{row.original.name}</span>
+        <div className='min-w-0'>
+          <div className='font-medium'>{row.original.name}</div>
+          {/* HP: email di bawah nama, kolom Email disembunyikan */}
+          <div className='truncate text-xs text-muted-foreground sm:hidden'>
+            {row.original.email}
+          </div>
+        </div>
       </div>
     ),
   },
@@ -72,6 +78,7 @@ const columns: ColumnDef<RegisteredUser>[] = [
     cell: ({ row }) => (
       <span className='text-muted-foreground'>{row.original.email}</span>
     ),
+    meta: { className: 'hidden sm:table-cell' },
   },
   {
     accessorKey: 'createdAt',
@@ -86,7 +93,7 @@ const columns: ColumnDef<RegisteredUser>[] = [
       format(new Date(row.original.createdAt), 'd MMM yyyy, HH:mm', {
         locale: localeId,
       }),
-    meta: { className: 'w-48 whitespace-nowrap' },
+    meta: { className: 'hidden w-48 whitespace-nowrap md:table-cell' },
   },
   {
     // urutannya sama dengan Tanggal Daftar, jadi tidak perlu tombol sort sendiri
@@ -101,7 +108,7 @@ const columns: ColumnDef<RegisteredUser>[] = [
         })}
       </span>
     ),
-    meta: { className: 'w-44 whitespace-nowrap' },
+    meta: { className: 'hidden w-44 whitespace-nowrap sm:table-cell' },
   },
 ]
 

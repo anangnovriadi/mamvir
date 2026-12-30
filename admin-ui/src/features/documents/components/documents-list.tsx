@@ -253,9 +253,14 @@ export function DocumentsList({
                   className='hidden md:table-cell'
                   {...sortProps}
                 />
-                <SortableHead field='source' title='Sumber' {...sortProps} />
+                <SortableHead
+                  field='source'
+                  title='Sumber'
+                  className='hidden sm:table-cell'
+                  {...sortProps}
+                />
                 {/* ukuran dan tanggal unggah cukup ditampilkan, tanpa urutan */}
-                <TableHead className='h-11 bg-muted/40 text-end font-medium'>
+                <TableHead className='hidden h-11 bg-muted/40 text-end font-medium sm:table-cell'>
                   Ukuran
                 </TableHead>
                 <TableHead className='hidden h-11 bg-muted/40 font-medium lg:table-cell'>
@@ -277,18 +282,35 @@ export function DocumentsList({
                           type='button'
                           disabled={document.locked || document.deleted}
                           onClick={() => setPreviewing(document)}
-                          className='block max-w-64 truncate text-start font-medium enabled:hover:underline disabled:cursor-default'
+                          className='block max-w-48 truncate text-start font-medium enabled:hover:underline disabled:cursor-default sm:max-w-64'
                         >
                           {document.name}
                         </button>
                         <div className='text-xs text-muted-foreground'>
                           {fileExtension(document.name) || 'File'}
+                          <span className='sm:hidden'>
+                            {' · '}
+                            {formatBytes(document.size)}
+                          </span>
                           {document.expiresAt && !document.deleted && (
                             <>
                               {' · '}
                               <ExpiryCountdown expiresAt={document.expiresAt} />
                             </>
                           )}
+                        </div>
+                        {/* HP: sumber dan kode pesanan di bawah nama, kolomnya disembunyikan */}
+                        <div className='mt-1 flex items-center gap-2 sm:hidden'>
+                          <Link
+                            to={detailPath}
+                            params={{ orderId: document.order.id }}
+                            className='shrink-0 rounded-sm border bg-background px-1.5 py-px text-[11px] font-medium tracking-wide text-muted-foreground'
+                          >
+                            {document.order.code}
+                          </Link>
+                          <span className='truncate text-xs text-muted-foreground'>
+                            {SOURCE_LABELS[document.source]}
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -303,7 +325,7 @@ export function DocumentsList({
                       {document.uploader.role === 'admin' ? 'Admin' : 'User'}
                     </div>
                   </TableCell>
-                  <TableCell className='py-3'>
+                  <TableCell className='hidden py-3 sm:table-cell'>
                     <div className='text-sm'>
                       {SOURCE_LABELS[document.source]}
                     </div>
@@ -320,7 +342,7 @@ export function DocumentsList({
                       </span>
                     </div>
                   </TableCell>
-                  <TableCell className='py-3 text-end whitespace-nowrap tabular-nums'>
+                  <TableCell className='hidden py-3 text-end whitespace-nowrap tabular-nums sm:table-cell'>
                     {formatBytes(document.size)}
                   </TableCell>
                   <TableCell className='hidden py-3 whitespace-nowrap text-muted-foreground lg:table-cell'>

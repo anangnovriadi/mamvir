@@ -248,7 +248,7 @@ function ReviewRow({ review }: { review: Review }) {
             <Link
               to='/orders/$orderId'
               params={{ orderId: review.order.id }}
-              className='rounded-sm border bg-background px-1.5 py-px text-[11px] font-medium tracking-wide transition-colors hover:text-foreground'
+              className='shrink-0 rounded-sm border bg-background px-1.5 py-px text-[11px] font-medium tracking-wide whitespace-nowrap transition-colors hover:text-foreground'
             >
               {review.order.code}
             </Link>

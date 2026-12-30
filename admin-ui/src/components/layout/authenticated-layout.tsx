@@ -28,9 +28,8 @@ export function AuthenticatedLayout({ children }: AuthenticatedLayoutProps) {
             // Subtle gray canvas behind the page content
             'bg-content',
 
-            // If layout is fixed, set the height
-            // to 100svh to prevent overflow
-            'has-data-[layout=fixed]:h-svh'
+            // tata letak setinggi satu layar (hanya layar besar, lihat <Main fixed>)
+            'lg:has-data-[layout=fixed]:h-svh'
           )}
         >
           <div className='flex min-h-0 flex-1 flex-col'>

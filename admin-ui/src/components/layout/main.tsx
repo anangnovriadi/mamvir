@@ -13,8 +13,8 @@ export function Main({ fixed, className, ...props }: MainProps) {
       className={cn(
         'w-full px-4 py-6',
 
-        // If layout is fixed, make the main container flex and grow
-        fixed && 'flex min-h-0 grow flex-col overflow-hidden',
+        // tata letak setinggi satu layar hanya di layar besar; di HP halaman digulir biasa
+        fixed && 'lg:flex lg:min-h-0 lg:grow lg:flex-col lg:overflow-hidden',
 
         className
       )}

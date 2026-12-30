@@ -234,7 +234,12 @@ export function OrdersList({
                   {...sortProps}
                 />
                 {isAdmin && (
-                  <SortableHead field='customer' title='User' {...sortProps} />
+                  <SortableHead
+                    field='customer'
+                    title='User'
+                    className='hidden sm:table-cell'
+                    {...sortProps}
+                  />
                 )}
                 <SortableHead
                   field='createdAt'
@@ -249,7 +254,7 @@ export function OrdersList({
                   {...sortProps}
                 />
                 {/* status sudah bisa difilter, jadi tidak perlu diurutkan */}
-                <TableHead className='h-11 bg-muted/40 pe-4 font-medium'>
+                <TableHead className='hidden h-11 bg-muted/40 pe-4 font-medium sm:table-cell'>
                   Status
                 </TableHead>
               </TableRow>
@@ -280,9 +285,18 @@ export function OrdersList({
                         {CATEGORY_LABELS[order.service.category]}
                       </span>
                     </div>
+                    {/* HP: status dan user di bawah layanan, kolomnya disembunyikan */}
+                    <div className='mt-2 flex min-w-0 items-center gap-2 sm:hidden'>
+                      <StatusBadge status={order.status} />
+                      {isAdmin && (
+                        <span className='truncate text-xs text-muted-foreground'>
+                          {order.customer.name}
+                        </span>
+                      )}
+                    </div>
                   </TableCell>
                   {isAdmin && (
-                    <TableCell className='py-3'>
+                    <TableCell className='hidden py-3 sm:table-cell'>
                       <div className='font-medium'>{order.customer.name}</div>
                       <div className='text-xs text-muted-foreground'>
                         {order.customer.email}
@@ -308,7 +322,7 @@ export function OrdersList({
                       </span>
                     )}
                   </TableCell>
-                  <TableCell className='py-3 pe-4'>
+                  <TableCell className='hidden py-3 pe-4 sm:table-cell'>
                     <StatusBadge status={order.status} />
                   </TableCell>
                 </TableRow>

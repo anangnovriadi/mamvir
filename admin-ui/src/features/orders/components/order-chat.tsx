@@ -104,7 +104,7 @@ export function OrderChat({ orderId, closed, lockedNotice, contact }: Props) {
   }
 
   return (
-    <div className='flex h-[32rem] flex-col overflow-hidden rounded-sm border bg-card lg:h-full lg:min-h-0'>
+    <div className='flex h-[min(32rem,70dvh)] flex-col overflow-hidden rounded-sm border bg-card lg:h-full lg:min-h-0'>
       {/* lawan bicara: user (untuk admin) atau Admin Mamvir (untuk user) */}
       <div className='flex items-center gap-3 border-b bg-muted/50 px-4 py-3'>
         <Avatar className='size-9'>

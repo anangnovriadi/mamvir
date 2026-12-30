@@ -312,7 +312,12 @@ export function TasksList({
                   className='hidden sm:table-cell'
                   {...sortProps}
                 />
-                <SortableHead field='status' title='Status' {...sortProps} />
+                <SortableHead
+                  field='status'
+                  title='Status'
+                  className='hidden sm:table-cell'
+                  {...sortProps}
+                />
                 <TableHead className='h-11 w-12 bg-muted/40 pe-4'>
                   <span className='sr-only'>Aksi</span>
                 </TableHead>
@@ -321,6 +326,27 @@ export function TasksList({
             <TableBody>
               {tasks.map((task) => {
                 const done = task.status === 'done'
+                const statusSelect = (className: string) => (
+                  <Select
+                    value={task.status}
+                    onValueChange={(value) =>
+                      setStatus(task, value as TaskStatus)
+                    }
+                  >
+                    <SelectTrigger
+                      className={cn('h-8 bg-background shadow-none', className)}
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {TASK_STATUSES.map((value) => (
+                        <SelectItem key={value} value={value}>
+                          {TASK_STATUS_LABELS[value]}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )
                 return (
                   <TableRow key={task.id}>
                     <TableCell className='py-3 ps-4'>
@@ -355,6 +381,10 @@ export function TasksList({
                           {task.order.serviceName}
                         </span>
                       </div>
+                      {/* HP: status di bawah judul, kolomnya disembunyikan */}
+                      <div className='mt-2 sm:hidden'>
+                        {statusSelect('w-44')}
+                      </div>
                     </TableCell>
                     <TableCell className='hidden py-3 md:table-cell'>
                       {task.customer.name}
@@ -362,24 +392,8 @@ export function TasksList({
                     <TableCell className='hidden py-3 sm:table-cell'>
                       <DueDate task={task} />
                     </TableCell>
-                    <TableCell className='py-3'>
-                      <Select
-                        value={task.status}
-                        onValueChange={(value) =>
-                          setStatus(task, value as TaskStatus)
-                        }
-                      >
-                        <SelectTrigger className='h-8 w-40 bg-background shadow-none'>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {TASK_STATUSES.map((value) => (
-                            <SelectItem key={value} value={value}>
-                              {TASK_STATUS_LABELS[value]}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                    <TableCell className='hidden py-3 sm:table-cell'>
+                      {statusSelect('w-40')}
                     </TableCell>
                     <TableCell className='py-3 pe-4'>
                       <DropdownMenu>
