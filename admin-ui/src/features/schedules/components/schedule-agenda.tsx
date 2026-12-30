@@ -245,7 +245,7 @@ export function ScheduleAgenda({ day, schedules, onEdit }: Props) {
                       <Link
                         to='/orders/$orderId'
                         params={{ orderId: schedule.order.id }}
-                        className='shrink-0 rounded-sm border bg-background px-1.5 py-px text-[11px] font-medium tracking-wide text-muted-foreground transition-colors hover:text-foreground'
+                        className='shrink-0 rounded-sm border bg-background px-1.5 py-px text-[11px] font-medium tracking-wide whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground'
                       >
                         {schedule.order.code}
                       </Link>

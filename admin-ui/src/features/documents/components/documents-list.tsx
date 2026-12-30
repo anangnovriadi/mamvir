@@ -126,7 +126,7 @@ export function DocumentsList({
 
   return (
     <div className='overflow-hidden rounded-sm border bg-card'>
-      <div className='grid grid-cols-2 gap-1 border-b px-4 py-3 sm:flex sm:flex-wrap'>
+      <div className='m-3 grid grid-cols-2 gap-1 rounded-md bg-muted p-1 sm:m-0 sm:flex sm:flex-wrap sm:rounded-none sm:border-b sm:bg-transparent sm:px-4 sm:py-3'>
         {tabs.map((tab) => {
           const active = source === tab.value
           return (
@@ -138,7 +138,8 @@ export function DocumentsList({
               onClick={() => onChange({ source: tab.value, page: 1 })}
               className={cn(
                 'font-normal text-muted-foreground',
-                active && 'bg-muted font-medium text-foreground hover:bg-muted'
+                active &&
+                  'bg-background font-medium text-foreground shadow-xs hover:bg-background sm:bg-muted sm:shadow-none sm:hover:bg-muted'
               )}
             >
               {tab.label}
@@ -304,7 +305,7 @@ export function DocumentsList({
                           <Link
                             to={detailPath}
                             params={{ orderId: document.order.id }}
-                            className='shrink-0 rounded-sm border bg-background px-1.5 py-px text-[11px] font-medium tracking-wide text-muted-foreground'
+                            className='shrink-0 rounded-sm border bg-background px-1.5 py-px text-[11px] font-medium tracking-wide whitespace-nowrap text-muted-foreground'
                           >
                             {document.order.code}
                           </Link>
@@ -333,7 +334,7 @@ export function DocumentsList({
                       <Link
                         to={detailPath}
                         params={{ orderId: document.order.id }}
-                        className='shrink-0 rounded-sm border bg-background px-1.5 py-px text-[11px] font-medium tracking-wide text-muted-foreground transition-colors hover:text-foreground'
+                        className='shrink-0 rounded-sm border bg-background px-1.5 py-px text-[11px] font-medium tracking-wide whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground'
                       >
                         {document.order.code}
                       </Link>

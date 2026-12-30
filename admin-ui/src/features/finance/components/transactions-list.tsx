@@ -291,7 +291,7 @@ export function TransactionsList({
                           <div className='mt-0.5 flex min-w-0 items-center gap-2 text-xs text-muted-foreground'>
                             {row.order ? (
                               <>
-                                <span className='shrink-0 rounded-sm border bg-background px-1.5 py-px text-[11px] font-medium tracking-wide'>
+                                <span className='shrink-0 rounded-sm border bg-background px-1.5 py-px text-[11px] font-medium tracking-wide whitespace-nowrap'>
                                   {row.order.code}
                                 </span>
                                 <span className='truncate'>

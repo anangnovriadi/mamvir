@@ -118,7 +118,7 @@ export function OrderChat({ orderId, closed, lockedNotice, contact }: Props) {
             <span className='truncate text-xs text-muted-foreground'>
               {contact.subtitle}
             </span>
-            <span className='shrink-0 rounded-sm border bg-background px-1.5 py-px text-[11px] font-medium tracking-wide text-muted-foreground'>
+            <span className='shrink-0 rounded-sm border bg-background px-1.5 py-px text-[11px] font-medium tracking-wide whitespace-nowrap text-muted-foreground'>
               {contact.code}
             </span>
           </div>

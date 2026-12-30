@@ -61,7 +61,7 @@ export function RecentOrders({ orders, mode }: Props) {
               </span>
             )}
             <span className='grid min-w-0 flex-1 gap-1'>
-              {/* HP (user): harga di kanan nama layanan agar baris kedua lega */}
+              {/* HP (user): nama dan harga di baris atas, kode, waktu, dan status di bawah */}
               <span className='flex min-w-0 items-center justify-between gap-3'>
                 <span className='truncate text-sm font-medium'>
                   {isAdmin ? order.customer.name : order.service.name}
@@ -82,11 +82,17 @@ export function RecentOrders({ orders, mode }: Props) {
                 )}
                 {/* kartu admin sempit: nama layanan saja agar tidak terpotong */}
                 {!isAdmin && (
-                  <span className='truncate'>
+                  <span className='min-w-0 flex-1 truncate max-[380px]:invisible'>
                     {formatDistanceToNowStrict(new Date(order.createdAt), {
                       addSuffix: true,
                       locale: localeId,
                     })}
+                  </span>
+                )}
+                {/* HP (user): status di bawah harga; di layar sangat sempit waktu disembunyikan daripada terpotong */}
+                {!isAdmin && (
+                  <span className='shrink-0 sm:hidden'>
+                    <StatusBadge status={order.status} />
                   </span>
                 )}
               </span>

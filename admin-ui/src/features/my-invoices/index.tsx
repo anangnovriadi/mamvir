@@ -119,7 +119,7 @@ function InvoicesCard({
 
   return (
     <div className='overflow-hidden rounded-sm border bg-card'>
-      <div className='grid grid-cols-2 gap-1 border-b px-4 py-3 sm:flex sm:flex-wrap'>
+      <div className='m-3 grid grid-cols-2 gap-1 rounded-md bg-muted p-1 sm:m-0 sm:flex sm:flex-wrap sm:rounded-none sm:border-b sm:bg-transparent sm:px-4 sm:py-3'>
         {TABS.map((tab) => (
           <Button
             key={tab.label}
@@ -127,9 +127,9 @@ function InvoicesCard({
             variant='ghost'
             aria-pressed={status === tab.value}
             className={cn(
-              'justify-between gap-2 font-normal text-muted-foreground sm:justify-center',
+              'gap-2 font-normal text-muted-foreground',
               status === tab.value &&
-                'bg-muted font-medium text-foreground hover:bg-muted'
+                'bg-background font-medium text-foreground shadow-xs hover:bg-background sm:bg-muted sm:shadow-none sm:hover:bg-muted'
             )}
             onClick={() => onChange({ status: tab.value, page: 1 })}
           >
@@ -138,8 +138,8 @@ function InvoicesCard({
               className={cn(
                 'inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-medium tabular-nums',
                 status === tab.value
-                  ? 'bg-background text-foreground shadow-xs'
-                  : 'bg-muted text-muted-foreground'
+                  ? 'bg-muted text-foreground sm:bg-background sm:shadow-xs'
+                  : 'bg-background/70 text-muted-foreground sm:bg-muted'
               )}
             >
               {counts?.[tab.count] ?? 0}
@@ -265,7 +265,7 @@ function InvoiceRow({ invoice }: { invoice: Invoice }) {
           >
             {invoice.order.serviceName}
           </Link>
-          <span className='rounded-sm border bg-background px-1.5 py-px text-[11px] font-medium tracking-wide text-muted-foreground'>
+          <span className='shrink-0 rounded-sm border bg-background px-1.5 py-px text-[11px] font-medium tracking-wide whitespace-nowrap text-muted-foreground'>
             {invoice.code}
           </span>
         </div>

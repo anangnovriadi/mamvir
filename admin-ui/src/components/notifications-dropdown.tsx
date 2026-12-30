@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { formatDistanceToNowStrict } from 'date-fns'
 import { Link } from '@tanstack/react-router'
 import { Notification01Icon } from '@hugeicons/core-free-icons'
@@ -24,6 +24,20 @@ import { useOpenNotification } from '@/features/notifications/data/use-open-noti
 
 export function NotificationsDropdown() {
   const [open, setOpen] = useState(false)
+  // HP: panel selebar layar (16px kiri dan kanan), bukan rata kanan dengan tombol lonceng
+  // yang masih diikuti ikon lain di sebelahnya
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const [alignOffset, setAlignOffset] = useState(0)
+  function changeOpen(next: boolean) {
+    const trigger = triggerRef.current
+    if (next && trigger && window.innerWidth < 640) {
+      const gap = window.innerWidth - trigger.getBoundingClientRect().right
+      setAlignOffset(-(gap - 16))
+    } else if (next) {
+      setAlignOffset(0)
+    }
+    setOpen(next)
+  }
   const { data: counts } = useNotificationCounts()
   // lima terbaru di dropdown; lengkapnya di halaman Notifikasi
   const { data, isLoading } = useNotifications(
@@ -51,9 +65,14 @@ export function NotificationsDropdown() {
   )
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={changeOpen}>
       <PopoverTrigger asChild>
-        <Button variant='ghost' size='icon' className='relative size-9'>
+        <Button
+          ref={triggerRef}
+          variant='ghost'
+          size='icon'
+          className='relative size-9'
+        >
           <HugeiconsIcon icon={Notification01Icon} className='size-5' />
           {unreadCount > 0 && (
             <span className='absolute top-2 right-2 size-2 rounded-full bg-destructive ring-2 ring-background' />
@@ -66,6 +85,7 @@ export function NotificationsDropdown() {
       </PopoverTrigger>
       <PopoverContent
         align='end'
+        alignOffset={alignOffset}
         sideOffset={8}
         // di HP tidak menempel ke tepi layar
         collisionPadding={16}

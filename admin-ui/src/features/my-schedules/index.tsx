@@ -109,7 +109,7 @@ export function MySchedules() {
       />
       <Main>
         <div className='overflow-hidden rounded-sm border bg-card'>
-          <div className='grid grid-cols-2 gap-1 border-b px-4 py-3 sm:flex sm:flex-wrap'>
+          <div className='m-3 grid grid-cols-2 gap-1 rounded-md bg-muted p-1 sm:m-0 sm:flex sm:flex-wrap sm:rounded-none sm:border-b sm:bg-transparent sm:px-4 sm:py-3'>
             {tabs.map((item) => (
               <Button
                 key={item.value}
@@ -118,9 +118,9 @@ export function MySchedules() {
                 aria-pressed={tab === item.value}
                 onClick={() => setTab(item.value)}
                 className={cn(
-                  'justify-between gap-2 font-normal text-muted-foreground sm:justify-center',
+                  'gap-2 font-normal text-muted-foreground',
                   tab === item.value &&
-                    'bg-muted font-medium text-foreground hover:bg-muted'
+                    'bg-background font-medium text-foreground shadow-xs hover:bg-background sm:bg-muted sm:shadow-none sm:hover:bg-muted'
                 )}
               >
                 {item.label}
@@ -128,8 +128,8 @@ export function MySchedules() {
                   className={cn(
                     'inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-medium tabular-nums',
                     tab === item.value
-                      ? 'bg-background text-foreground shadow-xs'
-                      : 'bg-muted text-muted-foreground'
+                      ? 'bg-muted text-foreground sm:bg-background sm:shadow-xs'
+                      : 'bg-background/70 text-muted-foreground sm:bg-muted'
                   )}
                 >
                   {item.count}
@@ -287,7 +287,7 @@ function SessionRow({ schedule }: { schedule: Schedule }) {
           <Link
             to='/my-services/$orderId'
             params={{ orderId: schedule.order.id }}
-            className='shrink-0 rounded-sm border bg-background px-1.5 py-px text-[11px] font-medium tracking-wide transition-colors hover:text-foreground'
+            className='shrink-0 rounded-sm border bg-background px-1.5 py-px text-[11px] font-medium tracking-wide whitespace-nowrap transition-colors hover:text-foreground'
           >
             {schedule.order.code}
           </Link>
@@ -419,7 +419,7 @@ function WaitingOrders({ orders }: { orders: UnscheduledOrder[] }) {
                   <Link
                     to='/my-services/$orderId'
                     params={{ orderId: order.orderId }}
-                    className='rounded-sm border bg-background px-1.5 py-px text-[11px] font-medium tracking-wide transition-colors hover:text-foreground'
+                    className='shrink-0 rounded-sm border bg-background px-1.5 py-px text-[11px] font-medium tracking-wide whitespace-nowrap transition-colors hover:text-foreground'
                   >
                     {order.code}
                   </Link>

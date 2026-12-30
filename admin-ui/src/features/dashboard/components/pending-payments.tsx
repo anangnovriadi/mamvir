@@ -43,7 +43,7 @@ export function PendingPayments({ invoices }: Props) {
                 {invoice.order.serviceName}
               </p>
               <div className='mt-0.5 flex items-center gap-2 text-xs text-muted-foreground'>
-                <span className='rounded-sm border bg-background px-1.5 py-px text-[11px] font-medium tracking-wide'>
+                <span className='shrink-0 rounded-sm border bg-background px-1.5 py-px text-[11px] font-medium tracking-wide whitespace-nowrap'>
                   {invoice.order.code}
                 </span>
                 <span>

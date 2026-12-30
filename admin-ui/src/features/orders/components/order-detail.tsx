@@ -348,7 +348,7 @@ export function OrderDetail({ orderId, mode }: Props) {
               <span className='truncate text-xs text-muted-foreground'>
                 {CATEGORY_LABELS[order.service.category]}
               </span>
-              <span className='shrink-0 rounded-sm border bg-background px-1.5 py-px text-[11px] font-medium tracking-wide text-muted-foreground'>
+              <span className='shrink-0 rounded-sm border bg-background px-1.5 py-px text-[11px] font-medium tracking-wide whitespace-nowrap text-muted-foreground'>
                 {order.code}
               </span>
             </div>

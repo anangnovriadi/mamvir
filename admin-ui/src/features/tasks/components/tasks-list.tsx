@@ -175,7 +175,7 @@ export function TasksList({
   return (
     <div className='overflow-hidden rounded-sm border bg-card'>
       {/* filter status */}
-      <div className='grid grid-cols-2 gap-1 border-b px-4 py-3 sm:flex sm:flex-wrap'>
+      <div className='m-3 grid grid-cols-2 gap-1 rounded-md bg-muted p-1 sm:m-0 sm:flex sm:flex-wrap sm:rounded-none sm:border-b sm:bg-transparent sm:px-4 sm:py-3'>
         {tabs.map((tab) => {
           const active = status === tab.value
           return (
@@ -186,8 +186,9 @@ export function TasksList({
               aria-pressed={active}
               onClick={() => onChange({ status: tab.value, page: 1 })}
               className={cn(
-                'justify-between gap-2 font-normal text-muted-foreground sm:justify-center',
-                active && 'bg-muted font-medium text-foreground hover:bg-muted'
+                'gap-2 font-normal text-muted-foreground',
+                active &&
+                  'bg-background font-medium text-foreground shadow-xs hover:bg-background sm:bg-muted sm:shadow-none sm:hover:bg-muted'
               )}
             >
               {tab.label}
@@ -196,8 +197,8 @@ export function TasksList({
                   className={cn(
                     'inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-medium tabular-nums',
                     active
-                      ? 'bg-background text-foreground shadow-xs'
-                      : 'bg-muted text-muted-foreground'
+                      ? 'bg-muted text-foreground sm:bg-background sm:shadow-xs'
+                      : 'bg-background/70 text-muted-foreground sm:bg-muted'
                   )}
                 >
                   {tab.count}
@@ -373,7 +374,7 @@ export function TasksList({
                         <Link
                           to='/orders/$orderId'
                           params={{ orderId: task.order.id }}
-                          className='shrink-0 rounded-sm border bg-background px-1.5 py-px text-[11px] font-medium tracking-wide text-muted-foreground transition-colors hover:text-foreground'
+                          className='shrink-0 rounded-sm border bg-background px-1.5 py-px text-[11px] font-medium tracking-wide whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground'
                         >
                           {task.order.code}
                         </Link>
