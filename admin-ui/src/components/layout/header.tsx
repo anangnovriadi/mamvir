@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from '@tanstack/react-router'
 import { useAuthStore } from '@/stores/auth-store'
 import { cn } from '@/lib/utils'
 import { SidebarTrigger } from '@/components/ui/sidebar'
@@ -36,7 +37,16 @@ export function Header({ className, children, ...props }: HeaderProps) {
       {...props}
     >
       <div className='relative flex h-full items-center gap-2 p-4 text-sm'>
-        <SidebarTrigger className='size-9 [&_svg]:size-5!' />
+        {/* HP memakai menu bawah, jadi tombol sidebar diganti logo */}
+        <SidebarTrigger className='size-9 max-md:hidden [&_svg]:size-5!' />
+        <Link
+          to='/'
+          className='flex items-center gap-2 font-semibold md:hidden'
+          aria-label='Dashboard Mamvir'
+        >
+          <img src='/images/favicon_mamvir.png' alt='' className='size-8' />
+          Mamvir
+        </Link>
         <div className='ms-auto flex items-center gap-1'>
           <NotificationsDropdown />
           <ThemeSwitch />

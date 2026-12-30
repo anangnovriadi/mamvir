@@ -31,29 +31,34 @@ export const sidebarData: SidebarData = {
       items: [
         {
           title: 'Dashboard',
+          bottomNav: 'Beranda',
           url: '/',
           icon: DashboardSquare01Icon,
         },
         {
           title: 'Layanan Saya',
+          bottomNav: 'Layanan',
           url: '/my-services',
           icon: Briefcase01Icon,
           roles: ['user'],
         },
         {
           title: 'Jadwal Saya',
+          bottomNav: 'Jadwal',
           url: '/my-schedules',
           icon: Calendar03Icon,
           roles: ['user'],
         },
         {
           title: 'Tagihan Saya',
+          bottomNav: 'Tagihan',
           url: '/my-invoices',
           icon: Invoice01Icon,
           roles: ['user'],
         },
         {
           title: 'Pesanan',
+          bottomNav: 'Pesanan',
           url: '/orders',
           icon: ShoppingBag01Icon,
           roles: ['admin'],
@@ -62,6 +67,7 @@ export const sidebarData: SidebarData = {
         },
         {
           title: 'Tagihan',
+          bottomNav: 'Tagihan',
           url: '/invoices',
           icon: Invoice01Icon,
           roles: ['admin'],
@@ -76,6 +82,7 @@ export const sidebarData: SidebarData = {
         },
         {
           title: 'Jadwal',
+          bottomNav: 'Jadwal',
           url: '/schedules',
           icon: Calendar03Icon,
           roles: ['admin'],

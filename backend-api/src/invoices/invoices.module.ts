@@ -5,6 +5,7 @@ import { NotificationsModule } from '../notifications/notifications.module.js';
 import { Order } from '../orders/order.entity.js';
 import { PaymentTransaction } from '../payments/payment-transaction.entity.js';
 import { Task } from '../tasks/task.entity.js';
+import { PaymentReceivedMail } from '../mail/payment-received.mail.js';
 import { Invoice } from './invoice.entity.js';
 import { InvoicesController } from './invoices.controller.js';
 import { InvoicesPolicy } from './invoices.policy.js';
@@ -30,6 +31,7 @@ import { ReceiptService } from './receipt.service.js';
     InvoicesService,
     InvoicesPolicy,
     ReceiptService,
+    PaymentReceivedMail,
   ],
   // pembayaran Midtrans menandai tagihan lunas lewat InvoicesService
   exports: [InvoicesService],

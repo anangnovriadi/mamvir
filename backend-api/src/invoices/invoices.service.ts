@@ -1,8 +1,14 @@
 import {
   BadRequestException,
+  Inject,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
+import type { ConfigType } from '@nestjs/config';
+import { Mailer } from '@nestjs/mail';
+import { mailConfig } from '../config/mail.config.js';
+import { PaymentReceivedMail } from '../mail/payment-received.mail.js';
 import { NotificationType } from '../notifications/notification-type.enum.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { InvoiceResponseDto } from './dto/invoice-response.dto.js';
@@ -18,13 +24,37 @@ import { InvoiceStatus } from './invoice-status.enum.js';
 import { InvoicesRepository } from './invoices.repository.js';
 
 const rupiah = (value: number) => `Rp ${value.toLocaleString('id-ID')}`;
+/** Mis. 31 Des 2026, 08.45 WIB. */
+const wib = (date: Date) =>
+  `${new Intl.DateTimeFormat('id-ID', {
+    timeZone: 'Asia/Jakarta',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  })
+    .format(date)
+    .replace(':', '.')} WIB`;
+
+const STAGE_LABEL: Record<PaymentStage, string> = {
+  full: 'Pembayaran',
+  initial: 'Pembayaran Awal',
+  final: 'Pembayaran Akhir',
+};
 
 @Injectable()
 export class InvoicesService {
+  private readonly logger = new Logger(InvoicesService.name);
+
   constructor(
     private readonly invoices: InvoicesRepository,
     private readonly notifications: NotificationsService,
     private readonly receipts: ReceiptService,
+    private readonly mailer: Mailer,
+    @Inject(mailConfig.KEY)
+    private readonly mail: ConfigType<typeof mailConfig>,
   ) {}
 
   async list({ page, limit, status, search }: ListInvoicesQueryDto) {
@@ -165,6 +195,7 @@ export class InvoicesService {
         body: `${existing.code} - ${order.service.name} sebesar ${rupiah(payment.amount)}. Tagihan lunas dan pesanan selesai.`,
         orderId: existing.orderId,
       });
+      this.sendPaidMail(id, 'final', payment.amount, now);
       return true;
     }
 
@@ -220,6 +251,53 @@ export class InvoicesService {
         : `${existing.code} - ${order.service.name} sebesar ${rupiah(existing.amount)} sudah lunas.`,
       orderId: existing.orderId,
     });
+    this.sendPaidMail(id, payment.stage, payment.amount, now);
     return true;
+  }
+
+  /**
+   * Email bukti pembayaran beserta kwitansi PDF ke user. Tidak ditunggu, agar notifikasi
+   * Midtrans tetap cepat dijawab; kegagalan kirim hanya dicatat.
+   */
+  private sendPaidMail(
+    id: string,
+    stage: PaymentStage,
+    amount: number,
+    paidAt: Date,
+  ) {
+    void (async () => {
+      // dimuat ulang agar kwitansi memakai status tagihan yang baru
+      const invoice = await this.findOrFail(id);
+      const { order } = invoice;
+      const nextStep = {
+        full:
+          order.service.category === ServiceCategory.Tutoring
+            ? 'Silakan pilih jadwal sesi Anda di menu Jadwal Saya.'
+            : 'Pesanan Anda segera kami kerjakan.',
+        initial:
+          'Pesanan Anda mulai kami kerjakan. Progresnya bisa dipantau di detail pesanan.',
+        final: 'File hasil pengerjaan sudah bisa dibuka dan diunduh.',
+      }[stage];
+      await this.mailer.send(PaymentReceivedMail, {
+        to: { name: order.user.name, address: order.user.email },
+        data: {
+          name: order.user.name,
+          stageLabel: STAGE_LABEL[stage],
+          serviceName: order.service.name,
+          orderCode: order.code,
+          invoiceCode: invoice.code,
+          amount: rupiah(amount),
+          paidAt: wib(paidAt),
+          nextStep,
+          link: `${this.mail.appUrl}/my-services/${order.id}`,
+          receipt: {
+            fileName: `Kwitansi ${invoice.code}.pdf`,
+            pdf: await this.receipts.generate(invoice),
+          },
+        },
+      });
+    })().catch((error: unknown) =>
+      this.logger.error(`Gagal mengirim email pembayaran ${id}`, error),
+    );
   }
 }

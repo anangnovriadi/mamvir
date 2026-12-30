@@ -1,6 +1,9 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { NotificationsService } from '../notifications/notifications.service.js';
+import { InMemoryMailTransport, MailModule } from '@nestjs/mail';
 import { Test } from '@nestjs/testing';
+import { mailConfig } from '../config/mail.config.js';
+import { PaymentReceivedMail } from '../mail/payment-received.mail.js';
 import { OrderStatus } from '../orders/order-status.enum.js';
 import { InvoiceStatus } from './invoice-status.enum.js';
 import type { Invoice } from './invoice.entity.js';
@@ -41,6 +44,7 @@ const receipts = { generate: vi.fn().mockResolvedValue(Buffer.from('%PDF')) };
 
 describe('InvoicesService', () => {
   let service: InvoicesService;
+  let transport: InMemoryMailTransport;
   const repo = {
     findOne: vi.fn(),
     update: vi.fn(),
@@ -53,9 +57,18 @@ describe('InvoicesService', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
+    transport = new InMemoryMailTransport();
     const moduleRef = await Test.createTestingModule({
+      imports: [
+        MailModule.forRoot({ transport, from: 'Mamvir <admin@mamvir.id>' }),
+      ],
       providers: [
         InvoicesService,
+        PaymentReceivedMail,
+        {
+          provide: mailConfig.KEY,
+          useValue: { appUrl: 'https://app.mamvir.id' },
+        },
         { provide: NotificationsService, useValue: notifications },
         { provide: InvoicesRepository, useValue: repo },
         { provide: ReceiptService, useValue: receipts },
@@ -85,7 +98,7 @@ describe('InvoicesService', () => {
     });
     // Tutoring dikerjakan lewat sesi, tanpa tugas otomatis
     expect(repo.ensureInitialTask).not.toHaveBeenCalled();
-    // lunas berarti pesanan tidak lagi menunggu konfirmasi
+    // lunas berarti pesanan tidak lagi menunggu pembayaran
     expect(repo.moveOrder).toHaveBeenCalledWith(
       'o-1',
       [OrderStatus.Pending],
@@ -96,6 +109,16 @@ describe('InvoicesService', () => {
       expect.objectContaining({ title: 'Pembayaran diterima' }),
     );
     expect(notifications.notifyAdmins).toHaveBeenCalled();
+
+    // email bukti bayar dengan kwitansi terlampir, dikirim di latar belakang
+    await vi.waitFor(() => transport.assertSent());
+    const mail = transport.assertSent();
+    expect(mail.subject).toBe('Pembayaran diterima - MV-ABC234');
+    expect(mail.html).toContain('pilih jadwal sesi');
+    expect(mail.links).toContain('https://app.mamvir.id/my-services/o-1');
+    expect(
+      mail.attachments.some((a) => a.filename === 'Kwitansi INV-ABC234.pdf'),
+    ).toBe(true);
   });
 
   it('tagihan yang sudah lunas tidak diproses dua kali', async () => {

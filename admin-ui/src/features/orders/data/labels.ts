@@ -1,7 +1,7 @@
 import { type OrderStatus, type ServiceCategory } from './orders-api'
 
 export const STATUS_LABELS: Record<OrderStatus, string> = {
-  pending: 'Menunggu Konfirmasi',
+  pending: 'Menunggu Pembayaran',
   in_progress: 'Berjalan',
   completed: 'Selesai',
   cancelled: 'Dibatalkan',

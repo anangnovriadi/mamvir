@@ -5,6 +5,7 @@ import { SearchProvider } from '@/context/search-provider'
 import { useSessionExpiry } from '@/hooks/use-session-expiry'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { AppSidebar } from '@/components/layout/app-sidebar'
+import { BottomNav } from '@/components/layout/bottom-nav'
 import { Footer } from '@/components/layout/footer'
 import { SkipToMain } from '@/components/skip-to-main'
 
@@ -29,13 +30,18 @@ export function AuthenticatedLayout({ children }: AuthenticatedLayoutProps) {
             'bg-content',
 
             // tata letak setinggi satu layar (hanya layar besar, lihat <Main fixed>)
-            'lg:has-data-[layout=fixed]:h-svh'
+            'lg:has-data-[layout=fixed]:h-svh',
+
+            // HP: ruang untuk menu bawah agar isi terakhir tidak tertutup
+            'max-md:pb-[calc(4rem+env(safe-area-inset-bottom))]'
           )}
         >
           <div className='flex min-h-0 flex-1 flex-col'>
             {children ?? <Outlet />}
           </div>
-          <Footer />
+          {/* HP: hak cipta disembunyikan, tempatnya dipakai menu bawah */}
+          <Footer className='max-md:hidden' />
+          <BottomNav />
         </SidebarInset>
       </SidebarProvider>
     </SearchProvider>

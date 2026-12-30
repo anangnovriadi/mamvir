@@ -23,6 +23,8 @@ type BaseNavItem = {
   roles?: UserRole[]
   /** Keterangan badge, tampil sebagai tooltip saat badge disorot. */
   badgeTooltip?: string
+  /** HP: tampil langsung di menu bawah dengan label pendek ini; sisanya masuk Lainnya. */
+  bottomNav?: string
   /** Badge angka dari data live (lihat use-nav-groups). */
   liveBadge?: 'inProgressOrders' | 'unpaidInvoices' | 'todaySchedules'
 }

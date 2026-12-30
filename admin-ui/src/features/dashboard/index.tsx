@@ -72,7 +72,7 @@ function AdminView({ data }: { data: AdminDashboard }) {
           value={String(stats.activeOrders)}
           icon={PackageIcon}
           tone='blue'
-          caption={`${stats.pendingOrders} menunggu konfirmasi`}
+          caption={`${stats.pendingOrders} menunggu pembayaran`}
         />
         <StatCard
           title='Belum Dibayar'

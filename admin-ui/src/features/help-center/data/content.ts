@@ -78,7 +78,7 @@ export const FAQS: { category: FaqCategory; q: string; a: string }[] = [
   {
     category: 'pemesanan',
     q: 'Apa arti status pesanan?',
-    a: 'Menunggu Konfirmasi berarti pesanan sedang ditinjau admin. Berjalan berarti sedang dikerjakan. Selesai berarti layanan sudah tuntas. Dibatalkan berarti pesanan tidak dilanjutkan.',
+    a: 'Menunggu Pembayaran berarti pesanan sudah dibuat dan tagihannya belum dibayar. Berjalan berarti sedang dikerjakan. Selesai berarti layanan sudah tuntas. Dibatalkan berarti pesanan tidak dilanjutkan.',
   },
   {
     category: 'pemesanan',

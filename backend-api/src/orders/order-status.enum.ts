@@ -1,5 +1,5 @@
 export enum OrderStatus {
-  /** Baru dipesan, menunggu dikonfirmasi admin. */
+  /** Baru dipesan, tagihan belum dibayar. */
   Pending = 'pending',
   /** Sedang dikerjakan bersama mentor. */
   InProgress = 'in_progress',

@@ -15,7 +15,11 @@ export const Route = createRootRouteWithContext<{
       <>
         <NavigationProgress />
         <Outlet />
-        <Toaster duration={5000} />
+        <Toaster
+          duration={5000}
+          // HP: notifikasi muncul di atas menu bawah
+          mobileOffset={{ bottom: 'calc(5rem + env(safe-area-inset-bottom))' }}
+        />
         {import.meta.env.MODE === 'development' && (
           <>
             <ReactQueryDevtools buttonPosition='bottom-left' />

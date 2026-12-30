@@ -24,15 +24,14 @@ import { OrderStatus } from './order-status.enum.js';
 import { OrdersRepository } from './orders.repository.js';
 
 const STATUS_TEXT: Record<OrderStatus, string> = {
-  [OrderStatus.Pending]: 'Menunggu Konfirmasi',
+  [OrderStatus.Pending]: 'Menunggu Pembayaran',
   [OrderStatus.InProgress]: 'Berjalan',
   [OrderStatus.Completed]: 'Selesai',
   [OrderStatus.Cancelled]: 'Dibatalkan',
 };
 
 const STATUS_MESSAGE: Record<OrderStatus, (service: string) => string> = {
-  [OrderStatus.Pending]: (service) =>
-    `${service} kembali menunggu konfirmasi admin.`,
+  [OrderStatus.Pending]: (service) => `${service} kembali menunggu pembayaran.`,
   [OrderStatus.InProgress]: (service) => `${service} mulai dikerjakan.`,
   [OrderStatus.Completed]: (service) =>
     `${service} sudah selesai. Terima kasih! Bagikan pengalaman Anda lewat ulasan.`,
