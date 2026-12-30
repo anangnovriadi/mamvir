@@ -1,5 +1,8 @@
+import { useState } from 'react'
 import { format } from 'date-fns'
 import { Link } from '@tanstack/react-router'
+import { Calendar03Icon } from '@hugeicons/core-free-icons'
+import { HugeiconsIcon } from '@hugeicons/react'
 import { id as localeId } from 'date-fns/locale'
 import { toast } from 'sonner'
 import { getApiErrorMessage } from '@/lib/api'
@@ -16,6 +19,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { FileChip } from '@/features/documents/components/file-chip'
 import { useOrderDocuments } from '@/features/documents/data/documents-api'
 import { InvoiceStatusBadge } from '@/features/invoices/components/invoice-status-badge'
+import { BookSessionDialog } from '@/features/my-schedules/book-session-dialog'
 import { ChatLockNotice } from '@/features/payments/components/chat-lock-notice'
 import { PaymentAction } from '@/features/payments/components/payment-action'
 import { usePaymentWatcher } from '@/features/payments/data/payments-api'
@@ -26,7 +30,10 @@ import {
   isUrl,
   timeRange,
 } from '@/features/schedules/data/format'
-import { useOrderSchedules } from '@/features/schedules/data/schedules-api'
+import {
+  type Schedule,
+  useOrderSchedules,
+} from '@/features/schedules/data/schedules-api'
 import {
   CATEGORY_LABELS,
   ORDER_STATUSES,
@@ -75,12 +82,48 @@ function InfoRow({
 }
 
 /** Sesi terjadwal pesanan ini, terlihat oleh user dan admin. */
-function OrderSchedules({ orderId }: { orderId: string }) {
-  const { data: schedules, isLoading } = useOrderSchedules(orderId)
+function OrderSchedules({
+  order,
+  bookable,
+}: {
+  order: Order
+  /** User boleh memilih jadwal sendiri: pesanan lunas dan masih berjalan. */
+  bookable: boolean
+}) {
+  const { data: schedules, isLoading } = useOrderSchedules(order.id)
+  const [booking, setBooking] = useState(false)
   if (isLoading) return <Skeleton className='h-12 w-full' />
-  if (!schedules?.length) {
-    return <EmptyValue>Belum ada jadwal</EmptyValue>
-  }
+  // sama dengan Jadwal Saya: tombol muncul selama belum ada sesi yang terjadwal
+  const canBook =
+    bookable && !schedules?.some((schedule) => schedule.status === 'scheduled')
+  return (
+    <div className='grid gap-2'>
+      {schedules?.length ? (
+        <ScheduleList schedules={schedules} />
+      ) : (
+        <EmptyValue>Belum ada jadwal</EmptyValue>
+      )}
+      {canBook && (
+        <Button size='sm' className='w-full' onClick={() => setBooking(true)}>
+          <HugeiconsIcon icon={Calendar03Icon} className='size-4' />
+          Pilih Jadwal
+        </Button>
+      )}
+      {booking && (
+        <BookSessionDialog
+          order={{
+            orderId: order.id,
+            code: order.code,
+            serviceName: order.service.name,
+          }}
+          onClose={() => setBooking(false)}
+        />
+      )}
+    </div>
+  )
+}
+
+function ScheduleList({ schedules }: { schedules: Schedule[] }) {
   return (
     <ul className='grid gap-2'>
       {schedules.map((schedule) => {
@@ -435,7 +478,15 @@ export function OrderDetail({ orderId, mode }: Props) {
           {/* hanya Tutoring & Asistensi yang punya sesi dengan mentor */}
           {order.service.category === 'tutoring' && (
             <InfoRow label='Jadwal'>
-              <OrderSchedules orderId={order.id} />
+              <OrderSchedules
+                order={order}
+                bookable={
+                  mode === 'user' &&
+                  order.invoice?.status === 'paid' &&
+                  order.status !== 'completed' &&
+                  order.status !== 'cancelled'
+                }
+              />
             </InfoRow>
           )}
           <InfoRow label='Lampiran'>

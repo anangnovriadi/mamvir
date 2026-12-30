@@ -47,7 +47,7 @@ export function RecentOrders({ orders, mode }: Props) {
           <Link
             to={detailPath}
             params={{ orderId: order.id }}
-            className='flex items-center gap-3 px-6 py-3.5 transition-colors hover:bg-muted/40'
+            className='flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-muted/40 sm:px-6'
           >
             {isAdmin ? (
               <Avatar className='size-9'>
@@ -61,20 +61,28 @@ export function RecentOrders({ orders, mode }: Props) {
               </span>
             )}
             <span className='grid min-w-0 flex-1 gap-1'>
-              <span className='truncate text-sm font-medium'>
-                {isAdmin ? order.customer.name : order.service.name}
+              {/* HP (user): harga di kanan nama layanan agar baris kedua lega */}
+              <span className='flex min-w-0 items-center justify-between gap-3'>
+                <span className='truncate text-sm font-medium'>
+                  {isAdmin ? order.customer.name : order.service.name}
+                </span>
+                {!isAdmin && order.invoice && (
+                  <span className='shrink-0 text-sm font-semibold tabular-nums sm:hidden'>
+                    {formatRupiah(order.invoice.amount)}
+                  </span>
+                )}
               </span>
               <span className='flex min-w-0 items-center gap-2 text-xs text-muted-foreground'>
                 {isAdmin ? (
                   <span className='truncate'>{order.service.name}</span>
                 ) : (
-                  <span className='rounded-sm border bg-background px-1.5 py-px text-[11px] font-medium tracking-wide'>
+                  <span className='shrink-0 rounded-sm border bg-background px-1.5 py-px text-[11px] font-medium tracking-wide whitespace-nowrap'>
                     {order.code}
                   </span>
                 )}
                 {/* kartu admin sempit: nama layanan saja agar tidak terpotong */}
                 {!isAdmin && (
-                  <span className='shrink-0'>
+                  <span className='truncate'>
                     {formatDistanceToNowStrict(new Date(order.createdAt), {
                       addSuffix: true,
                       locale: localeId,
@@ -98,7 +106,7 @@ export function RecentOrders({ orders, mode }: Props) {
                   <StatusBadge status={order.status} />
                 </span>
                 {order.invoice && (
-                  <span className='w-28 shrink-0 text-end text-sm font-semibold tabular-nums'>
+                  <span className='hidden w-28 shrink-0 text-end text-sm font-semibold tabular-nums sm:block'>
                     {formatRupiah(order.invoice.amount)}
                   </span>
                 )}

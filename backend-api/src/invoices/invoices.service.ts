@@ -118,8 +118,8 @@ export class InvoicesService {
   }
 
   /**
-   * Satu tahap pembayaran Midtrans berhasil. Pembayaran tunggal membuat tugas awal untuk admin;
-   * Pembayaran Awal memulai pengerjaan (pesanan Dikerjakan); Pembayaran Akhir membuka file hasil dan
+   * Satu tahap pembayaran Midtrans berhasil. Pembayaran tunggal atau Pembayaran Awal memulai
+   * pengerjaan (pesanan Berjalan); Pembayaran Akhir membuka file hasil dan
    * menyelesaikan pesanan. Mengembalikan false bila tahap itu sudah tercatat atau dibatalkan.
    */
   async markPaid(
@@ -196,20 +196,20 @@ export class InvoicesService {
         `Kerjakan ${order.service.name}`,
       );
     }
-    if (initial) {
-      // pembayaran awal berarti pengerjaan dimulai
-      await this.invoices.moveOrder(
-        existing.orderId,
-        [OrderStatus.Pending],
-        OrderStatus.InProgress,
-      );
-    }
+    // pembayaran pertama (lunas atau Pembayaran Awal) berarti pengerjaan dimulai
+    await this.invoices.moveOrder(
+      existing.orderId,
+      [OrderStatus.Pending],
+      OrderStatus.InProgress,
+    );
     await this.notifications.notify([order.userId], {
       type: NotificationType.InvoicePaid,
       title: initial ? 'Pembayaran Awal diterima' : 'Pembayaran diterima',
       body: initial
         ? `${order.service.name} mulai dikerjakan. Pantau progresnya di detail pesanan.`
-        : `Tagihan ${order.service.name} sudah lunas. Pesanan segera dikerjakan.`,
+        : order.service.category === ServiceCategory.Tutoring
+          ? `Tagihan ${order.service.name} sudah lunas. Pilih jadwal sesi Anda di Jadwal Saya.`
+          : `Tagihan ${order.service.name} sudah lunas. Pesanan segera dikerjakan.`,
       orderId: existing.orderId,
     });
     await this.notifications.notifyAdmins({

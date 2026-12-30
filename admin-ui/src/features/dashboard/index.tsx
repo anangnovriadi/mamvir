@@ -147,7 +147,7 @@ function StudentView({ data }: { data: StudentDashboard }) {
   return (
     <div className='space-y-4'>
       <Card className='gap-0 p-0'>
-        <div className='flex flex-wrap items-center justify-between gap-4 p-6'>
+        <div className='flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6'>
           <div>
             <h2 className='text-lg font-semibold'>
               Halo, {name?.split(' ')[0] ?? 'User'}
@@ -157,11 +157,12 @@ function StudentView({ data }: { data: StudentDashboard }) {
               admin Mamvir.
             </p>
           </div>
-          <div className='flex flex-wrap gap-2'>
-            <Button variant='outline' asChild>
+          {/* HP: dua tombol berbagi lebar kartu */}
+          <div className='grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto'>
+            <Button variant='outline' className='max-sm:px-2' asChild>
               <Link to='/my-services'>Layanan Saya</Link>
             </Button>
-            <Button onClick={() => setOrdering(null)}>
+            <Button className='max-sm:px-2' onClick={() => setOrdering(null)}>
               <HugeiconsIcon icon={Add01Icon} className='size-4' />
               Pesan Layanan
             </Button>

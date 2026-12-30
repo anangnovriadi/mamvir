@@ -85,6 +85,12 @@ describe('InvoicesService', () => {
     });
     // Tutoring dikerjakan lewat sesi, tanpa tugas otomatis
     expect(repo.ensureInitialTask).not.toHaveBeenCalled();
+    // lunas berarti pesanan tidak lagi menunggu konfirmasi
+    expect(repo.moveOrder).toHaveBeenCalledWith(
+      'o-1',
+      [OrderStatus.Pending],
+      OrderStatus.InProgress,
+    );
     expect(notifications.notify).toHaveBeenCalledWith(
       ['u-1'],
       expect.objectContaining({ title: 'Pembayaran diterima' }),
