@@ -85,9 +85,9 @@ function FeaturedTab({
     // sehingga menonjol ke atas garis menu
     <span className='flex w-full max-w-18 flex-col items-center gap-1 py-2'>
       <span className='relative h-5 w-full'>
-        <span className='absolute bottom-0 left-1/2 flex size-13 -translate-x-1/2 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ring-4 ring-sidebar transition-transform group-active:scale-95'>
+        <span className='absolute bottom-0 left-1/2 flex size-11 -translate-x-1/2 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md ring-4 ring-sidebar transition-transform group-active:scale-95'>
           {icon && (
-            <HugeiconsIcon icon={icon} className='size-6' strokeWidth={1.75} />
+            <HugeiconsIcon icon={icon} className='size-5' strokeWidth={1.75} />
           )}
           {badge && <Badge>{badge}</Badge>}
         </span>
