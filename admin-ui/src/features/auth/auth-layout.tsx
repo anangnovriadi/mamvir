@@ -37,21 +37,21 @@ export function AuthLayout({
       safeRedirect((state.location.search as { redirect?: string }).redirect),
   })
   return (
-    <div className='flex min-h-svh items-center justify-center bg-content px-4 py-10'>
+    <div className='flex min-h-svh items-center justify-center bg-content px-4 py-4 sm:py-6'>
       <div className='relative w-full max-w-[420px]'>
         <div className='overflow-hidden rounded-sm border auth-card bg-card'>
-          <div className='p-6 sm:p-8'>
+          <div className='p-5 sm:p-8'>
             <div className='flex flex-col items-center text-center'>
               <a
                 href={FRONTEND_URL}
                 aria-label='Ke halaman utama Mamvir'
-                className='flex size-14 items-center justify-center rounded-full border bg-muted/60 transition-colors hover:bg-muted'
+                className='flex size-12 items-center justify-center rounded-full border bg-muted/60 transition-colors hover:bg-muted sm:size-14'
               >
-                <Logo className='size-8' />
+                <Logo className='size-7 sm:size-8' />
               </a>
               <h1
                 className={cn(
-                  'mt-4 text-lg font-medium tracking-tight',
+                  'mt-3 text-lg font-medium tracking-tight sm:mt-4',
                   hideTitle && 'sr-only'
                 )}
               >
@@ -65,7 +65,7 @@ export function AuthLayout({
             </div>
 
             {tab && (
-              <div className='mt-6 grid grid-cols-2 gap-1 rounded-sm border bg-muted/70 p-[3px]'>
+              <div className='mt-5 grid grid-cols-2 gap-1 rounded-sm border bg-muted/70 p-[3px] sm:mt-6'>
                 {tabs.map((t) => (
                   <Link
                     key={t.key}
@@ -86,7 +86,7 @@ export function AuthLayout({
               </div>
             )}
 
-            <div className='mt-6'>{children}</div>
+            <div className='mt-5 sm:mt-6'>{children}</div>
           </div>
           {/* secondary link sits in a tinted strip at the bottom of the card */}
           {footer && (

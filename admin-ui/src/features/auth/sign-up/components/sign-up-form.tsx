@@ -23,7 +23,7 @@ import { Input } from '@/components/ui/input'
 import { Spinner } from '@/components/ui/spinner'
 import { PasswordInput } from '@/components/password-input'
 import { GoogleAuth } from '../../google-auth'
-import { PasswordChecklist, PasswordMatchHint } from './password-checklist'
+import { PasswordChecklist } from './password-checklist'
 
 const formSchema = z
   .object({
@@ -37,7 +37,6 @@ const formSchema = z
         iss.input === '' ? 'Silakan masukkan email Anda.' : undefined,
     }),
     password: z.string().min(1, 'Silakan masukkan kata sandi Anda.'),
-    confirmPassword: z.string().min(1, 'Silakan konfirmasi kata sandi Anda.'),
   })
   // kata sandi harus kuat, aturannya sama dengan API
   .superRefine((data, ctx) => {
@@ -47,10 +46,6 @@ const formSchema = z
     })
     if (problem)
       ctx.addIssue({ code: 'custom', message: problem, path: ['password'] })
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: 'Kata sandi tidak cocok.',
-    path: ['confirmPassword'],
   })
 
 export function SignUpForm({
@@ -68,7 +63,6 @@ export function SignUpForm({
       name: '',
       email: '',
       password: '',
-      confirmPassword: '',
     },
   })
 
@@ -112,7 +106,7 @@ export function SignUpForm({
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(onSubmit)}
-        className={cn('grid gap-5', className)}
+        className={cn('grid gap-4', className)}
         {...props}
       >
         <FormField
@@ -143,6 +137,7 @@ export function SignUpForm({
                 <Input
                   className='h-10'
                   placeholder='Masukkan email Anda'
+                  autoComplete='email'
                   {...field}
                 />
               </FormControl>
@@ -166,29 +161,6 @@ export function SignUpForm({
               </FormControl>
               <PasswordChecklist value={field.value} />
               <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name='confirmPassword'
-          render={({ field, fieldState }) => (
-            <FormItem>
-              <FormLabel>Konfirmasi Kata Sandi</FormLabel>
-              <FormControl>
-                <PasswordInput
-                  className='[&_input]:h-10'
-                  placeholder='Ulangi kata sandi'
-                  {...field}
-                />
-              </FormControl>
-              <FormMessage />
-              {!fieldState.error && (
-                <PasswordMatchHint
-                  password={values.password ?? ''}
-                  confirm={field.value}
-                />
-              )}
             </FormItem>
           )}
         />

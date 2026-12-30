@@ -5,7 +5,6 @@ import { SignUpForm } from './sign-up-form'
 
 const FORM_MESSAGES = {
   passwordTooShort: 'Kata sandi minimal 8 karakter.',
-  passwordMismatch: 'Kata sandi tidak cocok.',
   passwordCommon: 'Kata sandi terlalu umum, gunakan kombinasi lain.',
   passwordPersonal: 'Kata sandi tidak boleh memuat nama atau email Anda.',
 } as const
@@ -36,14 +35,12 @@ describe('SignUpForm', () => {
   let nameInput: Locator
   let emailInput: Locator
   let passwordInput: Locator
-  let confirmPasswordInput: Locator
   let submitButton: Locator
 
-  async function fillAll(password = 'Senja#Biru27', confirm = password) {
+  async function fillAll(password = 'Senja#Biru27') {
     await userEvent.fill(nameInput, 'Rina Putri')
     await userEvent.fill(emailInput, 'rina@mail.com')
     await userEvent.fill(passwordInput, password)
-    await userEvent.fill(confirmPasswordInput, confirm)
   }
 
   beforeEach(async () => {
@@ -53,7 +50,6 @@ describe('SignUpForm', () => {
     nameInput = screen.getByRole('textbox', { name: /^Nama Lengkap$/i })
     emailInput = screen.getByRole('textbox', { name: /^Email$/i })
     passwordInput = screen.getByLabelText(/^Kata Sandi$/i)
-    confirmPasswordInput = screen.getByLabelText(/^Konfirmasi Kata Sandi$/i)
     submitButton = screen.getByRole('button', { name: /^Buat Akun$/i })
   })
 
@@ -62,21 +58,10 @@ describe('SignUpForm', () => {
 
     await userEvent.fill(nameInput, 'Rina Putri')
     await userEvent.fill(emailInput, 'rina@mail.com')
-    await userEvent.fill(passwordInput, 'Senja#Biru27')
     await expect.element(submitButton).toBeDisabled()
 
-    await userEvent.fill(confirmPasswordInput, 'Senja#Biru27')
+    await userEvent.fill(passwordInput, 'Senja#Biru27')
     await expect.element(submitButton).toBeEnabled()
-  })
-
-  it('shows a mismatch error when passwords do not match', async () => {
-    await fillAll('Senja#Biru27', 'Senja#Biru28')
-
-    await userEvent.click(submitButton)
-    await expect
-      .element(screen.getByText(FORM_MESSAGES.passwordMismatch))
-      .toBeInTheDocument()
-    expect(post).not.toHaveBeenCalled()
   })
 
   it('requires at least 8 characters, like the API', async () => {
