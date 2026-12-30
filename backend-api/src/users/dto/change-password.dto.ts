@@ -1,10 +1,12 @@
-import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 
 export class ChangePasswordDto {
+  /** Tidak dipakai untuk akun Google yang belum punya password (membuat password pertama). */
+  @IsOptional()
   @IsString({ message: 'Masukkan password saat ini' })
   @IsNotEmpty({ message: 'Masukkan password saat ini' })
   @MaxLength(128)
-  currentPassword: string;
+  currentPassword?: string;
 
   /** Aturan kekuatan dicek di ProfileService (sama dengan saat daftar). */
   @IsString({ message: 'Masukkan password baru' })

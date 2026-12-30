@@ -16,7 +16,7 @@ if (isReload) {
   if (location.hash) history.replaceState(null, '', location.pathname + location.search)
   window.scrollTo(0, 0)
 } else if (location.hash) {
-  // datang dari halaman lain (mis. /jadi-mentor ke /#harga): scroll ke section tujuan
+  // datang dari halaman lain (mis. /tentang-kami ke /#harga): scroll ke section tujuan
   window.addEventListener(
     'load',
     () => document.querySelector(location.hash)?.scrollIntoView(),

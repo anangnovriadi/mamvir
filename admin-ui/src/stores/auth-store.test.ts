@@ -8,7 +8,7 @@ async function importAuthStore() {
 const sampleUser = {
   id: '8f916968-615e-45ed-bfdb-7b748475a552',
   name: 'Admin Mamvir',
-  email: 'admin@mamvir.com',
+  email: 'admin@mamvir.id',
   role: 'admin' as const,
   createdAt: '2026-12-27T03:32:22.849Z',
 }

@@ -24,3 +24,4 @@ npm-debug.log*
 
 # file upload dokumen user
 /uploads
+/var

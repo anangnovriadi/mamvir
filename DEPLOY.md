@@ -4,11 +4,17 @@ Satu VPS menjalankan tiga container lewat `docker compose`:
 
 | Container | Isi |
 |---|---|
-| `caddy` | HTTPS otomatis (Let's Encrypt) dan dashboard admin-ui sebagai file statis |
+| `caddy` | HTTPS otomatis (Let's Encrypt), landing page dan dashboard sebagai file statis, API di `/api` |
 | `api` | API NestJS; menjalankan migration dan memastikan akun admin setiap kali menyala |
 | `mariadb` | Database, data di volume `mariadb-data` |
 
-Landing page (`frontend/`) tetap di Cloudflare Pages. File dokumen disimpan di Cloudflare R2.
+| Alamat | Isi |
+|---|---|
+| `https://<SITE_DOMAIN>` (dan `www`) | Landing page (`frontend/`) |
+| `https://<APP_DOMAIN>` | Dashboard (`admin-ui/`) |
+| `https://<APP_DOMAIN>/api` | API |
+
+File dokumen disimpan di Cloudflare R2.
 
 ## 1. Siapkan VPS (sekali)
 
@@ -28,8 +34,9 @@ echo '/swapfile none swap sw 0 0' >> /etc/fstab
 
 ## 2. Arahkan DNS
 
-Di Cloudflare DNS, buat dua record A ke IP VPS, misalnya `app` dan `api`.
-Set **DNS only** (awan abu-abu), agar Caddy bisa membuat sertifikat HTTPS sendiri.
+Di pengelola DNS domain (Hostinger atau Cloudflare), buat record **A** ke IP VPS untuk
+`@` (domain utama), `www`, dan `app`. Di Cloudflare, set **DNS only** (awan abu-abu) agar
+Caddy bisa membuat sertifikat HTTPS sendiri. Record MX email jangan diubah.
 
 ## 3. Deploy pertama
 
@@ -47,7 +54,7 @@ Buka `https://<APP_DOMAIN>`, login dengan akun admin dari seeder, lalu **segera 
 kata sandinya** di menu Pengaturan.
 
 Di dashboard Midtrans, isi Payment Notification URL dengan
-`https://<API_DOMAIN>/api/payments/midtrans/notification` (juga dikirim otomatis per transaksi).
+`https://<APP_DOMAIN>/api/payments/midtrans/notification` (juga dikirim otomatis per transaksi).
 
 ## 4. Update aplikasi
 
@@ -87,13 +94,13 @@ gunzip -c /opt/backups/mamvir-2027-01-01.sql.gz | docker compose exec -T mariadb
 docker compose logs -f api          # log API
 docker compose restart api          # nyalakan ulang API
 docker compose exec mariadb sh -c 'mariadb -u root -p"$MARIADB_ROOT_PASSWORD" "$MARIADB_DATABASE"'   # konsol database
-curl https://<API_DOMAIN>/api/health # cek API dan database
+curl https://<APP_DOMAIN>/api/health # cek API dan database
 ```
 
 ## Catatan
 
 - `.env` berisi rahasia; jangan di-commit.
-- Alamat API dibakukan ke dashboard saat build. Setelah mengubah `API_DOMAIN`, jalankan
+- Alamat API dibakukan ke dashboard saat build. Setelah mengubah `APP_DOMAIN` atau `SITE_DOMAIN`, jalankan
   `docker compose up -d --build` lagi.
 - Bila data lama dari laptop ikut dipindah, salin file dokumen ke R2 sekali dengan
   `docker compose exec api npm run storage:upload-r2` (folder `uploads/` disalin dulu ke volume).

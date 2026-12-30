@@ -77,7 +77,7 @@ describe('PaymentsService', () => {
   const invoicesService = { markPaid: vi.fn() };
   const midtrans = {
     configured: true,
-    adminUrl: 'https://app.mamvir.com',
+    adminUrl: 'https://app.mamvir.id',
     createTransaction: vi.fn(),
     status: vi.fn(),
     isValidNotification: vi.fn(),
@@ -135,7 +135,7 @@ describe('PaymentsService', () => {
         amount: 100000,
         itemName: 'Bimbingan 1-on-1',
         customer: { name: 'Rina Putri', email: 'rina@mail.com' },
-        finishUrl: 'https://app.mamvir.com/my-services/o-1',
+        finishUrl: 'https://app.mamvir.id/my-services/o-1',
         expiryMinutes: 60,
       });
       expect(transactions.save).toHaveBeenCalledWith(

@@ -27,14 +27,26 @@ export class User extends TimestampedEntity {
   @Column({ type: 'varchar', length: 255 })
   email: string;
 
-  /** Tidak ikut terbaca kecuali diminta eksplisit, agar tidak bocor ke respons. */
+  /**
+   * Tidak ikut terbaca kecuali diminta eksplisit, agar tidak bocor ke respons.
+   * Null untuk akun yang dibuat lewat Google dan belum membuat password.
+   */
   @Column({
     name: 'password_hash',
     type: 'varchar',
     length: 255,
+    nullable: true,
     select: false,
   })
-  passwordHash: string;
+  passwordHash: string | null;
+
+  /** ID akun Google (claim `sub`), terisi setelah user masuk dengan Google. */
+  @Index('UQ_users_google_id', { unique: true })
+  @Column({ name: 'google_id', type: 'varchar', length: 255, nullable: true })
+  googleId: string | null;
+
+  /** Dihitung saat dibaca (bukan kolom): akun sudah punya password atau belum. */
+  hasPassword?: boolean;
 
   @Index('IDX_users_role_id')
   @Column({ name: 'role_id', type: 'smallint' })

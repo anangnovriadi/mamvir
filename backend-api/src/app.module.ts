@@ -4,12 +4,15 @@ import { AuthenticationModule } from '@nestjs/authentication';
 import { AuthorizationModule } from '@nestjs/authorization';
 import { ScheduleModule } from '@nestjs/schedule';
 import { StorageModule } from '@nestjs/storage';
+import { FileMailTransport, MailModule, SmtpTransport } from '@nestjs/mail';
 import { AuthModule } from './auth/auth.module.js';
 import { appConfig } from './config/app.config.js';
 import { authConfig } from './config/auth.config.js';
 import { databaseConfig } from './config/database.config.js';
 import { midtransConfig } from './config/midtrans.config.js';
 import { googleConfig } from './config/google.config.js';
+import { telegramConfig } from './config/telegram.config.js';
+import { mailConfig } from './config/mail.config.js';
 import {
   createStorageOptions,
   storageConfig,
@@ -42,6 +45,8 @@ import './auth/authentication.types.js';
         storageConfig,
         googleConfig,
         midtransConfig,
+        telegramConfig,
+        mailConfig,
       ],
       validate: validateEnv,
     }),
@@ -56,6 +61,16 @@ import './auth/authentication.types.js';
     }),
     AuthorizationModule.forRoot(),
     ScheduleModule.forRoot(),
+    // SMTP bila SMTP_URL diisi; selain itu email disimpan sebagai file .eml di var/mail
+    MailModule.forRootAsync({
+      inject: [mailConfig.KEY],
+      useFactory: (mail: ConfigType<typeof mailConfig>) => ({
+        transport: mail.smtpUrl
+          ? new SmtpTransport({ url: mail.smtpUrl, pool: true })
+          : new FileMailTransport({ directory: 'var/mail' }),
+        from: mail.from,
+      }),
+    }),
     StorageModule.forRootAsync({
       inject: [storageConfig.KEY],
       useFactory: createStorageOptions,

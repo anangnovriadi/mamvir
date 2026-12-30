@@ -1,5 +1,5 @@
-# Mamvir di satu VPS: API NestJS, MariaDB, dan Caddy (HTTPS otomatis + dashboard statis).
-# Landing page tetap di Cloudflare Pages. Panduan lengkap: DEPLOY.md
+# Mamvir di satu VPS: API NestJS, MariaDB, dan Caddy (HTTPS otomatis, landing page dan
+# dashboard statis, API di /api). Panduan lengkap: DEPLOY.md
 #
 #   cp .env.example .env   # isi semua nilai
 #   docker compose up -d --build
@@ -40,7 +40,7 @@ services:
       DATABASE_URL: mysql://${DB_USER}:${DB_PASSWORD}@mariadb:3306/${DB_NAME}
       CORS_ORIGINS: https://${APP_DOMAIN}
       ADMIN_URL: https://${APP_DOMAIN}
-      MIDTRANS_NOTIFICATION_URL: https://${API_DOMAIN}/api/payments/midtrans/notification
+      MIDTRANS_NOTIFICATION_URL: https://${APP_DOMAIN}/api/payments/midtrans/notification
     volumes:
       # hanya terpakai bila R2 belum diisi; dengan R2, file dokumen disimpan di bucket
       - uploads:/app/uploads
@@ -51,16 +51,19 @@ services:
 
   caddy:
     build:
-      context: ./admin-ui
+      context: .
+      dockerfile: docker/web.Dockerfile
       args:
-        VITE_API_URL: https://${API_DOMAIN}/api
-        VITE_FRONTEND_URL: ${FRONTEND_URL}
+        VITE_API_URL: https://${APP_DOMAIN}/api
+        VITE_FRONTEND_URL: https://${SITE_DOMAIN}
         VITE_WHATSAPP_NUMBER: ${WHATSAPP_NUMBER}
+        VITE_GOOGLE_CLIENT_ID: ${GOOGLE_LOGIN_CLIENT_ID}
+        VITE_ADMIN_URL: https://${APP_DOMAIN}
     image: mamvir-web
     restart: unless-stopped
     environment:
+      SITE_DOMAIN: ${SITE_DOMAIN}
       APP_DOMAIN: ${APP_DOMAIN}
-      API_DOMAIN: ${API_DOMAIN}
     ports:
       - '80:80'
       - '443:443'

@@ -25,7 +25,7 @@ COPY --chown=node:node package.json ./
 COPY --chown=node:node assets ./assets
 COPY --chown=node:node scripts ./scripts
 COPY --chown=node:node docker/entrypoint.sh /usr/local/bin/entrypoint.sh
-RUN chmod +x /usr/local/bin/entrypoint.sh && mkdir -p uploads && chown node:node uploads
+RUN chmod +x /usr/local/bin/entrypoint.sh && mkdir -p uploads var/mail && chown -R node:node uploads var
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \

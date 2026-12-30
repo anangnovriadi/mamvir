@@ -5,6 +5,7 @@ import { RoleName } from '../roles/role-name.enum.js';
 import { User } from '../users/user.entity.js';
 import { NotificationType } from './notification-type.enum.js';
 import { Notification } from './notification.entity.js';
+import { TelegramService } from './telegram.service.js';
 
 export type NotificationInput = {
   type: NotificationType;
@@ -12,6 +13,12 @@ export type NotificationInput = {
   body: string;
   orderId?: string | null;
 };
+
+/**
+ * Tidak diteruskan ke Telegram: pesanan yang belum dibayar. Admin baru diberi tahu di Telegram
+ * saat pembayaran masuk; pesanan baru tetap terlihat di notifikasi dashboard.
+ */
+const TELEGRAM_SKIPPED: NotificationType[] = [NotificationType.OrderCreated];
 
 @Injectable()
 export class NotificationsService {
@@ -21,6 +28,7 @@ export class NotificationsService {
     @InjectRepository(Notification)
     private readonly notifications: Repository<Notification>,
     @InjectRepository(User) private readonly users: Repository<User>,
+    private readonly telegram: TelegramService,
   ) {}
 
   /**
@@ -45,7 +53,10 @@ export class NotificationsService {
     }
   }
 
-  /** Semua admin (sekaligus mentor), kecuali yang memicu kejadian. */
+  /**
+   * Semua admin, kecuali yang memicu kejadian. Juga diteruskan ke grup Telegram admin,
+   * kecuali kejadiannya dipicu admin sendiri atau termasuk TELEGRAM_SKIPPED.
+   */
   async notifyAdmins(input: NotificationInput, exceptUserId?: string) {
     const admins = await this.users
       .find({ where: { role: { name: RoleName.Admin } }, select: { id: true } })
@@ -53,10 +64,18 @@ export class NotificationsService {
         this.logger.error('Gagal mengambil daftar admin', error);
         return [];
       });
+    const adminIds = admins.map((admin) => admin.id);
     await this.notify(
-      admins.map((admin) => admin.id).filter((id) => id !== exceptUserId),
+      adminIds.filter((id) => id !== exceptUserId),
       input,
     );
+    // dikirim di latar agar tidak memperlambat aksi user
+    if (
+      !TELEGRAM_SKIPPED.includes(input.type) &&
+      (!exceptUserId || !adminIds.includes(exceptUserId))
+    ) {
+      void this.telegram.send(input);
+    }
   }
 
   async list(

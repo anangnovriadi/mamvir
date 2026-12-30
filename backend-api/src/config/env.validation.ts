@@ -67,6 +67,34 @@ class EnvironmentVariables {
   @IsString()
   GOOGLE_REFRESH_TOKEN?: string;
 
+  /** Login dan daftar dengan Google (OAuth client tipe Web application). */
+  @IsOptional()
+  @IsString()
+  GOOGLE_LOGIN_CLIENT_ID?: string;
+
+  /** Email tambahan yang ikut diundang ke setiap sesi, dipisah koma. */
+  @IsOptional()
+  @IsString()
+  GOOGLE_INVITE_EMAILS?: string;
+
+  /** SMTP pengirim email (mis. Hostinger); kosong: email disimpan di var/mail. */
+  @IsOptional()
+  @IsString()
+  SMTP_URL?: string;
+
+  @IsOptional()
+  @IsString()
+  MAIL_FROM?: string;
+
+  /** Notifikasi admin ke Telegram; kosongkan untuk mematikan. */
+  @IsOptional()
+  @IsString()
+  TELEGRAM_BOT_TOKEN?: string;
+
+  @IsOptional()
+  @IsString()
+  TELEGRAM_CHAT_ID?: string;
+
   /** Pembayaran online Midtrans; kosongkan untuk mematikan. */
   @IsOptional()
   @IsString()

@@ -125,7 +125,7 @@ export function UserAuthForm({
           Masuk
         </Button>
 
-        <GoogleAuth disabled={isLoading} />
+        <GoogleAuth disabled={isLoading} redirectTo={redirectTo} />
       </form>
     </Form>
   )

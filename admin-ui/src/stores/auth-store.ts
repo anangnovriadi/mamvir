@@ -12,6 +12,8 @@ export interface AuthUser {
   /** Nomor WhatsApp (62xxx), null bila belum diisi. */
   phone?: string | null
   role: UserRole
+  /** False untuk akun Google yang belum membuat password. */
+  hasPassword?: boolean
   createdAt: string
 }
 

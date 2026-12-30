@@ -596,11 +596,24 @@
   display: none;
 }
 
-.hero-track img {
+.hero-slide {
   flex: 0 0 100%;
+  scroll-snap-align: start;
+}
+
+.hero-slide img {
+  display: block;
   width: 100%;
   height: auto;
-  scroll-snap-align: start;
+}
+
+/* screenshot dashboard mengikuti tema landing page */
+.hero-slide .shot-dark,
+[data-theme='dark'] .hero-slide .shot-light {
+  display: none;
+}
+
+[data-theme='dark'] .hero-slide .shot-dark {
   display: block;
 }
 
@@ -1423,10 +1436,9 @@
 }
 
 .footer-main {
-  display: flex;
-  justify-content: space-between;
-  gap: 48px;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 2.5fr);
+  gap: 64px;
 }
 
 .footer-brand {
@@ -1445,8 +1457,9 @@
 }
 
 .footer-cols {
-  display: flex;
-  gap: 80px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.4fr;
+  gap: 40px;
 }
 
 .footer-cols h4 {
@@ -1458,8 +1471,42 @@
 
 .footer-cols a {
   display: block;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
   font-size: 15px;
+  line-height: 1.5;
+}
+
+/* tablet dan HP: logo di atas, kolom tautan di bawahnya */
+@media (max-width: 1024px) {
+  .footer-main {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+}
+
+/* layar sedang: sisakan ruang agar tombol WhatsApp mengambang tidak menutupi tautan legal */
+@media (min-width: 641px) and (max-width: 1280px) {
+  .footer-bottom-inner {
+    padding-right: 120px;
+  }
+}
+
+/* kolom kontak: ritme baris sama dengan kolom lain, ikon kecil abu di kiri */
+.footer-contact a,
+.footer-contact p {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--fg-muted);
+}
+
+.footer-contact svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+  opacity: 0.8;
 }
 
 .footer-cols a,
@@ -2385,17 +2432,34 @@
     gap: 24px;
   }
 
-  .footer-cols > div {
-    flex: 1;
+  .footer-cols {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 28px;
+  }
+
+  /* kontak satu baris penuh di bawah menu */
+  .footer-cols > .footer-contact {
+    grid-column: 1 / -1;
   }
 
   .footer-bottom {
     margin-top: 28px;
   }
 
+  /* HP: tautan legal di atas, hak cipta di bawah, rata tengah */
   .footer-bottom-inner {
-    flex-direction: column;
-    gap: 8px;
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+  }
+
+  .footer-bottom-inner > p {
+    font-size: 13px;
+  }
+
+  .footer-legal {
+    gap: 20px;
   }
 
   .wa-float {
@@ -2543,10 +2607,13 @@
   color: var(--fg-subtle);
 }
 
+/* gelap: dasar sedikit lebih terang dari halaman dan garis bawah tipis,
+   agar batas bagian pembuka terlihat seperti di mode terang */
 [data-theme='dark'] .about-hero {
+  border-bottom: 1px solid var(--border);
   background:
-    radial-gradient(55% 70% at 85% 60%, rgba(145, 71, 255, 0.24), transparent 70%),
-    radial-gradient(38% 45% at 8% 0%, rgba(145, 71, 255, 0.12), transparent 70%), #000;
+    radial-gradient(55% 70% at 85% 60%, rgba(145, 71, 255, 0.2), transparent 70%),
+    radial-gradient(38% 45% at 8% 0%, rgba(145, 71, 255, 0.1), transparent 70%), #0c0a12;
 }
 
 @media (max-width: 1024px) {
@@ -2594,5 +2661,139 @@
 
   .value-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Halaman legal (Syarat & Ketentuan, Kebijakan Privasi) ---------- */
+
+/* bagian atas berlatar lembut seperti halaman lain, isi sederhana rata tengah */
+.legal-hero {
+  margin-top: -65px;
+  padding: 137px 0 64px;
+  text-align: center;
+  background:
+    radial-gradient(45% 60% at 8% 60%, rgba(145, 71, 255, 0.14), transparent 70%),
+    radial-gradient(40% 50% at 95% 10%, rgba(124, 92, 255, 0.12), transparent 70%),
+    radial-gradient(55% 50% at 60% 110%, rgba(167, 120, 255, 0.18), transparent 70%), #fbf9ff;
+}
+
+.legal {
+  padding: 16px 0 96px;
+  text-align: center;
+}
+
+
+.legal-hero h1 {
+  font-size: 44px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.8px;
+}
+
+.legal-updated {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--fg-muted);
+}
+
+.legal-intro {
+  margin: 16px auto 0;
+  font-size: 17px;
+  color: var(--fg-subtle);
+}
+
+.legal-section {
+  margin-top: 40px;
+}
+
+.legal-section h2 {
+  margin-bottom: 8px;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.legal-section h2 span {
+  color: var(--brand);
+}
+
+.legal-section p,
+.legal-section li,
+.legal-contact p {
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--fg-subtle);
+}
+
+.legal-section ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legal-contact {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 48px;
+  padding: 20px 24px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--brand-soft);
+}
+
+.legal-contact svg {
+  flex-shrink: 0;
+  color: var(--brand);
+}
+
+.legal-contact a {
+  font-weight: 500;
+  color: var(--brand);
+}
+
+/* gelap: dasar sedikit lebih terang dari halaman dan garis bawah tipis,
+   agar batas bagian pembuka terlihat seperti di mode terang */
+[data-theme='dark'] .legal-hero {
+  border-bottom: 1px solid var(--border);
+  background:
+    radial-gradient(55% 70% at 85% 60%, rgba(145, 71, 255, 0.2), transparent 70%),
+    radial-gradient(38% 45% at 8% 0%, rgba(145, 71, 255, 0.1), transparent 70%), #0c0a12;
+}
+
+@media (max-width: 640px) {
+  .legal-hero {
+    margin-top: -61px;
+    padding: 105px 0 44px;
+  }
+
+  .legal {
+    padding: 8px 0 72px;
+  }
+
+  .legal-hero h1 {
+    font-size: 32px;
+    letter-spacing: -0.6px;
+  }
+
+  .legal-intro {
+    font-size: 16px;
+  }
+
+  .legal-section {
+    margin-top: 32px;
+  }
+
+  .legal-section p,
+  .legal-section li,
+  .legal-contact p {
+    font-size: 15px;
+  }
+
+  .legal-contact {
+    flex-direction: column;
+    gap: 6px;
   }
 }

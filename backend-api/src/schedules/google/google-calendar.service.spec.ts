@@ -5,6 +5,8 @@ const config = {
   clientId: 'client-id',
   clientSecret: 'client-secret',
   refreshToken: 'rt',
+  loginClientId: '',
+  inviteEmails: [] as string[],
 };
 
 const meeting = {
@@ -78,6 +80,26 @@ describe('GoogleCalendarService', () => {
     expect(body.conferenceData.createRequest.conferenceSolutionKey).toEqual({
       type: 'hangoutsMeet',
     });
+  });
+
+  it('email tim ikut diundang dan otomatis menerima, tanpa duplikat', async () => {
+    service = new GoogleCalendarService({
+      ...config,
+      inviteEmails: ['admin@mamvir.id', 'rina@mail.com'],
+    });
+    fetchMock
+      .mockResolvedValueOnce(json({ access_token: 'at', expires_in: 3600 }))
+      .mockResolvedValueOnce(
+        json({ id: 'ev-1', hangoutLink: 'https://meet.google.com/abc' }),
+      );
+    await service.createMeeting(meeting);
+    const body = JSON.parse(
+      (fetchMock.mock.calls[1] as [string, RequestInit])[1].body as string,
+    );
+    expect(body.attendees).toEqual([
+      { email: 'rina@mail.com' },
+      { email: 'admin@mamvir.id', responseStatus: 'accepted' },
+    ]);
   });
 
   it('Google gagal: sesi tetap jalan tanpa link', async () => {

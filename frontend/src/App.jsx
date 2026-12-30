@@ -6,10 +6,15 @@ import whatsappLogo from './assets/social/whatsapp.svg'
 import Icon from './components/Icon'
 import { ChartLineUp, GraduationCap, Layers, TargetArrow } from 'pulsoicon-react'
 import shotHome from './assets/images/dashboard-home.webp'
+import shotHomeDark from './assets/images/dashboard-home-dark.webp'
 import shotJadwal from './assets/images/dashboard-jadwal.webp'
+import shotJadwalDark from './assets/images/dashboard-jadwal-dark.webp'
 import shotDetail from './assets/images/dashboard-detail.webp'
+import shotDetailDark from './assets/images/dashboard-detail-dark.webp'
 import shotOlah from './assets/images/dashboard-olah.webp'
+import shotOlahDark from './assets/images/dashboard-olah-dark.webp'
 import shotLayanan from './assets/images/dashboard-layanan.webp'
+import shotLayananDark from './assets/images/dashboard-layanan-dark.webp'
 import graduateArt from './assets/koboyo/person-graduating.svg'
 import consultArt from './assets/koboyo/student-raising-hand.svg'
 import aboutDiskusi from './assets/images/about-diskusi.webp'
@@ -20,11 +25,13 @@ import {
   services,
   footerColumns,
   socials,
+  contact,
   whatsapp,
   authLinks,
   aboutValues,
   orderLink,
 } from './data/content'
+import { LEGAL_UPDATED, privacy, terms } from './data/legal'
 import './App.css'
 
 // ikon beranimasi PulsoIcon (https://pulsoicon.com/icons) untuk strip highlight; animasi main sendiri tiap strip masuk layar
@@ -93,12 +100,9 @@ function Header() {
   }, [])
 
   // tandai menu aktif sesuai bagian halaman yang sedang dilihat
-  const [active, setActive] = useState('')
+  const [active, setActive] = useState(() => (isAboutPage() ? '/tentang-kami' : ''))
   useEffect(() => {
-    if (isAboutPage()) {
-      setActive('/tentang-kami')
-      return
-    }
+    if (isAboutPage()) return
     const onScroll = () => {
       const line = 220
       const top = (id) => document.getElementById(id)?.getBoundingClientRect().top ?? Infinity
@@ -233,30 +237,35 @@ function Header() {
 const heroShots = [
   {
     src: shotHome,
+    srcDark: shotHomeDark,
     label: 'Dashboard',
     desc: 'Pilih layanan skripsi psikologi',
     alt: 'Dashboard user Mamvir dengan pilihan layanan skripsi psikologi',
   },
   {
     src: shotJadwal,
+    srcDark: shotJadwalDark,
     label: 'Jadwal',
     desc: 'Sesi bimbingan via Google Meet',
     alt: 'Jadwal sesi bimbingan di dashboard Mamvir, lengkap dengan tombol Gabung Google Meet',
   },
   {
     src: shotDetail,
+    srcDark: shotDetailDark,
     label: 'Diskusi',
     desc: 'Ngobrol langsung dengan admin',
     alt: 'Diskusi pesanan dengan Admin Mamvir beserta lampiran file dan jadwal sesi',
   },
   {
     src: shotOlah,
+    srcDark: shotOlahDark,
     label: 'Progres',
     desc: 'Pantau pengerjaan dan pembayaran',
     alt: 'Progres pengerjaan olah data dengan Pembayaran Awal dan Pembayaran Akhir',
   },
   {
     src: shotLayanan,
+    srcDark: shotLayananDark,
     label: 'Pesanan',
     desc: 'Semua pesanan di satu tempat',
     alt: 'Daftar layanan yang dipesan beserta status pembayaran dan pengerjaan',
@@ -301,16 +310,24 @@ function HeroVisual() {
           aria-label="Tampilan dashboard Mamvir"
         >
           {heroShots.map((shot, index) => (
-            <img
-              key={shot.label}
-              src={shot.src}
-              alt={shot.alt}
-              width="1600"
-              height="1079"
-              loading={index === 0 ? 'eager' : 'lazy'}
-              fetchPriority={index === 0 ? 'high' : undefined}
-              aria-hidden={index !== active}
-            />
+            // versi terang dan gelap; CSS menampilkan yang sesuai tema
+            <div key={shot.label} className="hero-slide" aria-hidden={index !== active}>
+              {[
+                [shot.src, 'shot-light'],
+                [shot.srcDark, 'shot-dark'],
+              ].map(([src, className]) => (
+                <img
+                  key={className}
+                  src={src}
+                  alt={shot.alt}
+                  className={className}
+                  width="1600"
+                  height="1079"
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                  fetchPriority={index === 0 ? 'high' : undefined}
+                />
+              ))}
+            </div>
           ))}
         </div>
         {/* label slide di atas gambar, hanya tampil di mobile */}
@@ -372,8 +389,8 @@ function Hero() {
           </p>
           <p className="lead">
             Dampingi skripsi dan tesis psikologi Anda dari cari judul sampai sidang. Bimbingan
-            satu-satu, expert judgement skala, olah data, dan proofreading bersama mentor yang paham
-            riset psikologi.
+            satu-satu, expert judgement skala, olah data, dan proofreading bersama pendamping yang
+            paham riset psikologi.
           </p>
           <div className="hero-actions">
             <a href="#layanan" className="btn btn-primary btn-lg">
@@ -406,7 +423,7 @@ function Paths() {
         <div className="section-head center reveal">
           <h2>Stuck di Bagian Mana?</h2>
           <p>
-            Dari judul sampai sidang, mentor psikologi siap membantu di bagian yang paling Anda
+            Dari judul sampai sidang, tim psikologi Mamvir siap membantu di bagian yang paling Anda
             butuhkan.
           </p>
         </div>
@@ -492,7 +509,7 @@ function Programs() {
             </h2>
             <p>
               Tutoring, expert judgement, editorial, sampai olah data untuk skripsi dan tesis
-              psikologi, bersama mentor kompeten.
+              psikologi, bersama pendamping yang kompeten.
             </p>
           </div>
         </div>
@@ -651,6 +668,8 @@ function Cta() {
   )
 }
 
+const COPYRIGHT_YEAR = new Date().getFullYear()
+
 function Footer() {
   return (
     <footer className="footer">
@@ -659,7 +678,7 @@ function Footer() {
           <div className="footer-brand">
             <img src={mamvirLogo} alt="Mamvir" className="footer-logo" />
             <p>
-              Pendampingan skripsi dan riset psikologi online bersama mentor berpengalaman, dari
+              Pendampingan skripsi dan riset psikologi online bersama pendamping berpengalaman, dari
               judul, olah data, sampai sidang.
             </p>
             <div className="socials">
@@ -681,15 +700,26 @@ function Footer() {
                 ))}
               </div>
             ))}
+            <div className="footer-contact">
+              <h4>Kontak</h4>
+              <a href={`mailto:${contact.email}`}>
+                <Icon name="mail" size={16} />
+                {contact.email}
+              </a>
+              <p>
+                <Icon name="pin" size={16} />
+                <span>{contact.address}</span>
+              </p>
+            </div>
           </div>
         </div>
       </div>
       <div className="footer-bottom">
         <div className="container footer-bottom-inner">
-          <p>© {new Date().getFullYear()} Mamvir. All rights reserved.</p>
+          <p>© {COPYRIGHT_YEAR} Mamvir. All rights reserved.</p>
           <div className="footer-legal">
-            <a href="#">Syarat &amp; Ketentuan</a>
-            <a href="#">Kebijakan Privasi</a>
+            <a href={terms.path}>{terms.title}</a>
+            <a href={privacy.path}>{privacy.title}</a>
           </div>
         </div>
       </div>
@@ -732,22 +762,29 @@ const OPEN_WA_CHAT = 'mamvir:open-wa-chat'
 const openWaChat = () => window.dispatchEvent(new Event(OPEN_WA_CHAT))
 
 function WhatsAppButton() {
-  const [open, setOpen] = useState(false)
+  const [open, setOpenState] = useState(false)
   const [typing, setTyping] = useState(true)
   const ref = useRef(null)
   const { title, text, button } = whatsapp.greeting
+  // setiap kali dibuka, tampilkan "sedang mengetik" dulu
+  const setOpen = useCallback((next) => {
+    setOpenState((current) => {
+      const value = typeof next === 'function' ? next(current) : next
+      if (value && !current) setTyping(true)
+      return value
+    })
+  }, [])
 
   // tombol lain di halaman (mis. CTA Tentang Kami) membuka kotak sapaan ini
   useEffect(() => {
     const show = () => setOpen(true)
     window.addEventListener(OPEN_WA_CHAT, show)
     return () => window.removeEventListener(OPEN_WA_CHAT, show)
-  }, [])
+  }, [setOpen])
 
   // tampilkan "sedang mengetik" sebentar sebelum pesan sapaan muncul
   useEffect(() => {
     if (!open) return
-    setTyping(true)
     const t = setTimeout(() => setTyping(false), 900)
     return () => clearTimeout(t)
   }, [open])
@@ -763,7 +800,7 @@ function WhatsAppButton() {
       document.removeEventListener('keydown', onKey)
       document.removeEventListener('pointerdown', onDown)
     }
-  }, [open])
+  }, [open, setOpen])
 
   return (
     <div ref={ref} className={`wa-widget${open ? ' open' : ''}`}>
@@ -903,6 +940,58 @@ function About() {
   )
 }
 
+const currentPath = () => window.location.pathname.replace(/\/$/, '')
+
+// halaman legal: isi singkat dalam satu kolom
+function LegalPage({ page }) {
+  useEffect(() => {
+    document.title = `${page.title} | Mamvir`
+  }, [page.title])
+
+  return (
+    <>
+      <section className="legal-hero">
+        <div className="container">
+          <h1>{page.title}</h1>
+          <p className="legal-updated">Diperbarui {LEGAL_UPDATED}</p>
+          <p className="legal-intro">{page.intro}</p>
+        </div>
+      </section>
+
+      <section className="legal">
+        <div className="container">
+          {page.sections.map((section, index) => (
+            <section key={section.id} id={section.id} className="legal-section">
+              <h2>
+                <span>{index + 1}.</span> {section.title}
+              </h2>
+              {section.body.map((block, i) =>
+                typeof block === 'string' ? (
+                  <p key={i}>{block}</p>
+                ) : (
+                  <ul key={i}>
+                    {block.list.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                ),
+              )}
+            </section>
+          ))}
+
+          <div className="legal-contact">
+            <Icon name="mail" size={20} />
+            <p>
+              Ada pertanyaan? Hubungi kami di{' '}
+              <a href={`mailto:${contact.email}`}>{contact.email}</a>.
+            </p>
+          </div>
+        </div>
+      </section>
+    </>
+  )
+}
+
 export default function App() {
   useReveal()
 
@@ -912,6 +1001,10 @@ export default function App() {
       <main>
         {isAboutPage() ? (
           <About />
+        ) : currentPath() === terms.path ? (
+          <LegalPage page={terms} />
+        ) : currentPath() === privacy.path ? (
+          <LegalPage page={privacy} />
         ) : (
           <>
             <Hero />

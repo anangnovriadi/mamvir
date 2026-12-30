@@ -15,8 +15,49 @@ export class UsersRepository {
     @InjectRepository(Role) private readonly roles: Repository<Role>,
   ) {}
 
-  findById(id: string) {
-    return this.users.findOne({ where: { id }, relations: { role: true } });
+  /** User beserta role; passwordHash tidak ikut, hanya penanda hasPassword. */
+  async findById(id: string) {
+    return this.withPasswordFlag(
+      await this.users
+        .createQueryBuilder('user')
+        .addSelect('user.passwordHash')
+        .innerJoinAndSelect('user.role', 'role')
+        .where('user.id = :id', { id })
+        .getOne(),
+    );
+  }
+
+  /** Akun Google yang sudah pernah tertaut. */
+  async findByGoogleId(googleId: string) {
+    return this.withPasswordFlag(
+      await this.users
+        .createQueryBuilder('user')
+        .addSelect('user.passwordHash')
+        .innerJoinAndSelect('user.role', 'role')
+        .where('user.googleId = :googleId', { googleId })
+        .getOne(),
+    );
+  }
+
+  async findByEmail(email: string) {
+    return this.withPasswordFlag(
+      await this.users
+        .createQueryBuilder('user')
+        .addSelect('user.passwordHash')
+        .innerJoinAndSelect('user.role', 'role')
+        .where('user.email = :email', { email })
+        .getOne(),
+    );
+  }
+
+  async linkGoogle(id: string, googleId: string) {
+    await this.users.update({ id }, { googleId });
+  }
+
+  private withPasswordFlag(user: User | null) {
+    if (!user) return null;
+    const { passwordHash, ...rest } = user;
+    return { ...rest, hasPassword: Boolean(passwordHash) } as User;
   }
 
   async findCredentials(email: string) {
@@ -37,7 +78,8 @@ export class UsersRepository {
   }: {
     name: string;
     email: string;
-    passwordHash: string;
+    passwordHash: string | null;
+    googleId?: string | null;
     role: RoleName;
   }) {
     const role = await this.roles.findOneByOrFail({ name: roleName });
@@ -49,7 +91,7 @@ export class UsersRepository {
     } catch (error) {
       // cek lewat constraint unik, bukan lookup dulu: dua request bersamaan tidak bisa lolos dua-duanya
       if (isDuplicateEntry(error)) {
-        throw new ConflictException('Email sudah terdaftar');
+        throw new ConflictException('Email sudah terdaftar. Silakan masuk.');
       }
       throw error;
     }

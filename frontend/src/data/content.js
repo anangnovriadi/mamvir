@@ -29,7 +29,7 @@ export const paths = [
     icon: 'pencil',
     title: 'Judul dan Proposal',
     art: proposalArt,
-    desc: 'Bingung cari fenomena dan judul? Susun kajian teori dan rancangan penelitian bersama mentor.',
+    desc: 'Bingung cari fenomena dan judul? Susun kajian teori dan rancangan penelitian bersama pendamping.',
   },
   {
     id: 'data',
@@ -65,7 +65,7 @@ export const services = [
   {
     title: 'Tutoring & Asistensi',
     category: 'tutoring',
-    sub: 'Bimbingan langsung bersama mentor psikologi.',
+    sub: 'Bimbingan langsung bersama pendamping psikologi.',
     price: 'Rp100.000',
     unit: 'per sesi',
     popular: true,
@@ -112,6 +112,12 @@ export const footerColumns = [
     ],
   },
 ]
+
+// Kontak di footer. Alamat masih contoh, ganti dengan alamat resmi.
+export const contact = {
+  email: 'admin@mamvir.id',
+  address: 'Jl. Nusantara Raya No. 18, Beji, Kota Depok, Jawa Barat 16421',
+}
 
 // Ganti href dengan link akun asli.
 export const socials = [

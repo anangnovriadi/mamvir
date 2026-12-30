@@ -3,52 +3,71 @@ import { render, type RenderResult } from 'vitest-browser-react'
 import { userEvent, type Locator } from 'vitest/browser'
 import { ForgotPasswordForm } from './forgot-password-form'
 
-const navigateMock = vi.fn()
+const post = vi.hoisted(() => vi.fn())
+const toastError = vi.hoisted(() => vi.fn())
+
+vi.mock('@/lib/api', () => ({
+  api: { post },
+  getApiErrorMessage: (_: unknown, fallback: string) => fallback,
+}))
+
+vi.mock('sonner', () => ({ toast: { error: toastError } }))
 
 vi.mock('@tanstack/react-router', async (orig) => {
   const actual = await orig<typeof import('@tanstack/react-router')>()
-  return { ...actual, useNavigate: () => navigateMock }
+  return {
+    ...actual,
+    Link: ({
+      to,
+      children,
+      ...props
+    }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { to: string }) => (
+      <a href={to} {...props}>
+        {children}
+      </a>
+    ),
+  }
 })
-
-vi.mock('@/lib/utils', async (orig) => ({
-  ...(await orig()),
-  sleep: vi.fn(() => Promise.resolve()),
-}))
 
 describe('ForgotPasswordForm', () => {
   let screen: RenderResult
   let emailInput: Locator
-  let continueButton: Locator
+  let sendButton: Locator
 
   beforeEach(async () => {
     vi.clearAllMocks()
-
     screen = await render(<ForgotPasswordForm />)
     emailInput = screen.getByRole('textbox', { name: /^Email$/i })
-    continueButton = screen.getByRole('button', { name: /^Lanjutkan$/i })
+    sendButton = screen.getByRole('button', { name: /^Kirim Tautan$/i })
   })
 
-  it('renders email field and continue button', async () => {
-    await expect.element(emailInput).toBeInTheDocument()
-    await expect.element(continueButton).toBeInTheDocument()
-  })
-
-  it('keeps the continue button disabled until the email is filled', async () => {
-    await expect.element(continueButton).toBeDisabled()
-
+  it('tombol kirim nonaktif sampai email diisi', async () => {
+    await expect.element(sendButton).toBeDisabled()
     await userEvent.fill(emailInput, 'a@b.com')
-    await expect.element(continueButton).toBeEnabled()
+    await expect.element(sendButton).toBeEnabled()
   })
 
-  it('resets the form and navigates to /otp on success', async () => {
+  it('mengirim email lalu menampilkan pesan cek email', async () => {
+    post.mockResolvedValue({ data: undefined })
     await userEvent.fill(emailInput, 'a@b.com')
-    await userEvent.click(continueButton)
+    await userEvent.click(sendButton)
 
+    expect(post).toHaveBeenCalledWith('/auth/forgot-password', {
+      email: 'a@b.com',
+    })
+    await expect.element(screen.getByText('Cek email Anda')).toBeInTheDocument()
+    await expect
+      .element(screen.getByRole('button', { name: /Kirim ulang dalam/i }))
+      .toBeDisabled()
+  })
+
+  it('gagal mengirim: menampilkan pesan error dan tetap di form', async () => {
+    post.mockRejectedValue(new Error('network'))
+    await userEvent.fill(emailInput, 'a@b.com')
+    await userEvent.click(sendButton)
     await vi.waitFor(() =>
-      expect(navigateMock).toHaveBeenCalledWith({ to: '/otp' })
+      expect(toastError).toHaveBeenCalledWith('Gagal mengirim email.')
     )
-
-    // Form should reset on success
-    await expect.element(emailInput).toHaveValue('')
+    await expect.element(emailInput).toBeInTheDocument()
   })
 })

@@ -10,7 +10,7 @@ cp .env.example .env      # isi DATABASE_URL dan JWT_SECRET
 # buat database dan user di container MariaDB (sekali saja)
 docker exec -it mariadb mariadb -uroot -p -e "CREATE DATABASE mamvir CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; CREATE USER 'mamvir'@'%' IDENTIFIED BY 'password'; GRANT ALL ON mamvir.* TO 'mamvir'@'%';"
 npm run migration:run     # buat tabel roles dan users (role admin dan user ikut dibuat)
-npm run seed              # buat akun admin internal (admin@mamvir.com)
+npm run seed              # buat akun admin internal (admin@mamvir.id)
 npm run start:dev         # http://localhost:3000/api
 ```
 

@@ -1,4 +1,5 @@
 import { DataSource } from 'typeorm';
+import { PasswordResetToken } from '../auth/password-reset-token.entity.js';
 import { Document } from '../documents/document.entity.js';
 import { RescheduleRequest } from '../schedules/reschedule-request.entity.js';
 import { ScheduleAvailability } from '../schedules/schedule-availability.entity.js';
@@ -46,5 +47,6 @@ export default new DataSource({
     RescheduleRequest,
     ScheduleAvailability,
     ScheduleClosure,
+    PasswordResetToken,
   ],
 });

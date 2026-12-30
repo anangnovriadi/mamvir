@@ -128,7 +128,7 @@ export function EntryDialog({ entry, defaultDate, onClose }: Props) {
               value={description}
               maxLength={150}
               onChange={(event) => setDescription(event.target.value)}
-              placeholder='Contoh: Perpanjang domain mamvir.com'
+              placeholder='Contoh: Perpanjang domain mamvir.id'
             />
           </div>
 

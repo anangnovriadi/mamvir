@@ -38,11 +38,14 @@ export class ProfileService {
     if (!user || !credentials) {
       throw new NotFoundException('Akun tidak ditemukan');
     }
-    const valid = await this.passwordHasher.verify(
-      currentPassword,
-      credentials.passwordHash,
-    );
-    if (!valid) throw new BadRequestException('Password saat ini salah');
+    // akun Google tanpa password: langsung membuat password pertama
+    if (credentials.passwordHash) {
+      const valid = await this.passwordHasher.verify(
+        currentPassword ?? '',
+        credentials.passwordHash,
+      );
+      if (!valid) throw new BadRequestException('Password saat ini salah');
+    }
     if (newPassword === currentPassword) {
       throw new BadRequestException(
         'Password baru harus berbeda dari password saat ini',

@@ -15,6 +15,7 @@ import { Route as authForgotPasswordRouteImport } from './routes/(auth)/forgot-p
 import { Route as authLoginRouteImport } from './routes/(auth)/login'
 import { Route as authOtpRouteImport } from './routes/(auth)/otp'
 import { Route as authRegisterRouteImport } from './routes/(auth)/register'
+import { Route as authResetPasswordRouteImport } from './routes/(auth)/reset-password'
 import { Route as authSignIn2RouteImport } from './routes/(auth)/sign-in-2'
 import { Route as errors401RouteImport } from './routes/(errors)/401'
 import { Route as errors403RouteImport } from './routes/(errors)/403'
@@ -74,6 +75,11 @@ const authOtpRoute = authOtpRouteImport.update({
 const authRegisterRoute = authRegisterRouteImport.update({
   id: '/(auth)/register',
   path: '/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const authResetPasswordRoute = authResetPasswordRouteImport.update({
+  id: '/(auth)/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const authSignIn2Route = authSignIn2RouteImport.update({
@@ -256,6 +262,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof authLoginRoute
   '/otp': typeof authOtpRoute
   '/register': typeof authRegisterRoute
+  '/reset-password': typeof authResetPasswordRoute
   '/sign-in-2': typeof authSignIn2Route
   '/401': typeof errors401Route
   '/403': typeof errors403Route
@@ -290,6 +297,7 @@ export interface FileRoutesByTo {
   '/login': typeof authLoginRoute
   '/otp': typeof authOtpRoute
   '/register': typeof authRegisterRoute
+  '/reset-password': typeof authResetPasswordRoute
   '/sign-in-2': typeof authSignIn2Route
   '/401': typeof errors401Route
   '/403': typeof errors403Route
@@ -330,6 +338,7 @@ export interface FileRoutesById {
   '/(auth)/login': typeof authLoginRoute
   '/(auth)/otp': typeof authOtpRoute
   '/(auth)/register': typeof authRegisterRoute
+  '/(auth)/reset-password': typeof authResetPasswordRoute
   '/(auth)/sign-in-2': typeof authSignIn2Route
   '/(errors)/401': typeof errors401Route
   '/(errors)/403': typeof errors403Route
@@ -369,6 +378,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/otp'
     | '/register'
+    | '/reset-password'
     | '/sign-in-2'
     | '/401'
     | '/403'
@@ -403,6 +413,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/otp'
     | '/register'
+    | '/reset-password'
     | '/sign-in-2'
     | '/401'
     | '/403'
@@ -442,6 +453,7 @@ export interface FileRouteTypes {
     | '/(auth)/login'
     | '/(auth)/otp'
     | '/(auth)/register'
+    | '/(auth)/reset-password'
     | '/(auth)/sign-in-2'
     | '/(errors)/401'
     | '/(errors)/403'
@@ -479,6 +491,7 @@ export interface RootRouteChildren {
   authLoginRoute: typeof authLoginRoute
   authOtpRoute: typeof authOtpRoute
   authRegisterRoute: typeof authRegisterRoute
+  authResetPasswordRoute: typeof authResetPasswordRoute
   authSignIn2Route: typeof authSignIn2Route
   errors401Route: typeof errors401Route
   errors403Route: typeof errors403Route
@@ -529,6 +542,13 @@ declare module '@tanstack/react-router' {
       path: '/register'
       fullPath: '/register'
       preLoaderRoute: typeof authRegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(auth)/reset-password': {
+      id: '/(auth)/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof authResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/(auth)/sign-in-2': {
@@ -862,6 +882,7 @@ const rootRouteChildren: RootRouteChildren = {
   authLoginRoute: authLoginRoute,
   authOtpRoute: authOtpRoute,
   authRegisterRoute: authRegisterRoute,
+  authResetPasswordRoute: authResetPasswordRoute,
   authSignIn2Route: authSignIn2Route,
   errors401Route: errors401Route,
   errors403Route: errors403Route,

@@ -1,0 +1,10 @@
+# konteks build image web (root repo)
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+!**/.env.example
+**/*.tsbuildinfo
+**/.tanstack
+backend-api
+.git

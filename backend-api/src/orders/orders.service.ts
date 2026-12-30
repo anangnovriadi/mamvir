@@ -92,7 +92,7 @@ export class OrdersService {
     await this.notifications.notifyAdmins({
       type: NotificationType.OrderCreated,
       title: `Pesanan baru dari ${user.name}`,
-      body: `${service.name} menunggu konfirmasi.`,
+      body: `${service.name}, menunggu pembayaran.`,
       orderId: order.id,
     });
     return OrderResponseDto.from(order);

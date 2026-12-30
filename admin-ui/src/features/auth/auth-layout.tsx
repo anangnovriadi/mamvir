@@ -17,8 +17,7 @@ type AuthLayoutProps = {
 }
 
 // landing page (frontend); override per environment with VITE_FRONTEND_URL
-const FRONTEND_URL =
-  import.meta.env.VITE_FRONTEND_URL ?? 'https://mamvir.pages.dev'
+const FRONTEND_URL = import.meta.env.VITE_FRONTEND_URL ?? 'https://mamvir.id'
 
 const tabs = [
   { key: 'sign-in', to: '/login', label: 'Masuk', icon: Login01Icon },

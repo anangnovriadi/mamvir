@@ -108,6 +108,17 @@ export class GoogleCalendarService {
     };
   }
 
+  /** User pemesan, ditambah email tim dari GOOGLE_INVITE_EMAILS yang otomatis menerima (tanpa duplikat). */
+  private attendees(userEmail: string) {
+    const user = userEmail.toLowerCase();
+    const team = this.config.inviteEmails.filter((email) => email !== user);
+    return [
+      { email: user },
+      // email tim Mamvir langsung tercatat hadir, tidak perlu menjawab undangan
+      ...team.map((email) => ({ email, responseStatus: 'accepted' })),
+    ];
+  }
+
   /** Buat acara dengan Google Meet; user diundang lewat email. Null jika gagal. */
   async createMeeting(
     schedule: MeetingSource,
@@ -118,7 +129,7 @@ export class GoogleCalendarService {
         '?conferenceDataVersion=1&sendUpdates=all',
         {
           ...this.eventBody(schedule),
-          attendees: [{ email: schedule.order.user.email }],
+          attendees: this.attendees(schedule.order.user.email),
           conferenceData: {
             createRequest: {
               requestId: schedule.id,

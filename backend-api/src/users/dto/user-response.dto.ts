@@ -9,6 +9,8 @@ export class UserResponseDto {
   /** Nomor WhatsApp (62xxx), null bila belum diisi. */
   phone: string | null;
   role: RoleName;
+  /** False untuk akun Google yang belum membuat password. */
+  hasPassword: boolean;
   createdAt: string;
 
   static from(user: User): UserResponseDto {
@@ -18,6 +20,7 @@ export class UserResponseDto {
       email: user.email,
       phone: user.phone ?? null,
       role: user.role.name,
+      hasPassword: user.hasPassword ?? true,
       createdAt: user.createdAt.toISOString(),
     };
   }

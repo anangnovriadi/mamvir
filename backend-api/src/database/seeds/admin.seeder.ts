@@ -7,7 +7,7 @@ import { User } from '../../users/user.entity.js';
 // akun admin internal untuk login pertama ke admin-ui
 const ADMIN = {
   name: 'Admin Mamvir',
-  email: 'admin@mamvir.com',
+  email: 'admin@mamvir.id',
   password: 'Admin123@',
 };
 

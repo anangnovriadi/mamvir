@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { z } from 'zod'
+import { AxiosError } from 'axios'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate } from '@tanstack/react-router'
@@ -22,7 +23,7 @@ import { Input } from '@/components/ui/input'
 import { Spinner } from '@/components/ui/spinner'
 import { PasswordInput } from '@/components/password-input'
 import { GoogleAuth } from '../../google-auth'
-import { PasswordChecklist } from './password-checklist'
+import { PasswordChecklist, PasswordMatchHint } from './password-checklist'
 
 const formSchema = z
   .object({
@@ -92,9 +93,16 @@ export function SignUpForm({
       toast.success('Akun berhasil dibuat.')
       navigate(redirectTarget(redirectTo))
     } catch (error) {
-      toast.error(
-        getApiErrorMessage(error, 'Gagal membuat akun. Silakan coba lagi.')
+      const message = getApiErrorMessage(
+        error,
+        'Gagal membuat akun. Silakan coba lagi.'
       )
+      // email sudah dipakai: tampilkan di kolom email agar jelas apa yang perlu diubah
+      if (error instanceof AxiosError && error.response?.status === 409) {
+        form.setError('email', { message }, { shouldFocus: true })
+      } else {
+        toast.error(message)
+      }
     } finally {
       setIsLoading(false)
     }
@@ -164,7 +172,7 @@ export function SignUpForm({
         <FormField
           control={form.control}
           name='confirmPassword'
-          render={({ field }) => (
+          render={({ field, fieldState }) => (
             <FormItem>
               <FormLabel>Konfirmasi Kata Sandi</FormLabel>
               <FormControl>
@@ -175,6 +183,12 @@ export function SignUpForm({
                 />
               </FormControl>
               <FormMessage />
+              {!fieldState.error && (
+                <PasswordMatchHint
+                  password={values.password ?? ''}
+                  confirm={field.value}
+                />
+              )}
             </FormItem>
           )}
         />
@@ -186,7 +200,7 @@ export function SignUpForm({
           Buat Akun
         </Button>
 
-        <GoogleAuth disabled={isLoading} />
+        <GoogleAuth disabled={isLoading} redirectTo={redirectTo} />
       </form>
     </Form>
   )
