@@ -43,7 +43,8 @@ export function ServiceCatalog({ onOrder }: Props) {
             Pilih layanan sesuai kebutuhan skripsi psikologi Anda.
           </CardDescription>
         </div>
-        <div className='flex flex-wrap gap-1 rounded-sm bg-muted p-1'>
+        {/* di HP tiga kolom sama lebar, ikon di atas label */}
+        <div className='grid w-full grid-cols-3 gap-1 rounded-sm bg-muted p-1 sm:flex sm:w-auto sm:flex-wrap'>
           {CATEGORIES.map((item) => (
             <button
               key={item.value}
@@ -51,12 +52,12 @@ export function ServiceCatalog({ onOrder }: Props) {
               aria-pressed={category === item.value}
               onClick={() => setCategory(item.value)}
               className={cn(
-                'flex h-8 items-center gap-1.5 rounded-[6px] px-3 text-sm text-muted-foreground transition-colors hover:text-foreground',
+                'flex flex-col items-center justify-center gap-1 rounded-[6px] px-1.5 py-2 text-center text-xs leading-tight text-muted-foreground transition-colors hover:text-foreground sm:h-8 sm:flex-row sm:gap-1.5 sm:px-3 sm:py-0 sm:text-sm',
                 category === item.value &&
                   'bg-background font-medium text-foreground shadow-xs'
               )}
             >
-              <HugeiconsIcon icon={item.icon} className='size-4' />
+              <HugeiconsIcon icon={item.icon} className='size-4 shrink-0' />
               {CATEGORY_LABELS[item.value]}
             </button>
           ))}
