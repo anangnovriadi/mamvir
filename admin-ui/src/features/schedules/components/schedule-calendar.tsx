@@ -77,12 +77,13 @@ export function ScheduleCalendar({
 
   return (
     <div className='flex min-h-[32rem] flex-col overflow-hidden rounded-sm border bg-card lg:min-h-0'>
-      <div className='flex flex-wrap items-center gap-x-3 gap-y-1 border-b px-4 py-3'>
+      <div className='flex flex-wrap items-center gap-x-3 gap-y-2 border-b px-4 py-3'>
         <h2 className='text-base font-semibold capitalize'>
           {format(month, 'MMMM yyyy', { locale: localeId })}
         </h2>
         {summary && (
-          <div className='flex flex-wrap items-center gap-1.5'>
+          // di HP turun ke baris kedua, judul bulan sebaris dengan navigasi
+          <div className='flex flex-wrap items-center gap-1.5 max-sm:order-last max-sm:w-full'>
             {[
               {
                 icon: CalendarCheckIn01Icon,
