@@ -74,6 +74,16 @@ export class Document {
   @Column({ type: 'int', unsigned: true })
   size: number;
 
+  /** Batas simpan isi file; null untuk file hasil yang masih terkunci (belum mulai dihitung). */
+  @Index('IDX_documents_expires_at')
+  @Column({
+    name: 'expires_at',
+    type: 'datetime',
+    precision: 6,
+    nullable: true,
+  })
+  expiresAt: Date | null;
+
   /** Isi file dihapus otomatis setelah masa simpan berakhir; datanya tetap ada. */
   @Column({
     name: 'file_deleted_at',

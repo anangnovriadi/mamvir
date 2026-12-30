@@ -63,18 +63,9 @@ export class Order extends TimestampedEntity {
   })
   deliveredAt: Date | null;
 
-  /** Saat pesanan selesai atau dibatalkan; dasar masa simpan file. */
+  /** Saat pesanan selesai atau dibatalkan. */
   @Column({ name: 'closed_at', type: 'datetime', precision: 6, nullable: true })
   closedAt: Date | null;
-
-  /** Pengingat file akan dihapus sudah dikirim ke user. */
-  @Column({
-    name: 'files_reminded_at',
-    type: 'datetime',
-    precision: 6,
-    nullable: true,
-  })
-  filesRemindedAt: Date | null;
 
   @OneToOne(() => Invoice, (invoice) => invoice.order)
   invoice: Relation<Invoice> | null;

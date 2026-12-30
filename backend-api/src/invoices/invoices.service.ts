@@ -147,6 +147,7 @@ export class InvoicesService {
         InvoiceStatus.Partial,
       );
       if (!paid) return false;
+      await this.invoices.startDeliverableCountdown(existing.orderId, now);
       await this.invoices.moveOrder(
         existing.orderId,
         [OrderStatus.Pending, OrderStatus.InProgress],

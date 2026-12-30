@@ -40,8 +40,8 @@ export type Order = {
   } | null
   /** Pertama kali file hasil dikirim admin. */
   deliveredAt: string | null
-  /** Kapan file pesanan dihapus otomatis; null selama pesanan berjalan. */
-  filesExpireAt: string | null
+  /** Lama file disimpan sejak diunggah sebelum dihapus otomatis. */
+  fileKeepDays: number
   createdAt: string
   updatedAt: string
 }

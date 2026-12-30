@@ -16,6 +16,8 @@ export type DocumentFile = {
   locked?: boolean
   /** Isi file sudah dihapus otomatis karena masa simpan berakhir. */
   deleted?: boolean
+  /** Kapan isi file dihapus otomatis; null untuk file hasil yang masih terkunci. */
+  expiresAt?: string | null
 }
 
 export type OrderDocument = DocumentFile & {

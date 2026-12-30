@@ -8,6 +8,4 @@ export enum NotificationType {
   Review = 'review',
   /** Admin mengirim file hasil pengerjaan. */
   Deliverable = 'deliverable',
-  /** File pesanan akan dihapus otomatis karena masa simpan hampir berakhir. */
-  FilesExpiring = 'files_expiring',
 }

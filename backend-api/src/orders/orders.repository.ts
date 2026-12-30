@@ -2,6 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { isDuplicateEntry, randomCode } from '../database/db-utils.js';
+import { Document } from '../documents/document.entity.js';
+import { startDeliverableCountdown } from '../documents/file-retention.js';
 import { InvoiceStatus } from '../invoices/invoice-status.enum.js';
 import { type SortOrder, sqlDirection } from '../database/sort.js';
 import { Invoice } from '../invoices/invoice.entity.js';
@@ -152,13 +154,11 @@ export class OrdersRepository {
     return this.dataSource.transaction(async (manager) => {
       const result = await manager
         .getRepository(Order)
-        .update(
-          { id },
-          { status, closedAt: closedAtFor(status), filesRemindedAt: null },
-        );
+        .update({ id }, { status, closedAt: closedAtFor(status) });
       if (!result.affected) return false;
       const invoices = manager.getRepository(Invoice);
       if (status === OrderStatus.Cancelled) {
+        await startDeliverableCountdown(manager.getRepository(Document), id);
         await invoices.update(
           { orderId: id, status: InvoiceStatus.Unpaid },
           { status: InvoiceStatus.Void },

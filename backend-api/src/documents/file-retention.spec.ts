@@ -1,65 +1,51 @@
+import { IsNull } from 'typeorm';
 import { InvoiceStatus } from '../invoices/invoice-status.enum.js';
-import { OrderStatus } from '../orders/order-status.enum.js';
-import { filesExpireAt } from './file-retention.js';
+import { DocumentSource } from './document-source.enum.js';
+import {
+  expiresAtOnUpload,
+  KEEP_DAYS,
+  startDeliverableCountdown,
+} from './file-retention.js';
 
 const at = (iso: string) => new Date(iso);
-const base = {
-  closedAt: null,
-  deliveredAt: null,
-  filesRemindedAt: null,
-  invoice: null,
-};
 
-describe('filesExpireAt', () => {
-  it('180 hari setelah selesai, 30 hari setelah batal', () => {
-    expect(
-      filesExpireAt({
-        ...base,
-        status: OrderStatus.Completed,
-        closedAt: at('2027-01-01T00:00:00Z'),
-      }),
-    ).toEqual(at('2027-06-30T00:00:00Z'));
-    expect(
-      filesExpireAt({
-        ...base,
-        status: OrderStatus.Cancelled,
-        closedAt: at('2027-01-01T00:00:00Z'),
-      }),
-    ).toEqual(at('2027-01-31T00:00:00Z'));
+describe('masa simpan file', () => {
+  const now = at('2027-01-01T00:00:00Z');
+  const in30Days = at('2027-01-31T00:00:00Z');
+
+  it('dihitung 30 hari sejak diunggah', () => {
+    expect(KEEP_DAYS).toBe(30);
+    for (const source of [
+      DocumentSource.OrderAttachment,
+      DocumentSource.Discussion,
+      DocumentSource.PaymentProof,
+    ]) {
+      expect(expiresAtOnUpload(source, InvoiceStatus.Partial, now)).toEqual(
+        in30Days,
+      );
+    }
   });
 
-  it('pesanan berjalan tidak pernah kedaluwarsa', () => {
-    expect(filesExpireAt({ ...base, status: OrderStatus.InProgress })).toBe(
-      null,
+  it('file hasil yang masih terkunci belum dihitung; yang sudah terbuka langsung dihitung', () => {
+    expect(
+      expiresAtOnUpload(DocumentSource.Deliverable, InvoiceStatus.Partial, now),
+    ).toBeNull();
+    expect(
+      expiresAtOnUpload(DocumentSource.Deliverable, InvoiceStatus.Paid, now),
+    ).toEqual(in30Days);
+  });
+
+  it('Pembayaran Akhir memulai hitung mundur file hasil yang belum dihitung', async () => {
+    const documents = { update: vi.fn() };
+    await startDeliverableCountdown(documents as never, 'o-1', now);
+    expect(documents.update).toHaveBeenCalledWith(
+      {
+        orderId: 'o-1',
+        source: DocumentSource.Deliverable,
+        expiresAt: IsNull(),
+        fileDeletedAt: IsNull(),
+      },
+      { expiresAt: in30Days },
     );
-    expect(
-      filesExpireAt({
-        ...base,
-        status: OrderStatus.InProgress,
-        invoice: { status: InvoiceStatus.Partial },
-      }),
-    ).toBe(null);
-  });
-
-  it('Pembayaran Akhir tak kunjung masuk: 180 hari setelah hasil dikirim', () => {
-    expect(
-      filesExpireAt({
-        ...base,
-        status: OrderStatus.InProgress,
-        deliveredAt: at('2027-01-01T00:00:00Z'),
-        invoice: { status: InvoiceStatus.Partial },
-      }),
-    ).toEqual(at('2027-06-30T00:00:00Z'));
-  });
-
-  it('tidak pernah dihapus kurang dari 7 hari setelah pengingat', () => {
-    expect(
-      filesExpireAt({
-        ...base,
-        status: OrderStatus.Cancelled,
-        closedAt: at('2027-01-01T00:00:00Z'),
-        filesRemindedAt: at('2027-03-01T00:00:00Z'),
-      }),
-    ).toEqual(at('2027-03-08T00:00:00Z'));
   });
 });

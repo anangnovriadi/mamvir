@@ -23,7 +23,6 @@ const ICONS: Record<NotificationType, string> = {
   [NotificationType.PaymentConfirmation]: '💳',
   [NotificationType.Review]: '⭐',
   [NotificationType.Deliverable]: '📎',
-  [NotificationType.FilesExpiring]: '🗂',
 };
 
 const INVOICE_STATUS: Record<InvoiceStatus, string> = {

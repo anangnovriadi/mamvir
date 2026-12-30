@@ -1,6 +1,19 @@
 # Sertifikat HTTPS dibuat dan diperpanjang otomatis oleh Caddy (Let's Encrypt).
 # DNS SITE_DOMAIN, www.SITE_DOMAIN, dan APP_DOMAIN harus mengarah ke IP VPS.
 
+(security) {
+	header {
+		# browser selalu memakai HTTPS untuk domain ini
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		# halaman tidak bisa disematkan situs lain (clickjacking)
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+}
+
 (static_cache) {
 	# file hasil build punya nama ber-hash, aman disimpan lama di browser;
 	# selain itu (index.html) selalu dicek ulang agar versi baru langsung terpakai
@@ -13,6 +26,7 @@
 # landing page
 {$SITE_DOMAIN} {
 	encode zstd gzip
+	import security
 	root * /srv/site
 	import static_cache
 	try_files {path} /index.html
@@ -26,6 +40,7 @@ www.{$SITE_DOMAIN} {
 # dashboard, API di /api pada domain yang sama
 {$APP_DOMAIN} {
 	encode zstd gzip
+	import security
 
 	handle /api/* {
 		# batas upload dokumen 10 MB, sisakan ruang untuk isian form

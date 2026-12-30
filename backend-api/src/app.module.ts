@@ -3,6 +3,7 @@ import { ConfigModule, type ConfigType } from '@nestjs/config';
 import { AuthenticationModule } from '@nestjs/authentication';
 import { AuthorizationModule } from '@nestjs/authorization';
 import { ScheduleModule } from '@nestjs/schedule';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { StorageModule } from '@nestjs/storage';
 import { FileMailTransport, MailModule, SmtpTransport } from '@nestjs/mail';
 import { AuthModule } from './auth/auth.module.js';
@@ -60,6 +61,11 @@ import './auth/authentication.types.js';
       }),
     }),
     AuthorizationModule.forRoot(),
+    // batas percobaan per IP; dipakai di endpoint masuk, daftar, dan lupa password
+    ThrottlerModule.forRoot({
+      throttlers: [{ name: 'default', ttl: 60_000, limit: 10 }],
+      errorMessage: 'Terlalu banyak percobaan. Coba lagi beberapa menit lagi.',
+    }),
     ScheduleModule.forRoot(),
     // SMTP bila SMTP_URL diisi; selain itu email disimpan sebagai file .eml di var/mail
     MailModule.forRootAsync({

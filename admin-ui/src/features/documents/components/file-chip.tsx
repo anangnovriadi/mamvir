@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 import { type DocumentFile, useDocumentBlob } from '../data/documents-api'
 import { DeletedBadge } from './deleted-badge'
+import { ExpiryCountdown } from './expiry-countdown'
 import { FileIcon } from './file-icon'
 import { FilePreviewDialog } from './file-preview-dialog'
 import { LockedBadge } from './locked-badge'
@@ -95,6 +96,12 @@ export function FileChip({
             <span className='text-xs text-muted-foreground'>
               {fileExtension(file.name) || 'File'} · {formatBytes(file.size)}
             </span>
+            {file.expiresAt && (
+              <ExpiryCountdown
+                expiresAt={file.expiresAt}
+                className='text-xs text-muted-foreground'
+              />
+            )}
           </span>
         </button>
         <div className='flex shrink-0 items-center gap-1'>

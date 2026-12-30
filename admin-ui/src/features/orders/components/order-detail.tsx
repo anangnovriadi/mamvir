@@ -152,22 +152,6 @@ function OrderFiles({ orderId }: { orderId: string }) {
   )
 }
 
-/** Batas file pesanan yang selesai atau dibatalkan sebelum dihapus otomatis. */
-function FilesRetention({ expireAt }: { expireAt: string }) {
-  const day = format(new Date(expireAt), 'd MMMM yyyy', { locale: localeId })
-  if (new Date(expireAt) <= new Date()) {
-    return <EmptyValue>Masa simpan berakhir, file dihapus otomatis</EmptyValue>
-  }
-  return (
-    <>
-      Tersedia sampai {day}
-      <p className='mt-0.5 text-xs text-muted-foreground'>
-        Setelah itu file dihapus otomatis. Riwayat pesanan tetap tersimpan.
-      </p>
-    </>
-  )
-}
-
 /** Rincian tagihan dua tahap: total, Pembayaran Awal, dan Pembayaran Akhir. */
 function InstallmentBreakdown({
   invoice,
@@ -457,11 +441,13 @@ export function OrderDetail({ orderId, mode }: Props) {
           <InfoRow label='Lampiran'>
             <OrderFiles orderId={order.id} />
           </InfoRow>
-          {order.filesExpireAt && (
-            <InfoRow label='Masa Simpan File'>
-              <FilesRetention expireAt={order.filesExpireAt} />
-            </InfoRow>
-          )}
+          <InfoRow label='Masa Simpan File'>
+            {order.fileKeepDays} hari sejak diunggah
+            <p className='mt-0.5 text-xs text-muted-foreground'>
+              Setelah itu file dihapus otomatis. Riwayat pesanan tetap
+              tersimpan.
+            </p>
+          </InfoRow>
           <InfoRow label='Catatan'>
             {order.notes ? (
               <p className='whitespace-pre-wrap'>{order.notes}</p>

@@ -48,6 +48,7 @@ describe('InvoicesService', () => {
     summary: vi.fn(),
     ensureInitialTask: vi.fn(),
     moveOrder: vi.fn(),
+    startDeliverableCountdown: vi.fn(),
   };
 
   beforeEach(async () => {
@@ -170,6 +171,11 @@ describe('InvoicesService', () => {
       'o-1',
       [OrderStatus.Pending, OrderStatus.InProgress],
       OrderStatus.Completed,
+    );
+    // file hasil yang terbuka mulai dihitung masa simpannya
+    expect(repo.startDeliverableCountdown).toHaveBeenCalledWith(
+      'o-1',
+      expect.any(Date),
     );
     expect(repo.ensureInitialTask).not.toHaveBeenCalled();
     expect(notifications.notify).toHaveBeenCalledWith(

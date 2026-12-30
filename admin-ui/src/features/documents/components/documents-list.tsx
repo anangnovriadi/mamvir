@@ -47,6 +47,7 @@ import {
 } from '../data/documents-api'
 import { SOURCE_LABELS } from '../data/labels'
 import { DeletedBadge } from './deleted-badge'
+import { ExpiryCountdown } from './expiry-countdown'
 import { FileIcon } from './file-icon'
 import { FilePreviewDialog } from './file-preview-dialog'
 import { LockedBadge } from './locked-badge'
@@ -282,6 +283,12 @@ export function DocumentsList({
                         </button>
                         <div className='text-xs text-muted-foreground'>
                           {fileExtension(document.name) || 'File'}
+                          {document.expiresAt && !document.deleted && (
+                            <>
+                              {' · '}
+                              <ExpiryCountdown expiresAt={document.expiresAt} />
+                            </>
+                          )}
                         </div>
                       </div>
                     </div>

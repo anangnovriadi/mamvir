@@ -1,5 +1,5 @@
 import { DocumentFileDto } from '../../documents/dto/document-response.dto.js';
-import { filesExpireAt } from '../../documents/file-retention.js';
+import { KEEP_DAYS } from '../../documents/file-retention.js';
 import {
   paymentInfo,
   type PaymentInfo,
@@ -28,8 +28,8 @@ export class OrderResponseDto {
   } | null;
   /** Pertama kali file hasil dikirim admin. */
   deliveredAt: string | null;
-  /** Kapan file pesanan dihapus otomatis; null selama pesanan berjalan. */
-  filesExpireAt: string | null;
+  /** Lama file disimpan sejak diunggah sebelum dihapus otomatis. */
+  fileKeepDays: number;
   createdAt: string;
   updatedAt: string;
 
@@ -57,7 +57,7 @@ export class OrderResponseDto {
           }
         : null,
       deliveredAt: order.deliveredAt?.toISOString() ?? null,
-      filesExpireAt: filesExpireAt(order)?.toISOString() ?? null,
+      fileKeepDays: KEEP_DAYS,
       createdAt: order.createdAt.toISOString(),
       updatedAt: order.updatedAt.toISOString(),
     };

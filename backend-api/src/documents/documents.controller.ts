@@ -21,6 +21,7 @@ import {
   DocumentsService,
   type UploadedDocument,
 } from './documents.service.js';
+import { documentMimeType } from './document-rules.js';
 import { ListDocumentsQueryDto } from './dto/list-documents-query.dto.js';
 import { UploadDocumentDto } from './dto/upload-document.dto.js';
 
@@ -81,7 +82,8 @@ export class DocumentsController {
   ) {
     const { document, stream } = await this.documentsService.download(user, id);
     return new StreamableFile(stream, {
-      type: document.mimeType,
+      // dari ekstensi, agar file tidak pernah tampil sebagai HTML atau skrip
+      type: documentMimeType(document.originalName),
       length: document.size,
       disposition: `attachment; filename*=UTF-8''${encodeURIComponent(document.originalName)}`,
     });

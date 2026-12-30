@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
+import { Document } from '../documents/document.entity.js';
+import { startDeliverableCountdown } from '../documents/file-retention.js';
 import { closedAtFor, OrderStatus } from '../orders/order-status.enum.js';
 import { Order } from '../orders/order.entity.js';
 import { TaskStatus } from '../tasks/task-status.enum.js';
@@ -14,6 +16,8 @@ export class InvoicesRepository {
     @InjectRepository(Invoice) private readonly invoices: Repository<Invoice>,
     @InjectRepository(Task) private readonly tasks: Repository<Task>,
     @InjectRepository(Order) private readonly orders: Repository<Order>,
+    @InjectRepository(Document)
+    private readonly documents: Repository<Document>,
   ) {}
 
   private baseQuery() {
@@ -134,8 +138,13 @@ export class InvoicesRepository {
   async moveOrder(orderId: string, from: OrderStatus[], to: OrderStatus) {
     await this.orders.update(
       { id: orderId, status: In(from) },
-      { status: to, closedAt: closedAtFor(to), filesRemindedAt: null },
+      { status: to, closedAt: closedAtFor(to) },
     );
+  }
+
+  /** File hasil terbuka setelah Pembayaran Akhir: masa simpannya mulai dihitung. */
+  startDeliverableCountdown(orderId: string, from: Date) {
+    return startDeliverableCountdown(this.documents, orderId, from);
   }
 
   /** Pesanan yang baru lunas mendapat satu tugas awal untuk admin, jika belum punya tugas. */

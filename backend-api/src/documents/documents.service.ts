@@ -20,13 +20,14 @@ import type { User } from '../users/user.entity.js';
 import {
   ALLOWED_EXTENSIONS_LABEL,
   MAX_DOCUMENT_SIZE,
+  documentMimeType,
   isAllowedDocument,
 } from './document-rules.js';
 import { DocumentSource } from './document-source.enum.js';
 import { DocumentStorage } from './document-storage.service.js';
 import { Document } from './document.entity.js';
 import { DocumentsRepository } from './documents.repository.js';
-import { filesExpireAt } from './file-retention.js';
+import { expiresAtOnUpload } from './file-retention.js';
 import {
   DocumentFileDto,
   DocumentResponseDto,
@@ -84,12 +85,6 @@ export class DocumentsService {
     if (order.status === OrderStatus.Cancelled) {
       throw new BadRequestException('Pesanan sudah dibatalkan');
     }
-    const expireAt = filesExpireAt(order);
-    if (expireAt && expireAt <= new Date()) {
-      throw new BadRequestException(
-        'Masa simpan file pesanan ini sudah berakhir',
-      );
-    }
     const started =
       !!order.invoice && WORK_STARTED.includes(order.invoice.status);
     if (source === DocumentSource.Discussion && !started) {
@@ -115,7 +110,7 @@ export class DocumentsService {
     const originalName = Buffer.from(file.originalname, 'latin1')
       .toString('utf8')
       .slice(0, 255);
-    const mimeType = file.mimetype.slice(0, 150) || 'application/octet-stream';
+    const mimeType = documentMimeType(originalName);
     const storedName = await this.storage.save(
       file.buffer,
       originalName,
@@ -147,6 +142,7 @@ export class DocumentsService {
               storedName,
               mimeType,
               size: file.size,
+              expiresAt: expiresAtOnUpload(source, order.invoice?.status),
             }),
           );
           return { documentId: document.id, messageId };
@@ -232,6 +228,7 @@ export class DocumentsService {
       source: document.source,
       locked: DocumentsService.locked(document, order.invoice?.status, user),
       deleted: !!document.fileDeletedAt,
+      expiresAt: document.expiresAt?.toISOString() ?? null,
       createdAt: document.createdAt.toISOString(),
     }));
   }

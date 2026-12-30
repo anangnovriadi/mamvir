@@ -86,7 +86,11 @@ export function Finance() {
               month={month}
               onChange={(next) => onChange({ month: next, page: 1 })}
             />
-            <Button size='sm' onClick={() => setDialog({ entry: null })}>
+            <Button
+              size='sm'
+              aria-label='Catat Pengeluaran'
+              onClick={() => setDialog({ entry: null })}
+            >
               <HugeiconsIcon icon={Add01Icon} className='size-4' />
               <span className='hidden sm:inline'>Catat Pengeluaran</span>
             </Button>

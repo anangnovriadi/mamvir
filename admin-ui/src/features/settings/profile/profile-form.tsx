@@ -103,7 +103,7 @@ export function ProfileForm({ profile }: { profile: AuthUser }) {
             {profile.email}
           </p>
         </div>
-        <div className='text-sm sm:text-end'>
+        <div className='w-full text-sm sm:w-auto sm:text-end'>
           <p className='text-muted-foreground'>Bergabung</p>
           <p className='font-medium'>
             {format(new Date(profile.createdAt), 'd MMMM yyyy', {

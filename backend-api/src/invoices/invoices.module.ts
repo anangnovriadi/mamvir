@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { Document } from '../documents/document.entity.js';
 import { NotificationsModule } from '../notifications/notifications.module.js';
 import { Order } from '../orders/order.entity.js';
 import { PaymentTransaction } from '../payments/payment-transaction.entity.js';
@@ -14,7 +15,13 @@ import { ReceiptService } from './receipt.service.js';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Invoice, Task, Order, PaymentTransaction]),
+    TypeOrmModule.forFeature([
+      Invoice,
+      Task,
+      Order,
+      PaymentTransaction,
+      Document,
+    ]),
     NotificationsModule,
   ],
   controllers: [InvoicesController, MyInvoicesController],

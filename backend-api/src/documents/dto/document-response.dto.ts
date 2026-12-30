@@ -12,6 +12,8 @@ export class DocumentFileDto {
   locked: boolean;
   /** Isi file sudah dihapus otomatis karena masa simpan berakhir. */
   deleted: boolean;
+  /** Kapan isi file dihapus otomatis; null untuk file hasil yang masih terkunci. */
+  expiresAt: string | null;
 
   static from(document: Document, locked = false): DocumentFileDto {
     return {
@@ -21,6 +23,7 @@ export class DocumentFileDto {
       size: document.size,
       locked,
       deleted: !!document.fileDeletedAt,
+      expiresAt: document.expiresAt?.toISOString() ?? null,
     };
   }
 }
@@ -43,6 +46,7 @@ export class DocumentResponseDto extends DocumentFileDto {
       size: document.size,
       locked,
       deleted: !!document.fileDeletedAt,
+      expiresAt: document.expiresAt?.toISOString() ?? null,
       source: document.source,
       uploader: {
         id: document.uploader.id,
