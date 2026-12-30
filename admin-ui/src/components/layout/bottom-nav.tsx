@@ -21,7 +21,7 @@ function isActive(pathname: string, url: string) {
 
 function Badge({ children }: { children: string }) {
   return (
-    <span className='absolute -top-1 left-1/2 ms-1.5 min-w-4 rounded-full bg-primary px-1 text-center text-[10px] leading-4 font-semibold text-primary-foreground tabular-nums ring-2 ring-sidebar'>
+    <span className='absolute -top-1.5 left-1/2 ms-1.5 min-w-4 rounded-full bg-primary px-1 text-center text-[10px] leading-4 font-semibold text-primary-foreground tabular-nums ring-2 ring-sidebar'>
       {children}
     </span>
   )
@@ -39,16 +39,14 @@ function Tab({
   active: boolean
 }) {
   return (
-    <>
-      {/* menu aktif: ikon di atas latar berbentuk pil */}
-      <span
-        className={cn(
-          'relative flex h-8 w-14 items-center justify-center rounded-full transition-colors',
-          active
-            ? 'bg-foreground/8 text-foreground'
-            : 'group-hover:bg-foreground/5'
-        )}
-      >
+    // menu aktif: ikon dan label bersama di atas satu latar
+    <span
+      className={cn(
+        'flex w-full max-w-18 flex-col items-center gap-1 rounded-lg py-2 transition-colors',
+        active ? 'bg-foreground/8' : 'group-hover:bg-foreground/5'
+      )}
+    >
+      <span className='relative'>
         {icon && (
           <HugeiconsIcon
             icon={icon}
@@ -61,18 +59,54 @@ function Tab({
       <span
         className={cn(
           'text-[11px] leading-none',
+          active ? 'font-semibold' : 'font-medium'
+        )}
+      >
+        {label}
+      </span>
+    </span>
+  )
+}
+
+/** Menu utama di tengah: tombol bulat yang menonjol di atas garis menu. */
+function FeaturedTab({
+  icon,
+  label,
+  badge,
+  active,
+}: {
+  icon?: IconSvgElement
+  label: string
+  badge?: string
+  active: boolean
+}) {
+  return (
+    // susunan sama dengan Tab agar label sejajar; lingkaran menempel di dasar area ikon
+    // sehingga menonjol ke atas garis menu
+    <span className='flex w-full max-w-18 flex-col items-center gap-1 py-2'>
+      <span className='relative h-5 w-full'>
+        <span className='absolute bottom-0 left-1/2 flex size-13 -translate-x-1/2 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ring-4 ring-sidebar transition-transform group-active:scale-95'>
+          {icon && (
+            <HugeiconsIcon icon={icon} className='size-6' strokeWidth={1.75} />
+          )}
+          {badge && <Badge>{badge}</Badge>}
+        </span>
+      </span>
+      <span
+        className={cn(
+          'text-[11px] leading-none',
           active ? 'font-semibold text-foreground' : 'font-medium'
         )}
       >
         {label}
       </span>
-    </>
+    </span>
   )
 }
 
 const tabClass = (active: boolean) =>
   cn(
-    'group flex min-w-0 flex-1 flex-col items-center justify-center gap-1 text-muted-foreground transition-colors focus-visible:outline-none [&:focus-visible>span:first-child]:ring-2 [&:focus-visible>span:first-child]:ring-ring',
+    'group flex min-w-0 flex-1 items-center justify-center text-muted-foreground transition-colors focus-visible:outline-none [&:focus-visible>span]:ring-2 [&:focus-visible>span]:ring-ring',
     active && 'text-foreground'
   )
 
@@ -87,7 +121,10 @@ export function BottomNav() {
   const items = useNavGroups()
     .flatMap((group) => group.items)
     .filter((item): item is NavLink => !!item.url)
-  const main = items.filter((item) => item.bottomNav)
+  const main = items.filter((item) => item.bottomNav && !item.bottomNavFeatured)
+  // menu yang ditonjolkan diletakkan di tengah; Lainnya ikut dihitung di ujung kanan
+  const featured = items.find((item) => item.bottomNavFeatured)
+  if (featured) main.splice(Math.floor((main.length + 1) / 2), 0, featured)
   const more = items.filter((item) => !item.bottomNav)
   const moreActive = more.some((item) => isActive(pathname, String(item.url)))
 
@@ -97,7 +134,7 @@ export function BottomNav() {
         aria-label='Menu utama'
         className='fixed inset-x-0 bottom-0 z-40 border-t bg-sidebar pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_-8px_rgb(15_23_42/0.12)] md:hidden'
       >
-        <div className='flex h-16 px-1'>
+        <div className='flex h-16 gap-1 px-2'>
           {main.map((item) => {
             const active = isActive(pathname, String(item.url))
             return (
@@ -107,12 +144,21 @@ export function BottomNav() {
                 aria-current={active ? 'page' : undefined}
                 className={tabClass(active)}
               >
-                <Tab
-                  icon={item.icon}
-                  label={item.bottomNav!}
-                  badge={item.badge}
-                  active={active}
-                />
+                {item === featured ? (
+                  <FeaturedTab
+                    icon={item.icon}
+                    label={item.bottomNav!}
+                    badge={item.badge}
+                    active={active}
+                  />
+                ) : (
+                  <Tab
+                    icon={item.icon}
+                    label={item.bottomNav!}
+                    badge={item.badge}
+                    active={active}
+                  />
+                )}
               </Link>
             )
           })}

@@ -38,6 +38,7 @@ export const sidebarData: SidebarData = {
         {
           title: 'Layanan Saya',
           bottomNav: 'Layanan',
+          bottomNavFeatured: true,
           url: '/my-services',
           icon: Briefcase01Icon,
           roles: ['user'],
@@ -59,6 +60,7 @@ export const sidebarData: SidebarData = {
         {
           title: 'Pesanan',
           bottomNav: 'Pesanan',
+          bottomNavFeatured: true,
           url: '/orders',
           icon: ShoppingBag01Icon,
           roles: ['admin'],
