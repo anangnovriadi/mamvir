@@ -2,7 +2,6 @@ import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { InMemoryMailTransport, MailModule } from '@nestjs/mail';
 import { Test } from '@nestjs/testing';
-import { mailConfig } from '../config/mail.config.js';
 import { PaymentReceivedMail } from '../mail/payment-received.mail.js';
 import { OrderStatus } from '../orders/order-status.enum.js';
 import { InvoiceStatus } from './invoice-status.enum.js';
@@ -65,10 +64,6 @@ describe('InvoicesService', () => {
       providers: [
         InvoicesService,
         PaymentReceivedMail,
-        {
-          provide: mailConfig.KEY,
-          useValue: { appUrl: 'https://app.mamvir.id' },
-        },
         { provide: NotificationsService, useValue: notifications },
         { provide: InvoicesRepository, useValue: repo },
         { provide: ReceiptService, useValue: receipts },
@@ -115,7 +110,8 @@ describe('InvoicesService', () => {
     const mail = transport.assertSent();
     expect(mail.subject).toBe('Pembayaran diterima - MV-ABC234');
     expect(mail.html).toContain('pilih jadwal sesi');
-    expect(mail.links).toContain('https://app.mamvir.id/my-services/o-1');
+    // tanpa tombol atau tautan ke dashboard
+    expect(mail.links).toEqual([]);
     expect(
       mail.attachments.some((a) => a.filename === 'Kwitansi INV-ABC234.pdf'),
     ).toBe(true);

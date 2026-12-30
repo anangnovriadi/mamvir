@@ -1,13 +1,10 @@
 import {
   BadRequestException,
-  Inject,
   Injectable,
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import type { ConfigType } from '@nestjs/config';
 import { Mailer } from '@nestjs/mail';
-import { mailConfig } from '../config/mail.config.js';
 import { PaymentReceivedMail } from '../mail/payment-received.mail.js';
 import { NotificationType } from '../notifications/notification-type.enum.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
@@ -53,8 +50,6 @@ export class InvoicesService {
     private readonly notifications: NotificationsService,
     private readonly receipts: ReceiptService,
     private readonly mailer: Mailer,
-    @Inject(mailConfig.KEY)
-    private readonly mail: ConfigType<typeof mailConfig>,
   ) {}
 
   async list({ page, limit, status, search }: ListInvoicesQueryDto) {
@@ -289,7 +284,6 @@ export class InvoicesService {
           amount: rupiah(amount),
           paidAt: wib(paidAt),
           nextStep,
-          link: `${this.mail.appUrl}/my-services/${order.id}`,
           receipt: {
             fileName: `Kwitansi ${invoice.code}.pdf`,
             pdf: await this.receipts.generate(invoice),
