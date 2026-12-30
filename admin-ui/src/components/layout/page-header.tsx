@@ -60,7 +60,12 @@ export function PageHeader({
             </li>
           </ol>
         </nav>
-        {actions && <div className='flex items-center gap-2'>{actions}</div>}
+        {actions && (
+          // HP: baris sendiri di bawah breadcrumb, selebar kartu
+          <div className='-mx-4 flex w-[calc(100%+2rem)] items-center gap-2 border-t px-4 pt-2 max-sm:*:flex-1 sm:mx-0 sm:w-auto sm:border-0 sm:px-0 sm:pt-0'>
+            {actions}
+          </div>
+        )}
       </div>
     </div>
   )

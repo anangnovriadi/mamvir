@@ -81,7 +81,7 @@ export function Finance() {
       <PageHeader
         title='Keuangan'
         actions={
-          <div className='flex items-center gap-2'>
+          <div className='flex w-full items-center gap-2 sm:w-auto'>
             <MonthSwitcher
               month={month}
               onChange={(next) => onChange({ month: next, page: 1 })}
@@ -92,6 +92,7 @@ export function Finance() {
               onClick={() => setDialog({ entry: null })}
             >
               <HugeiconsIcon icon={Add01Icon} className='size-4' />
+              <span className='sm:hidden'>Catat</span>
               <span className='hidden sm:inline'>Catat Pengeluaran</span>
             </Button>
           </div>

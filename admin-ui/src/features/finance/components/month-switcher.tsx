@@ -17,7 +17,7 @@ export function MonthSwitcher({ month, onChange }: Props) {
   const isCurrent = month === currentMonth()
 
   return (
-    <div className='flex items-center gap-2'>
+    <div className='flex min-w-0 flex-1 items-center gap-2 sm:flex-none'>
       {/* kembali ke bulan berjalan, hanya muncul saat melihat bulan lain */}
       {!isCurrent && (
         <button
@@ -28,7 +28,7 @@ export function MonthSwitcher({ month, onChange }: Props) {
           Bulan ini
         </button>
       )}
-      <div className='flex h-8 items-stretch overflow-hidden rounded-sm border bg-background'>
+      <div className='flex h-8 min-w-0 flex-1 items-stretch overflow-hidden rounded-sm border bg-background sm:flex-none'>
         <button
           type='button'
           className={cn(arrowClass, 'border-e')}
@@ -37,7 +37,7 @@ export function MonthSwitcher({ month, onChange }: Props) {
           <HugeiconsIcon icon={ArrowLeft01Icon} className='size-4' />
           <span className='sr-only'>Bulan sebelumnya</span>
         </button>
-        <span className='flex items-center px-3 text-sm font-medium tabular-nums'>
+        <span className='flex flex-1 items-center justify-center px-3 text-sm font-medium whitespace-nowrap tabular-nums'>
           {format(monthDate(month), 'MMMM yyyy', { locale: localeId })}
         </span>
         <button
