@@ -51,18 +51,36 @@ export class PaymentReceivedMail implements Mailable<PaymentReceived> {
     return {
       subject: `${data.stageLabel} diterima - ${data.orderCode}`,
       html: mailLayout(html`
-        <img
-          src="cid:check@mamvir.id"
-          alt=""
-          width="44"
-          height="44"
-          style="display:block;width:44px;height:44px;margin:0 0 16px;border:0"
-        />
-        <h1
-          style="margin:0 0 12px;font-size:20px;line-height:28px;color:#0f172a"
+        <!-- ringkasan di tengah: ikon, judul, dan jumlah yang dibayar -->
+        <table
+          role="presentation"
+          width="100%"
+          cellpadding="0"
+          cellspacing="0"
+          style="margin:0 0 28px"
         >
-          ${data.stageLabel} Diterima
-        </h1>
+          <tr>
+            <td align="center">
+              <img
+                src="cid:check@mamvir.id"
+                alt=""
+                width="64"
+                height="64"
+                style="display:block;width:64px;height:64px;margin:0 auto 16px;border:0"
+              />
+              <h1
+                style="margin:0 0 4px;font-size:20px;line-height:28px;color:#0f172a"
+              >
+                ${data.stageLabel} Diterima
+              </h1>
+              <p
+                style="margin:0;font-size:24px;line-height:32px;font-weight:bold;color:#0f172a"
+              >
+                ${data.amount}
+              </p>
+            </td>
+          </tr>
+        </table>
         <p
           style="margin:0 0 12px;font-size:15px;line-height:24px;color:#334155"
         >
