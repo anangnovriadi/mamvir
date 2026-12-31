@@ -41,8 +41,10 @@ export function AuthenticatedLayout({ children }: AuthenticatedLayoutProps) {
           </div>
           {/* HP: hak cipta disembunyikan, tempatnya dipakai menu bawah */}
           <Footer className='max-md:hidden' />
-          <BottomNav />
         </SidebarInset>
+        {/* di luar SidebarInset: container query (@container) di sana membuat posisi fixed
+            menempel ke area konten, bukan ke layar, di sebagian versi Safari iPhone */}
+        <BottomNav />
       </SidebarProvider>
     </SearchProvider>
   )
