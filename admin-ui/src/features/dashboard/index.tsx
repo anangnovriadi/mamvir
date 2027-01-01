@@ -5,7 +5,11 @@ import {
   ArrowRight01Icon,
   DollarCircleIcon,
   Invoice01Icon,
+  Moon02Icon,
   PackageIcon,
+  Sun03Icon,
+  SunriseIcon,
+  SunsetIcon,
   UserMultipleIcon,
 } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -129,6 +133,15 @@ function AdminView({ data }: { data: AdminDashboard }) {
   )
 }
 
+/** Sapaan dan ikon sesuai waktu setempat. */
+function greetingNow() {
+  const hour = new Date().getHours()
+  if (hour >= 4 && hour < 11) return { text: 'Selamat pagi', icon: SunriseIcon }
+  if (hour >= 11 && hour < 15) return { text: 'Selamat siang', icon: Sun03Icon }
+  if (hour >= 15 && hour < 18) return { text: 'Selamat sore', icon: SunsetIcon }
+  return { text: 'Selamat malam', icon: Moon02Icon }
+}
+
 function StudentView({ data }: { data: StudentDashboard }) {
   const name = useAuthStore((state) => state.auth.user?.name)
   const search = route.useSearch()
@@ -139,6 +152,13 @@ function StudentView({ data }: { data: StudentDashboard }) {
     search.pesan ? null : undefined
   )
   const [fromLanding] = useState(search.pesan)
+  const greeting = greetingNow()
+  const today = new Date().toLocaleDateString('id-ID', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  })
 
   // hapus ?pesan dari URL agar form tidak terbuka lagi saat halaman dimuat ulang
   useEffect(() => {
@@ -147,18 +167,26 @@ function StudentView({ data }: { data: StudentDashboard }) {
   return (
     <div className='space-y-4'>
       <Card className='gap-0 p-0'>
-        <div className='flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6'>
-          <div>
-            <h2 className='text-lg font-semibold'>
-              Halo, {name?.split(' ')[0] ?? 'User'}
-            </h2>
-            <p className='text-sm text-muted-foreground'>
-              Pesan layanan skripsi psikologi, lalu diskusikan langsung dengan
-              admin Mamvir.
-            </p>
+        <div className='flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6'>
+          <div className='flex min-w-0 items-start gap-4 sm:items-center'>
+            <div className='flex size-12 shrink-0 items-center justify-center rounded-lg border bg-muted text-foreground'>
+              <HugeiconsIcon icon={greeting.icon} className='size-6' />
+            </div>
+            <div className='min-w-0 space-y-0.5'>
+              <p className='text-xs font-medium text-muted-foreground'>
+                {today}
+              </p>
+              <h2 className='text-lg leading-tight font-semibold'>
+                {greeting.text}, {name?.split(' ')[0] ?? 'User'}
+              </h2>
+              <p className='text-sm text-muted-foreground'>
+                Pesan layanan skripsi psikologi, lalu diskusikan langsung dengan
+                admin Mamvir.
+              </p>
+            </div>
           </div>
           {/* HP: dua tombol berbagi lebar kartu */}
-          <div className='grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto'>
+          <div className='grid w-full shrink-0 grid-cols-2 gap-2 sm:flex sm:w-auto'>
             <Button variant='outline' className='max-sm:px-2' asChild>
               <Link to='/my-services'>Layanan Saya</Link>
             </Button>
